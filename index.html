@@ -1,186 +1,903 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="টাটকা বাজার — কেশবপুর, যশোরের স্থানীয় বাজারভিত্তিক ডিজিটাল কেনাকাটা ও ডেলিভারি সেবার পাবলিক ডেমো।">
-<title>টাটকা বাজার | Public Demo</title>
-<link rel="stylesheet" href="style.css">
-<style>
-.info-section{padding:45px 20px;max-width:1100px;margin:auto}
-.info-section h2{text-align:center;margin-bottom:12px;color:#176b3a}
-.section-intro{text-align:center;max-width:720px;margin:0 auto 28px;line-height:1.8;color:#555}
-.info-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.info-card{background:#fff;border:1px solid #e5eee7;border-radius:14px;padding:22px;box-shadow:0 3px 12px rgba(0,0,0,.045)}
-.info-card h3{color:#176b3a;margin-top:0}
-.info-card p,.info-card li{line-height:1.8;color:#444}
-.info-card ul{padding-left:20px}
-.team-card{text-align:center}
-.team-card .team-icon{width:62px;height:62px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:#e8f5eb;color:#176b3a;font-size:25px;font-weight:bold}
-.team-card h3{margin-bottom:5px}
-.team-role{color:#666;font-size:14px;margin-bottom:12px}
-.team-phone,.contact-link{color:#176b3a;text-decoration:none;font-weight:bold;overflow-wrap:anywhere}
-.team-phone:hover,.contact-link:hover{text-decoration:underline}
-.contact-panel{background:#f0f8f2;border:1px solid #d9ebdd;border-radius:16px;padding:25px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.contact-item h3{color:#176b3a;margin-bottom:8px}
-.policy-list{display:grid;gap:12px}
-.policy-list details{background:#fff;border:1px solid #e1e9e3;border-radius:12px;padding:16px 20px}
-.policy-list summary{color:#176b3a;font-weight:bold;cursor:pointer;line-height:1.6}
-.policy-content{padding-top:12px;color:#444;line-height:1.85}
-.policy-content h4{color:#176b3a;margin-bottom:5px}
-.policy-content ul{padding-left:22px}
-.info-note{background:#fff8e7;border-left:4px solid #e5a62c;padding:13px 16px;border-radius:7px;line-height:1.7;color:#604b20;margin-top:20px}
-.quick-links{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 22px;margin:18px 0}
-.quick-links a{color:inherit;text-decoration:none}
-.quick-links a:hover{text-decoration:underline}
-.page-divider{border:0;border-top:1px solid #e5eee7;margin:0}
-.footer-contact a{color:inherit}
-@media(max-width:600px){.info-section{padding:32px 14px}.info-card{padding:18px}.contact-panel{padding:18px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="টাটকা বাজার — খুলনা বিভাগের স্থানীয় বাজারভিত্তিক ডিজিটাল কেনাকাটা ও পার্সেল ডেলিভারি সেবা।">
+  <title>টাটকা বাজার | খুলনা বিভাগ ডিজিটাল বাজার ও ডেলিভারি</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="brand"><b>ট</b><span><strong>টাটকা বাজার</strong><small>A Brand of M-Tech</small></span></div><label>PUBLIC DEMO</label></header>
-<section class="hero"><p>কেশবপুর, যশোর</p><h1>আপনার পছন্দের বাজার,<br>বিশ্বস্ত মানুষের হাতে।</h1><p>স্থানীয় বাজার থেকে পণ্য সংগ্রহ ও ঘরে পৌঁছে দেওয়ার ডিজিটাল সেবা।</p></section>
-<nav>
-<button class="active" data-tab="customer">গ্রাহক অ্যাপ</button>
-<button data-tab="admin">অ্যাডমিন</button>
-<button data-tab="accounts">হিসাব বিভাগ</button>
-<button data-tab="hr">HR</button>
-<button data-tab="about">About Us</button>
-<button data-tab="team">Management Team</button>
-<button data-tab="contact">Contact Us</button>
-</nav>
-<main>
-<aside><strong>ডেমো নোট:</strong> এখানে প্রদর্শিত সব তথ্য ও হিসাব নমুনা। বাস্তব অর্ডার বা পেমেন্ট চালু নেই।</aside>
-<!-- গ্রাহক অ্যাপ -->
-<section id="customer" class="screen show">
-<div class="customer-welcome"><h2>টাটকা বাজারে স্বাগতম</h2><p>আপনার প্রয়োজনীয় বাজার করুন সহজেই।</p></div>
-<div class="customer-actions">
-<button type="button" id="showRegister">👤 নিবন্ধন করুন</button>
-<button type="button" id="showShop">🛒 বাজার করুন</button>
-<button type="button" id="showGuest">📦 অতিথি হিসেবে অর্ডার</button>
-<button type="button" id="showDeliveryOnly">🚚 শুধুমাত্র ডেলিভারি সেবা</button>
-</div>
 
-<!-- নিবন্ধন -->
-<div id="registerPanel" class="customer-panel" hidden>
-<h2>গ্রাহক নিবন্ধন</h2><p>নিবন্ধনের জন্য আপনার নাম ও মোবাইল নম্বর দিন।</p>
-<label for="regName">পূর্ণ নাম</label><input id="regName" type="text" placeholder="আপনার পূর্ণ নাম">
-<label for="regPhone">মোবাইল নম্বর</label><input id="regPhone" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric">
-<button type="button" id="registerButton">নিবন্ধনের জন্য এগিয়ে যান</button>
-<p id="registerMessage" class="form-message"></p>
-<p class="warning">এটি বর্তমানে পাবলিক ডেমো। বাস্তব OTP যাচাই চালু না হওয়া পর্যন্ত কোনো স্থায়ী গ্রাহক অ্যাকাউন্ট তৈরি হবে না।</p>
-</div>
-<!-- পণ্য ও বাজার -->
-<div id="shopPanel" hidden>
-<div class="stats"><article>পণ্য<strong>১২টি</strong></article><article>সার্ভিস চার্জ<strong>৳২৫</strong></article><article>ডেমো এলাকা<strong id="demoAreaName">কেশবপুর</strong></article></div>
-<div class="filters"><input id="q" type="search" placeholder="পণ্য খুঁজুন"><select id="cat"><option value="all">সকল পণ্য</option><option value="নিত্যপ্রয়োজনীয়">নিত্যপ্রয়োজনীয়</option><option value="শাকসবজি">শাকসবজি</option><option value="মাছ">মাছ</option><option value="মসলা">মসলা</option></select></div>
-<div id="products" class="products"></div>
-<div class="panel"><h3>আপনার বাজারের তালিকা</h3><div id="cart">পণ্য যোগ করলে এখানে দেখা যাবে।</div><p class="total">আনুমানিক মোট: <b id="total">৳০</b></p><button type="button" id="checkoutFromCart">অর্ডারের তথ্য দিন</button></div>
-</div>
-<!-- অতিথি ও অর্ডার তথ্য -->
-<div id="checkoutPanel" class="customer-panel" hidden>
-<h2>অর্ডারের তথ্য</h2><p>পণ্য ও ডেলিভারির তথ্য পূরণ করুন।</p>
-<label for="orderName">গ্রাহকের পূর্ণ নাম</label><input id="orderName" type="text" placeholder="আপনার পূর্ণ নাম">
-<label for="orderPhone">মোবাইল নম্বর</label><input id="orderPhone" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric">
-<div class="address-panel"><h3>📍 ডেলিভারি ঠিকানা</h3>
-<label for="division">বিভাগ</label><select id="division"><option value="">বিভাগ নির্বাচন করুন</option><option value="খুলনা">খুলনা</option></select>
-<label for="district">জেলা</label><select id="district" disabled><option value="">আগে বিভাগ নির্বাচন করুন</option></select>
-<label for="upazila">উপজেলা / থানা</label><select id="upazila" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select>
-<label for="areaType">এলাকার ধরন</label><select id="areaType"><option value="">এলাকার ধরন নির্বাচন করুন</option><option value="ইউনিয়ন">ইউনিয়ন</option><option value="পৌরসভা">পৌরসভা</option><option value="সিটি কর্পোরেশন">সিটি কর্পোরেশন</option></select>
-<label for="areaName">ইউনিয়ন / পৌরসভা / এলাকার নাম</label><select id="areaName" disabled><option value="">আগে উপজেলা নির্বাচন করুন</option></select>
-<input id="manualArea" type="text" placeholder="তালিকায় না থাকলে এলাকার নাম লিখুন" hidden>
-<label for="ward">ওয়ার্ড নম্বর (ঐচ্ছিক)</label><input id="ward" type="text" placeholder="জানা থাকলে লিখুন">
-<label for="addressDetails">গ্রাম / বাড়ি / রাস্তা / পরিচিত স্থান</label><textarea id="addressDetails" placeholder="বিস্তারিত ঠিকানা লিখুন"></textarea></div>
-<p class="warning">অতিথি হিসেবে অর্ডার করতে স্থায়ী অ্যাকাউন্ট প্রয়োজন নেই। এই ডেমোতে অর্ডার বাস্তবে পাঠানো হবে না।</p>
-<button type="button" id="placeDemoOrder">ডেমো অর্ডার তৈরি করুন</button><p id="orderMessage" class="form-message"></p>
-</div>
-<!-- শুধুমাত্র ডেলিভারি সেবা -->
-<div id="deliveryOnlyPanel" class="customer-panel" hidden>
-<h2>🚚 শুধুমাত্র ডেলিভারি সেবা</h2><p>শুধু পণ্য পাঠাতে চাইলে নিচের তথ্যগুলো পূরণ করুন। রিকুইজেশন পাওয়ার পরে ডেলিভারি চার্জ অ্যাডমিন নির্ধারণ করবেন।</p>
-<label for="dlSerial">১. সিরিয়াল নং</label><input id="dlSerial" type="text" placeholder="যেমন: DL-001">
-<label for="dlProduct">২. কি পণ্য ডেলিভারি করবেন?</label><input id="dlProduct" type="text" placeholder="যেমন: ১ বস্তা চাল / ১ কার্টন ঔষধ">
-<div class="address-panel"><h3>📍 কোথা থেকে নিতে হবে? (পিকআপ)</h3>
-<label for="dlPickupDivision">বিভাগ</label><select id="dlPickupDivision"><option value="">বিভাগ নির্বাচন করুন</option><option value="খুলনা">খুলনা</option></select>
-<label for="dlPickupDistrict">জেলা</label><select id="dlPickupDistrict" disabled><option value="">আগে বিভাগ নির্বাচন করুন</option></select>
-<label for="dlPickupUpazila">উপজেলা / থানা</label><select id="dlPickupUpazila" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select>
-<label for="dlPickupDetails">গ্রাম / বাড়ি / রাস্তা / পরিচিত স্থান</label><textarea id="dlPickupDetails" placeholder="পিকআপের বিস্তারিত ঠিকানা লিখুন"></textarea></div>
-<div class="address-panel"><h3>📍 কোথায় যাবে? (গন্তব্য)</h3>
-<label for="dlDestDivision">বিভাগ</label><select id="dlDestDivision"><option value="">বিভাগ নির্বাচন করুন</option><option value="খুলনা">খুলনা</option></select>
-<label for="dlDestDistrict">জেলা</label><select id="dlDestDistrict" disabled><option value="">আগে বিভাগ নির্বাচন করুন</option></select>
-<label for="dlDestUpazila">উপজেলা / থানা</label><select id="dlDestUpazila" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select>
-<label for="dlDestDetails">গ্রাম / বাড়ি / রাস্তা / পরিচিত স্থান</label><textarea id="dlDestDetails" placeholder="গন্তব্যের বিস্তারিত ঠিকানা লিখুন"></textarea></div>
-<label for="dlWeight">৩. কত কেজি / কি পরিমাণ পণ্য?</label><input id="dlWeight" type="text" placeholder="যেমন: ৫ কেজি / ২ বস্তা">
-<label for="dlName">৪. গ্রাহকের নাম</label><input id="dlName" type="text" placeholder="গ্রাহকের পুরো নাম">
-<label for="dlPhone">৫. গ্রাহকের মোবাইল</label><input id="dlPhone" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric">
-<label for="dlTime">৬. ডেলিভারির সময়</label><input id="dlTime" type="datetime-local">
-<label for="dlAddress">৭. ডেলিভারির ঠিকানা</label><textarea id="dlAddress" placeholder="গ্রাম / মহল্লা, বাজার, বাড়ি নং, ল্যান্ডমার্ক"></textarea>
-<label for="dlCharge">৮. ডেলিভারি চার্জ / পরিবহন চার্জ (টাকা)</label><input id="dlCharge" type="number" placeholder="অ্যাডমিন নির্ধারণ করবেন" disabled>
-<p class="warning">⚠️ এই ঘরটি গ্রাহক পূরণ করতে পারবে না। রিকুইজেশন পাওয়ার পরে চার্জের পরিমাণ অ্যাডমিন দিবেন এবং সংশ্লিষ্ট মার্কেট প্রতিনিধির কাছে প্রেরণ করবেন।</p>
-<button type="button" id="submitDeliveryOnly">রিকুইজেশন পাঠান</button><p id="deliveryOnlyMessage" class="form-message"></p>
-</div>
-</section>
+  <!-- টপ অ্যাপ বার -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0">
+        <div class="brand-logo">ট</div>
+        <div class="brand-text">
+          <strong>টাটকা বাজার</strong>
+          <small>খুলনা বিভাগ • A Brand of M-Tech</small>
+        </div>
+      </div>
 
-<!-- বাজার প্রতিনিধির আলাদা ট্যাব তুলে দেওয়া হয়েছে - এখন অ্যাডমিনের ভিতরে -->
-<!-- অ্যাডমিন -->
-<section id="admin" class="screen"><h2>অ্যাডমিন প্যানেল</h2>
-<div class="stats"><article>নমুনা অর্ডার<strong>২৪</strong></article><article>সক্রিয় প্রতিনিধি<strong>০৮</strong></article><article>সেবা এলাকা<strong>০১ উপজেলা</strong></article></div>
-<div class="panel"><h3>অর্ডার ব্যবস্থাপনা</h3><table><tr><th>অর্ডার</th><th>এলাকা</th><th>অবস্থা</th><th>মূল্য</th></tr><tr><td>TB-1024</td><td>৩ নং ওয়ার্ড</td><td>কেনাকাটা চলছে</td><td>৳৮৫০</td></tr><tr><td>TB-1025</td><td>৫ নং ওয়ার্ড</td><td>অনুমোদনের অপেক্ষায়</td><td>৳১,২৩০</td></tr><tr><td>TB-1026</td><td>২ নং ওয়ার্ড</td><td>ডেলিভারি সম্পন্ন</td><td>৳৬৭০</td></tr></table></div>
-<div class="panel"><h3>🛒 পণ্য ব্যবস্থাপনা (শুধু অ্যাডমিন)</h3><p>নতুন পণ্য যোগ, ছবি, দাম এডিট ও ডিলিট — গ্রাহক এখানে কিছু করতে পারবে না। দাম এলাকা ভেদে আলাদা হবে।</p>
-<label>পণ্যের নাম</label><input id="admProdName" type="text" placeholder="যেমন: পালং শাক">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>ক্যাটাগরি</label><select id="admProdCat"><option>নিত্যপ্রয়োজনীয়</option><option>শাকসবজি</option><option>মাছ</option><option>মসলা</option></select></div><div><label>একক (আঁটি চলবে না)</label><select id="admProdUnit"><option value="কেজি">কেজি</option><option value="লিটার">লিটার (তেল জাতীয়)</option><option value="গ্রাম">গ্রাম (মসলা জাতীয়)</option></select></div></div>
-<label>বেস দাম (প্রতি একক, ৳) — জেলা / ইউনিয়ন দাম</label><input id="admProdPrice" type="number" placeholder="যেমন: 72">
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>বিভাগীয় শহর দাম (৳)</label><input id="admProdPriceDivision" type="number" placeholder="খালি থাকলে +৫%"></div><div><label>সিটি কর্পোরেশন দাম (৳)</label><input id="admProdPriceCity" type="number" placeholder="খালি থাকলে +৮%"></div></div>
-<label>পণ্যের ছবি (লিংক / URL)</label><input id="admProdImg" type="text" placeholder="https://... ছবির লিংক, না থাকলে ইমোজি হবে">
-<label>ইমোজি (ছবি না থাকলে)</label><input id="admProdEmoji" type="text" placeholder="যেমন: 🥬">
-<button type="button" id="admProdSave">পণ্য যোগ / আপডেট করুন</button><p id="admProdMsg" class="form-message"></p><div id="adminProductList"></div><p class="warning">⚠️ নিয়ম: আঁটি, বান্ডিল — এই এককে বিক্রি হবে না। সব পণ্য কেজি / গ্রাম / লিটারে হিসাব হবে, পরিবহন চার্জ সবসময় কেজিতে কনভার্ট করে বের হবে। তরল (তেল) ১ লিটার = ০.৯১ কেজি। ১০০০ গ্রাম = ১ কেজি।</p></div>
-<div class="panel"><h3>👥 বাজার প্রতিনিধি ও ব্যবসায়ী তদারকি (অ্যাডমিনের ভিতরে)</h3><p>অ্যাডমিনে চাপ দিলে এই ২টা কার্ড বাড়বে। আগের অ্যাডমিনের সবকিছু অপরিবর্তিত আছে।</p>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><button type="button" id="showRepCard">👤 বাজার প্রতিনিধি</button><button type="button" id="showBizCard">🏪 ব্যবসায়ীদের লিস্ট</button></div>
-<div id="repCard" hidden><h3 style="margin-top:16px">বাজার প্রতিনিধি যোগ করুন</h3><label>প্রতিনিধির নাম</label><input id="repName" type="text" placeholder="প্রতিনিধির নাম"><label>মোবাইল</label><input id="repPhone" type="tel" placeholder="01XXXXXXXXX"><label>এলাকা / উপজেলা</label><input id="repArea" type="text" placeholder="যেমন: কেশবপুর পৌরসভা"><label>দায়িত্বের বাজার</label><input id="repMarket" type="text" placeholder="যেমন: কেশবপুর কাঁচাবাজার"><button type="button" id="repSave">প্রতিনিধি যোগ করুন</button><div id="repList"></div><div class="panel" style="margin:16px 0 0"><h3>🚚 প্রতিনিধির জন্য পাঠানো ডেলিভারি</h3><p>অ্যাডমিন চার্জ নির্ধারণ করে এখানে পাঠালে প্রতিনিধি দেখতে পাবেন।</p><div id="partnerDeliveryList">এখনো কোনো ডেলিভারি-অনলি রিকুইজেশন পাঠানো হয়নি।</div></div></div>
-<div id="bizCard" hidden><h3 style="margin-top:16px">কাঁচাবাজার দোকান / ব্যবসা প্রতিষ্ঠান যোগ করুন</h3><p>দাম ও তথ্য যাচাইয়ের জন্য এই তথ্য সংরক্ষণ থাকবে।</p><label>দোকান / ব্যবসা প্রতিষ্ঠানের নাম</label><input id="bizShop" type="text" placeholder="যেমন: মায়ের দোয়া সবজি ঘর"><label>ব্যবসায়ীর নাম</label><input id="bizOwner" type="text" placeholder="ব্যবসায়ীর নাম"><label>ঠিকানা</label><input id="bizAddr" type="text" placeholder="বাজার, রোড, উপজেলা"><label>মোবাইল নম্বর</label><input id="bizPhone" type="tel" placeholder="01XXXXXXXXX"><label>এলাকা / বাজার</label><input id="bizArea" type="text" placeholder="যেমন: কেশবপুর কাঁচাবাজার"><button type="button" id="bizSave">ব্যবসায়ী যোগ করুন</button><div id="bizList"></div></div></div>
-<div class="panel"><h3>🚚 শুধুমাত্র ডেলিভারি - রিকুইজেশন ও চার্জ</h3><p>গ্রাহকের রিকুইজেশন এখানে আসবে। অ্যাডমিন চার্জের টাকা বসিয়ে মার্কেট প্রতিনিধির কাছে পাঠাবেন।</p><div id="adminDeliveryList">এখনো কোনো রিকুইজেশন আসেনি।</div></div>
-</section>
-<!-- হিসাব বিভাগ -->
-<section id="accounts" class="screen"><h2>হিসাব ও অর্থ বিভাগ</h2>
-<div class="stats"><article>নমুনা পণ্য মূল্য<strong>৳২৭,৫০০</strong></article><article>নমুনা সেবা আয়<strong>৳১,৩৭৫</strong></article><article>নমুনা ব্যয়<strong>৳৪,২০০</strong></article></div>
-<div class="panel"><h3>হিসাবের নীতি</h3><ul><li>গ্রাহকের অগ্রিম জমা আলাদা লেজারে থাকবে।</li><li>পণ্য ও সেবা সম্পন্ন হওয়ার পর প্রকৃত আয়-ব্যয় হিসাব হবে।</li><li>পণ্য ক্রয়, সেবা চার্জ, পরিবহন ও রিফান্ড পৃথকভাবে রেকর্ড হবে।</li></ul><p class="warning">সংখ্যাগুলো নমুনা, প্রকৃত আয় বা মুনাফা নয়।</p></div></section>
-<!-- HR -->
-<section id="hr" class="screen"><h2>মানবসম্পদ ব্যবস্থাপনা</h2><div class="panel"><h3>নমুনা টিম কাঠামো</h3><p><b>Founder & CEO</b> — ব্যবসায়িক কৌশল ও তদারকি</p><p><b>Co-Founder & COO</b> — অপারেশন ও প্রতিনিধি সমন্বয়</p><p><b>Delivery / Operations</b> — সংগ্রহ ও ডেলিভারি</p><p><b>Accounts & Finance</b> — আর্থিক প্রতিবেদন</p><p><b>Digital Marketing & Sales</b> — গ্রাহক ও প্রচারণা</p></div></section>
-<!-- ABOUT -->
-<section id="about" class="screen"><section class="info-section"><h2>আমাদের সম্পর্কে</h2><p class="section-intro">টাটকা বাজার একটি স্থানীয় বাজারভিত্তিক ডিজিটাল কেনাকাটা ও ডেলিভারি সেবার উদ্যোগ।</p>
-<div class="info-grid"><div class="info-card"><h3>আমাদের পরিচয়</h3><p>টাটকা বাজারের প্রাথমিক কার্যক্রম কেশবপুর, যশোরকে কেন্দ্র করে পরিকল্পনা করা হয়েছে।</p></div><div class="info-card"><h3>আমাদের লক্ষ্য</h3><p>সময় ও ভোগান্তি কমিয়ে স্থানীয় বাজারের পণ্য গ্রাহকের কাছে পৌঁছে দেওয়া।</p></div><div class="info-card"><h3>আমাদের ভবিষ্যৎ পরিকল্পনা</h3><p>কেশবপুর থেকে পরীক্ষামূলক কার্যক্রম শুরু করে ধাপে ধাপে অন্যান্য এলাকায় সম্প্রসারণের পরিকল্পনা রয়েছে।</p></div></div>
-<div class="info-note"><strong>বর্তমান অবস্থা:</strong> এই ওয়েবসাইটটি একটি প্রাথমিক সফটওয়্যার ডেমো/পরীক্ষামূলক প্রদর্শনী।</div></section>
-<hr class="page-divider"><section class="info-section" id="services"><h2>আমাদের সেবাসমূহ</h2><p class="section-intro">স্থানীয় বাজার থেকে প্রয়োজনীয় পণ্য সংগ্রহের পরিকল্পিত ডিজিটাল ব্যবস্থা।</p>
-<div class="info-grid"><div class="info-card"><h3>নিত্যপ্রয়োজনীয় পণ্য</h3><p>চাল, ডাল, তেল, লবণ, চিনি ও দৈনন্দিন প্রয়োজনীয় সামগ্রী।</p></div><div class="info-card"><h3>শাকসবজি ও ফলমূল</h3><p>স্থানীয় বাজার থেকে তাজা শাকসবজি ও মৌসুমি ফল সংগ্রহের পরিকল্পনা।</p></div><div class="info-card"><h3>মাছ ও অন্যান্য পণ্য</h3><p>গ্রাহকের চাহিদা অনুযায়ী মাছ এবং বাজারে পাওয়া অন্যান্য পণ্য।</p></div><div class="info-card"><h3>মসলা ও ব্যক্তিগত পরিচর্যা</h3><p>রান্নার মসলা, প্রসাধনী ও ব্যক্তিগত পরিচর্যার প্রয়োজনীয় সামগ্রী।</p></div></div></section>
-<hr class="page-divider"><section class="info-section" id="how-it-works"><h2>যেভাবে কাজ করার পরিকল্পনা</h2>
-<div class="info-grid"><div class="info-card"><h3>১. অর্ডার</h3><p>গ্রাহক প্রয়োজনীয় পণ্য ও পরিমাণ নির্বাচন করবেন।</p></div><div class="info-card"><h3>২. বাজার সংগ্রহ</h3><p>নির্ধারিত প্রতিনিধি স্থানীয় বাজার থেকে পণ্য সংগ্রহ করবেন।</p></div><div class="info-card"><h3>৩. দাম যাচাই</h3><p>সম্ভব হলে পণ্যের ছবি ও প্রকৃত ক্রয়মূল্য গ্রাহককে দেখানো হবে।</p></div><div class="info-card"><h3>৪. ডেলিভারি</h3><p>গ্রাহকের অনুমোদন ও বিল চূড়ান্ত হওয়ার পর পণ্য পৌঁছে দেওয়ার ব্যবস্থা করা হবে।</p></div></div></section></section>
-<!-- TEAM -->
-<section class="info-section screen" id="team"><h2>Management Team</h2><p class="section-intro">টাটকা বাজারের পরিকল্পিত পরিচালনা ও ব্যবস্থাপনা দলের পরিচিতি।</p>
-<div class="info-grid">
-<div class="info-card team-card"><div class="team-icon">স</div><h3>সুমাইয়া আক্তার</h3><p class="team-role">Founder & CEO</p><a class="team-phone" href="tel:+8801912751495">+880 1912-751495</a></div>
-<div class="info-card team-card"><div class="team-icon">জ</div><h3>মোঃ জিনারুল ইসলাম</h3><p class="team-role">Co-Founder & COO</p><a class="team-phone" href="tel:+8801911786336">+880 1911-786336</a></div>
-<div class="info-card team-card"><div class="team-icon">প</div><h3>শেখ পারভেজ মাহমুদ</h3><p class="team-role">Delivery / Operations Manager</p><a class="team-phone" href="tel:+8801912709914">+880 1912-709914</a></div>
-<div class="info-card team-card"><div class="team-icon">হ</div><h3>হাসিবুর রহমান</h3><p class="team-role">Accounts & Finance Executive</p><a class="team-phone" href="tel:+8801309519775">+880 1309-519775</a></div>
-<div class="info-card team-card"><div class="team-icon">M</div><h3>Maria Sultana</h3><p class="team-role">Digital Marketing & Sales Executive</p><a class="team-phone" href="tel:+8801910896121">+880 1910-896121</a></div>
-</div></section>
-<!-- CONTACT -->
-<section class="info-section screen" id="contact"><h2>যোগাযোগ করুন</h2><p class="section-intro">টাটকা বাজার সম্পর্কে জানতে, মতামত জানাতে অথবা সহযোগিতার জন্য যোগাযোগ করুন।</p>
-<div class="contact-panel"><div class="contact-item"><h3>হেল্পলাইন</h3><p>শেখ পারভেজ মাহমুদ</p><a class="contact-link" href="tel:+8801912709914">+880 1912-709914</a></div><div class="contact-item"><h3>ইমেইল</h3><p>আমাদের ইমেইল করুন</p><a class="contact-link" href="mailto:mtechcompanybd@gmail.com">mtechcompanybd@gmail.com</a></div><div class="contact-item"><h3>ঠিকানা</h3><p>আশরাফ মার্কেট, পৌরসভা রোড, কেশবপুর, যশোর, বাংলাদেশ।</p></div></div></section>
-</main>
-<hr class="page-divider">
-<section class="info-section" id="policies"><h2>নীতিমালা ও শর্তাবলি</h2><p class="section-intro">ব্যবহারকারীর তথ্য, সেবা গ্রহণ, পণ্য ফেরত এবং তথ্য সুরক্ষা বিষয়ে আমাদের প্রাথমিক নীতিমালার খসড়া।</p>
-<div class="policy-list">
-<details id="privacy"><summary>১. Privacy Policy — গোপনীয়তা নীতি</summary><div class="policy-content"><h4>তথ্য সংগ্রহ</h4><p>সেবা প্রদানের প্রয়োজন অনুযায়ী গ্রাহকের নাম, মোবাইল নম্বর, ডেলিভারি ঠিকানা, অর্ডারের বিবরণ সংগ্রহ করা হতে পারে।</p><h4>তথ্য শেয়ার</h4><p>অর্ডার সম্পন্ন করার জন্য প্রয়োজনীয় সীমিত তথ্য সংশ্লিষ্ট দায়িত্বপ্রাপ্ত প্রতিনিধির সঙ্গে শেয়ার করা হতে পারে।</p><h4>যোগাযোগ</h4><p>mtechcompanybd@gmail.com ঠিকানায় যোগাযোগ করুন।</p></div></details>
-<details id="terms"><summary>২. Terms & Conditions — ব্যবহারের শর্তাবলি</summary><div class="policy-content"><h4>সেবার বর্তমান অবস্থা</h4><p>বর্তমান ওয়েবসাইটটি প্রাথমিক ডেমো/পরীক্ষামূলক প্রদর্শনী।</p><h4>গ্রাহকের দায়িত্ব</h4><ul><li>সঠিক নাম, মোবাইল নম্বর ও ডেলিভারি ঠিকানা দেওয়া।</li><li>অর্ডারের পণ্য ও পরিমাণ যাচাই করা।</li></ul></div></details>
-<details id="refund"><summary>৩. Refund & Replacement Policy — ফেরত ও পরিবর্তন নীতি</summary><div class="policy-content"><h4>অভিযোগ জানানোর কারণ</h4><p>ভুল পণ্য, ক্ষতিগ্রস্ত পণ্য, অর্ডারের সঙ্গে অমিল হলে গ্রাহক অভিযোগ জানাতে পারবেন।</p><p>অভিযোগ ও সহায়তার জন্য হেল্পলাইন: <a href="tel:+8801912709914">+880 1912-709914</a></p></div></details>
-<details id="security"><summary>৪. Security & Data Protection Policy — নিরাপত্তা নীতি</summary><div class="policy-content"><h4>তথ্যের নিরাপত্তা</h4><p>গ্রাহকের ব্যক্তিগত তথ্য ও অর্ডারের তথ্য সুরক্ষিত রাখার জন্য প্রয়োজনীয় ব্যবস্থা বাস্তবায়নের পরিকল্পনা রয়েছে।</p></div></details>
-</div><div class="info-note"><strong>গুরুত্বপূর্ণ:</strong> উপরের নীতিমালাগুলো প্রাথমিক খসড়া এবং ডেমো প্রদর্শনের জন্য।</div></section>
-<footer id="footer"><strong>টাটকা বাজার</strong><p>A Brand of M-Tech</p><p>পছন্দের বাজার, বিশ্বস্ত মানুষের হাতে।</p>
-<div class="quick-links"><a href="#about">About Us</a><a href="#services">আমাদের সেবা</a><a href="#how-it-works">যেভাবে কাজ করে</a><a href="#team">Management Team</a><a href="#contact">Contact Us</a></div>
-<div class="quick-links"><a href="#privacy">Privacy Policy</a><a href="#terms">Terms & Conditions</a><a href="#refund">Refund Policy</a><a href="#security">Security Policy</a></div>
-<p>আশরাফ মার্কেট, পৌরসভা রোড, কেশবপুর, যশোর, বাংলাদেশ।</p>
-<p class="footer-contact">ইমেইল: <a href="mailto:mtechcompanybd@gmail.com">mtechcompanybd@gmail.com</a><br>হেল্পলাইন: <a href="tel:+8801912709914">+880 1912-709914</a></p>
-<small>© 2026 টাটকা বাজার। সর্বস্বত্ব সংরক্ষিত।<br>এটি একটি প্রাথমিক সফটওয়্যার ডেমো/পরীক্ষামূলক প্রদর্শনী।</small></footer>
-<script src="locations.js"></script>
-<script src="app.js"></script>
-</body></html>
+      <button type="button" class="loc-pill" id="headerLocationBtn" title="এলাকা পরিবর্তন করুন">
+        <span class="loc-dot">📍</span>
+        <span id="headerLocationText">কেশবপুর, যশোর (ইউনিয়ন)</span>
+        <span class="chevron">▾</span>
+      </button>
+
+      <div class="header-actions">
+        <button type="button" class="hdr-btn" id="openCustomerAuthBtn">
+          <span>👤</span><span id="headerUserLabel">নিবন্ধন / প্রোফাইল</span>
+        </button>
+        <button type="button" class="hdr-btn hdr-staff" id="openPortalBtn">
+          🔐 অফিস / পার্টনার
+        </button>
+        <button type="button" class="hdr-cart" id="headerCartBtn" aria-label="কার্ট দেখুন">
+          🛒 <span id="headerCartCount">০</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- হিরো ও মূল সেবাসমূহ -->
+  <section class="hero-compact" id="mainHero">
+    <div class="hero-content">
+      <span class="hero-badge">🌿 খুলনা বিভাগের ডিজিটাল বাজার ও কুরিয়ার</span>
+      <h1>তাজা বাজার ও দ্রুত ডেলিভারি,<br>একই অ্যাপে আপনার হাতের মুঠোয়।</h1>
+      <p>স্থানীয় বাজারের প্রকৃত দামে পণ্য সংগ্রহ এবং যেকোনো পণ্য নির্দিষ্ট চার্জে পৌঁছে দেওয়ার বিশ্বস্ত মাধ্যম।</p>
+    </div>
+
+    <div class="service-switcher">
+      <button type="button" class="svc-card active" id="modeShopBtn">
+        <div class="svc-icon">🛒</div>
+        <div>
+          <strong>বাজার করুন</strong>
+          <small>চাল, ডাল, শাকসবজি, মাছ ও মসলা</small>
+        </div>
+      </button>
+      <button type="button" class="svc-card" id="modeParcelBtn">
+        <div class="svc-icon">🚚</div>
+        <div>
+          <strong>যেকোনো পণ্য ডেলিভারি</strong>
+          <small>সংগ্রহের স্থান থেকে গন্তব্যে পণ্য পাঠান</small>
+        </div>
+      </button>
+      <button type="button" class="svc-card" id="modeOrdersBtn">
+        <div class="svc-icon">📦</div>
+        <div>
+          <strong>আমার অর্ডার</strong>
+          <small>অর্ডার ও ডেলিভারির অবস্থা দেখুন</small>
+        </div>
+      </button>
+      <button type="button" class="svc-card" id="modeAccountBtn">
+        <div class="svc-icon">👤</div>
+        <div>
+          <strong>গ্রাহক নিবন্ধন</strong>
+          <small>ঠিকানা সেভ করে দ্রুত অর্ডার করুন</small>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- মূল কন্টেইনার -->
+  <main class="app-main">
+
+    <!-- ১) বাজার / শপ ভিউ -->
+    <section id="shopView" class="view-section show">
+      <div class="area-banner">
+        <div>
+          <span class="area-badge" id="shopAreaBadge">📍 এলাকা: কেশবপুর, যশোর</span>
+          <span class="tier-text" id="shopPricingTierText">দামের স্তর: ইউনিয়ন / বেস রেট</span>
+        </div>
+        <button type="button" class="btn-outline-sm" id="changeAreaInlineBtn">এলাকা বদলান</button>
+      </div>
+
+      <div class="shop-controls">
+        <div class="search-wrap">
+          <span>🔍</span>
+          <input id="q" type="search" placeholder="পণ্য খুঁজুন (যেমন: চাল, পালং শাক, সয়াবিন তেল, মাছ)...">
+        </div>
+        <div class="cat-chips" id="catChips">
+          <button type="button" class="chip active" data-cat="all">সকল পণ্য</button>
+          <button type="button" class="chip" data-cat="নিত্যপ্রয়োজনীয়">🍚 নিত্যপ্রয়োজনীয়</button>
+          <button type="button" class="chip" data-cat="শাকসবজি">🥬 শাকসবজি ও শাক</button>
+          <button type="button" class="chip" data-cat="মাছ">🐟 মাছ</button>
+          <button type="button" class="chip" data-cat="মসলা">🌶️ মসলা</button>
+          <button type="button" class="chip" data-cat="অন্যান্য">🥚 অন্যান্য</button>
+        </div>
+      </div>
+
+      <div id="products" class="products-grid"></div>
+    </section>
+
+    <!-- ২) যেকোনো পণ্য ডেলিভারি (পার্সেল সেবা) -->
+    <section id="parcelView" class="view-section">
+      <div class="card-box parcel-box">
+        <div class="box-head">
+          <h2>🚚 যেকোনো পণ্য ডেলিভারি (পার্সেল সেবা)</h2>
+          <p>বাজারের অর্ডার ছাড়াও যেকোনো ব্যক্তিগত বা ব্যবসার পণ্য এক স্থান থেকে অন্য স্থানে পাঠাতে নিচের তথ্য দিন।</p>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label for="dlProduct">১. কী পণ্য ডেলিভারি করবেন? *</label>
+            <input id="dlProduct" type="text" placeholder="যেমন: ১ বস্তা চাল / জরুরি ফাইল / ১ কার্টন আম">
+          </div>
+          <div>
+            <label for="dlWeightKg">২. আনুমানিক ওজন (কেজি) *</label>
+            <input id="dlWeightKg" type="text" placeholder="যেমন: ৫ বা ২.৫ কেজি বা ৫০০ গ্রাম">
+            <small class="hint-text" id="dlEstChargeBadge">ওজন লিখলে আনুমানিক পরিবহন চার্জ দেখাবে</small>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <h3>📍 কোথা থেকে পণ্য নিতে হবে? (সংগ্রহের তথ্য)</h3>
+          <div class="form-grid-3">
+            <div><label for="dlPickupDiv">বিভাগ</label><select id="dlPickupDiv"><option value="খুলনা">খুলনা</option></select></div>
+            <div><label for="dlPickupDist">জেলা *</label><select id="dlPickupDist"><option value="">জেলা নির্বাচন করুন</option></select></div>
+            <div><label for="dlPickupUpa">উপজেলা / থানা *</label><select id="dlPickupUpa" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
+          </div>
+          <label for="dlPickupDetails">সংগ্রহের বিস্তারিত ঠিকানা *</label>
+          <textarea id="dlPickupDetails" rows="2" placeholder="গ্রাম/মহল্লা, দোকান বা বাড়ির নাম, রোড ও পরিচিত স্থান লিখুন"></textarea>
+          <div class="form-grid-2">
+            <div><label for="dlSenderName">প্রেরকের নাম *</label><input id="dlSenderName" type="text" placeholder="যিনি পণ্য দেবেন"></div>
+            <div><label for="dlSenderPhone">প্রেরকের মোবাইল *</label><input id="dlSenderPhone" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric"></div>
+          </div>
+        </div>
+
+        <div class="sub-panel">
+          <h3>🏁 কোথায় যাবে? (গন্তব্য তথ্য)</h3>
+          <div class="form-grid-3">
+            <div><label for="dlDestDiv">বিভাগ</label><select id="dlDestDiv"><option value="খুলনা">খুলনা</option></select></div>
+            <div><label for="dlDestDist">জেলা *</label><select id="dlDestDist"><option value="">জেলা নির্বাচন করুন</option></select></div>
+            <div><label for="dlDestUpa">উপজেলা / থানা *</label><select id="dlDestUpa" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
+          </div>
+          <label for="dlDestDetails">গন্তব্যের বিস্তারিত ঠিকানা *</label>
+          <textarea id="dlDestDetails" rows="2" placeholder="গ্রাম/মহল্লা, বাড়ি নং, রোড ও পরিচিত স্থান লিখুন"></textarea>
+          <div class="form-grid-2">
+            <div><label for="dlReceiverName">প্রাপকের নাম *</label><input id="dlReceiverName" type="text" placeholder="যিনি পণ্য গ্রহণ করবেন"></div>
+            <div><label for="dlReceiverPhone">প্রাপকের মোবাইল *</label><input id="dlReceiverPhone" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric"></div>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div><label for="dlTime">পছন্দের ডেলিভারি সময় *</label><input id="dlTime" type="datetime-local"></div>
+          <div>
+            <label for="dlVehicle">পরিবহণের মাধ্যম (বাহন)</label>
+            <select id="dlVehicle">
+              <option value="প্রয়োজন অনুযায়ী (সাইকেল/ভ্যান/অন্যান্য)">প্রয়োজন অনুযায়ী প্রতিনিধি ঠিক করবেন</option>
+              <option value="বাইসাইকেল / মোটরসাইকেল">বাইসাইকেল / মোটরসাইকেল (ছোট পণ্য)</option>
+              <option value="ভ্যান / মটর ভ্যান">ভ্যান / মটর ভ্যান</option>
+              <option value="ইজিবাইক / অটো">ইজিবাইক / অটো</option>
+              <option value="পিকআপ / মিনি ট্রাক">পিকআপ / মিনি ট্রাক (বড় বা ভারী পণ্য)</option>
+            </select>
+          </div>
+          <div><label for="dlNote">বিশেষ নির্দেশনা (ঐচ্ছিক)</label><input id="dlNote" type="text" placeholder="যেমন: কাঁচের জিনিস / সাবধানে নিতে হবে"></div>
+        </div>
+
+        <div class="info-banner">
+          ⚠️ পণ্যের ওজন, দূরত্ব এবং পরিবহণের মাধ্যম (সাইকেল/ভ্যান/মটর ভ্যান/অন্যান্য) অনুযায়ী চূড়ান্ত চার্জ অ্যাডমিন নির্ধারণ করবেন এবং প্রতিনিধির কাছে পাঠাবেন।
+        </div>
+
+        <button type="button" class="btn-primary-lg" id="submitDeliveryOnlyBtn">ডেলিভারি রিকুইজেশন পাঠান</button>
+        <p id="deliveryOnlyMessage" class="form-message"></p>
+      </div>
+    </section>
+
+    <!-- ৩) আমার অর্ডার ও ট্র্যাকিং -->
+    <section id="ordersView" class="view-section">
+      <div class="card-box">
+        <h2>📦 আমার বাজার অর্ডারসমূহ</h2>
+        <div id="myMarketOrdersList" class="stack-list"></div>
+      </div>
+      <div class="card-box">
+        <h2>🚚 আমার পার্সেল ডেলিভারি রিকুইজেশন</h2>
+        <div id="myParcelList" class="stack-list"></div>
+      </div>
+    </section>
+
+    <!-- ৪) গ্রাহক নিবন্ধন ও প্রোফাইল -->
+    <section id="accountView" class="view-section">
+      <div class="card-box">
+        <div class="box-head">
+          <h2>👤 গ্রাহক নিবন্ধন ও ঠিকানা সংরক্ষণ</h2>
+          <p>একবার নিবন্ধন করে ঠিকানা সেভ রাখলে প্রতিবার অর্ডারে আর নতুন করে ঠিকানা লিখতে হবে না।</p>
+        </div>
+
+        <div id="savedProfileCard" class="saved-profile-box" hidden></div>
+
+        <div class="form-grid-2">
+          <div><label for="regName">পূর্ণ নাম *</label><input id="regName" type="text" placeholder="আপনার পূর্ণ নাম"></div>
+          <div><label for="regPhone">মোবাইল নম্বর *</label><input id="regPhone" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric"></div>
+        </div>
+
+        <div class="sub-panel">
+          <h3>📍 আপনার ডেলিভারি ঠিকানা (অটো-সিলেক্ট)</h3>
+          <div class="form-grid-2">
+            <div><label for="regDiv">বিভাগ *</label><select id="regDiv"><option value="খুলনা">খুলনা</option></select></div>
+            <div><label for="regDist">জেলা *</label><select id="regDist"><option value="">জেলা নির্বাচন করুন</option></select></div>
+          </div>
+          <div class="form-grid-2">
+            <div><label for="regUpa">উপজেলা / থানা *</label><select id="regUpa" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
+            <div>
+              <label for="regAreaType">এলাকার ধরন *</label>
+              <select id="regAreaType">
+                <option value="">এলাকার ধরন নির্বাচন করুন</option>
+                <option value="ইউনিয়ন">ইউনিয়ন</option>
+                <option value="পৌরসভা">পৌরসভা</option>
+                <option value="সিটি কর্পোরেশন">সিটি কর্পোরেশন</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div>
+              <label for="regAreaName">ইউনিয়ন / পৌরসভা / এলাকার নাম *</label>
+              <select id="regAreaName" disabled><option value="">আগে উপজেলা ও ধরন নির্বাচন করুন</option></select>
+              <input id="regManualArea" type="text" placeholder="তালিকায় না থাকলে এলাকার নাম লিখুন" hidden>
+            </div>
+            <div><label for="regWard">ওয়ার্ড নম্বর (ঐচ্ছিক)</label><input id="regWard" type="text" placeholder="যেমন: ৩ নং ওয়ার্ড"></div>
+          </div>
+          <label for="regDetails">কাস্টমারের বিস্তারিত ঠিকানা লিখুন *</label>
+          <textarea id="regDetails" rows="2" placeholder="গ্রাম / মহল্লা, বাড়ি নং, রাস্তা, বাজার বা পরিচিত স্থান টাইপ করুন"></textarea>
+        </div>
+
+        <button type="button" class="btn-primary-lg" id="saveCustomerProfileBtn">নিবন্ধন ও ঠিকানা সেভ করুন</button>
+        <p id="registerMessage" class="form-message"></p>
+      </div>
+    </section>
+
+    <!-- ৫) অফিস / পার্টনার পোর্টাল (বাজার প্রতিনিধি + অ্যাডমিন + হিসাব + HR) -->
+    <section id="portalView" class="view-section">
+      <div class="portal-topbar">
+        <div>
+          <h2>🔐 অফিস ও পার্টনার পোর্টাল</h2>
+          <small>সাধারণ গ্রাহকদের থেকে আলাদা — বাজার প্রতিনিধি, অ্যাডমিন, হিসাব বিভাগ ও HR ব্যবস্থাপনার জন্য।</small>
+        </div>
+        <button type="button" class="btn-outline-sm" id="backToAppBtn">← গ্রাহক অ্যাপে ফিরুন</button>
+      </div>
+
+      <div class="portal-tabs">
+        <button type="button" class="ptab active" id="portalTabRep">🧑‍🌾 বাজার প্রতিনিধি পোর্টাল</button>
+        <button type="button" class="ptab" id="portalTabAdmin">🛡️ অ্যাডমিন, হিসাব ও HR</button>
+      </div>
+
+      <!-- ক) বাজার প্রতিনিধি পোর্টাল -->
+      <div id="repPortalBox" class="card-box">
+        <div id="repAuthBox">
+          <div class="auth-switch">
+            <button type="button" class="asw active" id="repLoginTabBtn">প্রতিনিধি লগইন</button>
+            <button type="button" class="asw" id="repRegTabBtn">নতুন প্রতিনিধি নিবন্ধন</button>
+          </div>
+
+          <div id="repLoginForm">
+            <p class="muted-text">অ্যাডমিনের অনুমোদিত মোবাইল নম্বর ও পিন দিয়ে লগইন করুন। (ডেমো প্রতিনিধি: মোবাইল <code>01700000001</code>, পিন <code>1234</code>)</p>
+            <div class="form-grid-2">
+              <div><label for="repLoginPhone">মোবাইল নম্বর</label><input id="repLoginPhone" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric"></div>
+              <div><label for="repLoginPin">গোপন পিন (PIN)</label><input id="repLoginPin" type="password" placeholder="৪ সংখ্যার পিন"></div>
+            </div>
+            <button type="button" class="btn-primary-lg" id="repLoginBtn">লগইন করুন</button>
+            <p id="repLoginMsg" class="form-message"></p>
+          </div>
+
+          <div id="repRegForm" hidden>
+            <p class="muted-text">বাজার প্রতিনিধি হিসেবে যুক্ত হতে নিচের তথ্য দিয়ে আবেদন করুন। আপনার তথ্য শুধুমাত্র অ্যাডমিন দেখতে পাবেন এবং অনুমোদন করলে লগইন করতে পারবেন।</p>
+            <div class="form-grid-2">
+              <div><label for="repRegName">পূর্ণ নাম *</label><input id="repRegName" type="text" placeholder="আপনার পূর্ণ নাম"></div>
+              <div><label for="repRegPhone">মোবাইল নম্বর *</label><input id="repRegPhone" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric"></div>
+            </div>
+            <div class="form-grid-2">
+              <div><label for="repRegDist">জেলা *</label><select id="repRegDist"><option value="">জেলা নির্বাচন করুন</option></select></div>
+              <div><label for="repRegUpa">উপজেলা / থানা *</label><select id="repRegUpa" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
+            </div>
+            <div class="form-grid-2">
+              <div><label for="repRegMarket">দায়িত্বের কাঁচাবাজার *</label><input id="repRegMarket" type="text" placeholder="যেমন: কেশবপুর কাঁচাবাজার"></div>
+              <div><label for="repRegNid">জাতীয় পরিচয়পত্র (NID) নং</label><input id="repRegNid" type="text" placeholder="ঐচ্ছিক / যাচাইয়ের জন্য"></div>
+            </div>
+            <div class="form-grid-2">
+              <div><label for="repRegAddr">বর্তমান ঠিকানা *</label><input id="repRegAddr" type="text" placeholder="গ্রাম / ওয়ার্ড / রোড"></div>
+              <div><label for="repRegPin">পছন্দের ৪ সংখ্যার পিন *</label><input id="repRegPin" type="password" placeholder="যেমন: 4321"></div>
+            </div>
+            <button type="button" class="btn-primary-lg" id="repRegBtn">নিবন্ধন জমা দিন</button>
+            <p id="repRegMsg" class="form-message"></p>
+          </div>
+        </div>
+
+        <div id="repWorkspace" hidden>
+          <div class="ws-head">
+            <h3 id="repWelcomeText">স্বাগতম</h3>
+            <button type="button" class="btn-danger-sm" id="repLogoutBtn">লগআউট</button>
+          </div>
+
+          <div class="sub-panel">
+            <h3>🛒 আমার জন্য নির্ধারিত বাজার অর্ডার</h3>
+            <div id="repAssignedOrdersList" class="stack-list"></div>
+          </div>
+
+          <div class="sub-panel">
+            <h3>🚚 আমার জন্য নির্ধারিত পার্সেল ডেলিভারি</h3>
+            <div id="repAssignedParcelsList" class="stack-list"></div>
+          </div>
+
+          <div class="sub-panel">
+            <h3>📸 বাজারে গিয়ে পণ্যের ছবি ও দাম আপডেট</h3>
+            <p class="muted-text">কাঁচাবাজারে দাঁড়িয়ে যেকোনো পণ্যের সরাসরি ছবি তুলে ও আজকের আসল দাম আপডেট করতে পারবেন।</p>
+            <div id="repEditProdBox" class="inline-editor" hidden>
+              <h4 id="repEditProdName">পণ্য আপডেট</h4>
+              <div class="form-grid-2">
+                <div><label for="repEditProdPrice">আজকের বাজার দাম (বেস দাম, ৳) *</label><input id="repEditProdPrice" type="number" placeholder="যেমন: 65"></div>
+                <div><label for="repEditProdFile">বাজারের লাইভ ছবি তুলুন / গ্যালারি</label><input id="repEditProdFile" type="file" accept="image/*" capture="environment"></div>
+              </div>
+              <div id="repEditProdPreview" class="img-preview-sm"></div>
+              <div class="btn-row">
+                <button type="button" class="btn-primary-sm" id="repSaveProdBtn">দাম ও ছবি আপডেট করুন</button>
+                <button type="button" class="btn-outline-sm" id="repCancelProdBtn">বাতিল</button>
+              </div>
+              <p id="repEditMsg" class="form-message"></p>
+            </div>
+            <div id="repMarketProductsList" class="stack-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- খ) অ্যাডমিন, হিসাব বিভাগ ও HR প্যানেল -->
+      <div id="adminPortalBox" class="card-box" hidden>
+        <div id="adminAuthBox">
+          <h3>🛡️ অ্যাডমিন লগইন</h3>
+          <p class="muted-text">অ্যাডমিন, হিসাব বিভাগ, HR এবং বাজার প্রতিনিধির গোপন তথ্য দেখতে পিন দিন। (ডেমো পিন: <code>1234</code>)</p>
+          <div class="form-grid-2">
+            <div><label for="adminPinInput">অ্যাডমিন পিন</label><input id="adminPinInput" type="password" placeholder="অ্যাডমিন পিন লিখুন"></div>
+            <div style="display:flex;align-items:flex-end"><button type="button" class="btn-primary-lg" id="adminLoginBtn">অ্যাডমিন প্রবেশ করুন</button></div>
+          </div>
+          <p id="adminLoginMsg" class="form-message"></p>
+        </div>
+
+        <div id="adminWorkspace" hidden>
+          <div class="ws-head">
+            <h3>🛡️ অ্যাডমিন কন্ট্রোল প্যানেল</h3>
+            <button type="button" class="btn-danger-sm" id="adminLogoutBtn">লগআউট</button>
+          </div>
+
+          <div class="stats-grid" id="adminStatsGrid"></div>
+
+          <div class="admin-subtabs">
+            <button type="button" class="asub active" id="admTabOrders">📦 বাজার অর্ডার</button>
+            <button type="button" class="asub" id="admTabParcels">🚚 পার্সেল চার্জ</button>
+            <button type="button" class="asub" id="admTabProducts">🛒 পণ্য ও দাম</button>
+            <button type="button" class="asub" id="admTabReps">🧑‍🌾 বাজার প্রতিনিধি</button>
+            <button type="button" class="asub" id="admTabBiz">🏪 ব্যবসায়ী ডিরেক্টরি</button>
+            <button type="button" class="asub" id="admTabAccounts">💰 হিসাব বিভাগ</button>
+            <button type="button" class="asub" id="admTabHR">👔 HR ও বেতন-ভাতা</button>
+            <button type="button" class="asub" id="admTabSettings">⚙️ চার্জ ও সেটিংস</button>
+          </div>
+
+          <!-- অ্যাডমিন: বাজার অর্ডার -->
+          <div id="admPanelOrders" class="adm-panel show">
+            <h3>📦 গ্রাহকদের বাজার অর্ডার ও প্রতিনিধি অ্যাসাইন</h3>
+            <div id="adminOrdersList" class="stack-list"></div>
+          </div>
+
+          <!-- অ্যাডমিন: পার্সেল রিকুইজেশন -->
+          <div id="admPanelParcels" class="adm-panel">
+            <h3>🚚 শুধুমাত্র ডেলিভারি (পার্সেল) রিকুইজেশন</h3>
+            <p class="muted-text">গ্রাহকের রিকুইজেশন যাচাই করে চূড়ান্ত চার্জ বসান এবং এলাকার বাজার প্রতিনিধির কাছে পাঠান।</p>
+            <div id="adminDeliveryList" class="stack-list"></div>
+          </div>
+
+          <!-- অ্যাডমিন: পণ্য ব্যবস্থাপনা -->
+          <div id="admPanelProducts" class="adm-panel">
+            <h3>🛒 পণ্য, ছবি, একক (আঁটি/কেজি/লিটার) ও এলাকাভেদে দাম</h3>
+            <div class="sub-panel">
+              <div class="form-grid-2">
+                <div><label for="admProdName">পণ্যের নাম *</label><input id="admProdName" type="text" placeholder="যেমন: পালং শাক / মিনিকেট চাল"></div>
+                <div>
+                  <label for="admProdCat">ক্যাটাগরি</label>
+                  <select id="admProdCat">
+                    <option value="নিত্যপ্রয়োজনীয়">নিত্যপ্রয়োজনীয়</option>
+                    <option value="শাকসবজি">শাকসবজি</option>
+                    <option value="মাছ">মাছ</option>
+                    <option value="মসলা">মসলা</option>
+                    <option value="অন্যান্য">অন্যান্য</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div>
+                  <label for="admProdUnit">বিক্রির একক *</label>
+                  <select id="admProdUnit">
+                    <option value="কেজি">কেজি (গ্রাম সহ)</option>
+                    <option value="লিটার">লিটার (মিলি সহ)</option>
+                    <option value="আঁটি">আঁটি (যেমন: শাক)</option>
+                    <option value="পিস">পিস (যেমন: লাউ/নারকেল)</option>
+                    <option value="হালি">হালি (যেমন: ডিম/কলা)</option>
+                    <option value="ডজন">ডজন</option>
+                  </select>
+                </div>
+                <div><label for="admProdKgPerUnit">প্রতি ১ এককের ওজন (কেজি) *</label><input id="admProdKgPerUnit" type="number" step="0.01" value="1" placeholder="শাক ১ আঁটি = 0.25, তেল = 0.91"></div>
+              </div>
+              <div class="form-grid-3">
+                <div><label for="admProdPrice">ইউনিয়ন / বেস দাম (৳) *</label><input id="admProdPrice" type="number" placeholder="যেমন: 15 বা 72"></div>
+                <div><label for="admProdPriceDiv">পৌরসভা দাম (৳)</label><input id="admProdPriceDiv" type="number" placeholder="খালি রাখলে +৫%"></div>
+                <div><label for="admProdPriceCity">সিটি কর্পোরেশন দাম (৳)</label><input id="admProdPriceCity" type="number" placeholder="খালি রাখলে +৮%"></div>
+              </div>
+              <div class="form-grid-2">
+                <div><label for="admProdFile">সরাসরি ছবি আপলোড / ক্যামেরা</label><input id="admProdFile" type="file" accept="image/*" capture="environment"></div>
+                <div><label for="admProdImg">অথবা ছবির লিংক (URL)</label><input id="admProdImg" type="text" placeholder="https://..."></div>
+              </div>
+              <div id="admProdImgPreview" class="img-preview-sm"></div>
+              <div class="form-grid-2">
+                <div><label for="admProdEmoji">ইমোজি (ছবি না থাকলে)</label><input id="admProdEmoji" type="text" placeholder="যেমন: 🥬"></div>
+                <div><label for="admProdNote">ছোট নোট (ঐচ্ছিক)</label><input id="admProdNote" type="text" placeholder="যেমন: প্রতি আঁটি (~২৫০ গ্রাম)"></div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn-primary-sm" id="admProdSaveBtn">পণ্য সেভ / আপডেট করুন</button>
+                <button type="button" class="btn-outline-sm" id="admProdCancelBtn" hidden>এডিট বাতিল</button>
+              </div>
+              <p id="admProdMsg" class="form-message"></p>
+            </div>
+            <div id="adminProductList" class="stack-list"></div>
+          </div>
+
+          <!-- অ্যাডমিন: বাজার প্রতিনিধি -->
+          <div id="admPanelReps" class="adm-panel">
+            <h3>🧑‍🌾 বাজার প্রতিনিধি ব্যবস্থাপনা (শুধুমাত্র অ্যাডমিন দৃশ্যমান)</h3>
+            <p class="muted-text">প্রতিনিধিরা নিজে নিবন্ধন করলে এখানে দেখতে পাবেন ও অনুমোদন করতে পারবেন।</p>
+            <div class="sub-panel">
+              <div class="form-grid-3">
+                <div><label for="admRepName">নাম *</label><input id="admRepName" type="text" placeholder="প্রতিনিধির নাম"></div>
+                <div><label for="admRepPhone">মোবাইল *</label><input id="admRepPhone" type="tel" placeholder="01XXXXXXXXX"></div>
+                <div><label for="admRepPin">লগইন পিন *</label><input id="admRepPin" type="text" value="1234" placeholder="1234"></div>
+              </div>
+              <div class="form-grid-3">
+                <div><label for="admRepDist">জেলা</label><select id="admRepDist"><option value="">জেলা নির্বাচন</option></select></div>
+                <div><label for="admRepUpa">উপজেলা</label><select id="admRepUpa" disabled><option value="">আগে জেলা নির্বাচন</option></select></div>
+                <div><label for="admRepMarket">দায়িত্বের বাজার *</label><input id="admRepMarket" type="text" placeholder="যেমন: কেশবপুর কাঁচাবাজার"></div>
+              </div>
+              <button type="button" class="btn-primary-sm" id="admRepSaveBtn">নতুন প্রতিনিধি যোগ করুন</button>
+            </div>
+            <div id="repList" class="stack-list"></div>
+          </div>
+
+          <!-- অ্যাডমিন: ব্যবসায়ী ডিরেক্টরি -->
+          <div id="admPanelBiz" class="adm-panel">
+            <h3>🏪 এলাকার গুরুত্বপূর্ণ ব্যবসায়ী ও দোকান ডিরেক্টরি</h3>
+            <p class="muted-text">প্রতিটি এলাকার বাজারদর ও পণ্যের গুণমান যাচাই করার জন্য স্থানীয় ব্যবসায়ীদের তথ্য সংরক্ষণ করুন।</p>
+            <div class="sub-panel">
+              <div class="form-grid-3">
+                <div><label for="bizShop">দোকান / ব্যবসা প্রতিষ্ঠানের নাম *</label><input id="bizShop" type="text" placeholder="যেমন: মায়ের দোয়া সবজি ঘর"></div>
+                <div><label for="bizOwner">প্রোপ্রাইটর / মালিকের নাম *</label><input id="bizOwner" type="text" placeholder="মালিকের নাম"></div>
+                <div>
+                  <label for="bizCategory">ব্যবসার ধরন</label>
+                  <select id="bizCategory">
+                    <option value="কাঁচাবাজার ও সবজি">কাঁচাবাজার ও সবজি</option>
+                    <option value="মুদি ও নিত্যপণ্য">মুদি ও নিত্যপণ্য</option>
+                    <option value="মাছ ও মাংস">মাছ ও মাংস</option>
+                    <option value="মসলা ও আড়ত">মসলা ও আড়ত</option>
+                    <option value="অন্যান্য">অন্যান্য</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid-3">
+                <div><label for="bizDist">জেলা *</label><select id="bizDist"><option value="">জেলা নির্বাচন</option></select></div>
+                <div><label for="bizUpa">উপজেলা *</label><select id="bizUpa" disabled><option value="">আগে জেলা নির্বাচন</option></select></div>
+                <div><label for="bizMarket">বাজারের নাম *</label><input id="bizMarket" type="text" placeholder="যেমন: কেশবপুর বড় বাজার"></div>
+              </div>
+              <div class="form-grid-2">
+                <div><label for="bizAddr">দোকানের বিস্তারিত ঠিকানা *</label><input id="bizAddr" type="text" placeholder="গলি নং / মার্কেট / রোড"></div>
+                <div><label for="bizPhone">মোবাইল নম্বর *</label><input id="bizPhone" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric"></div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn-primary-sm" id="bizSaveBtn">ব্যবসায়ী সেভ করুন</button>
+                <button type="button" class="btn-outline-sm" id="bizCancelBtn" hidden>বাতিল</button>
+              </div>
+            </div>
+            <div class="search-wrap" style="margin:14px 0">
+              <span>🔍</span>
+              <input id="bizFilterArea" type="search" placeholder="ব্যবসায়ী খুঁজুন (দোকান, মালিক, উপজেলা বা বাজারের নাম লিখুন)...">
+            </div>
+            <div id="bizList" class="stack-list"></div>
+          </div>
+
+          <!-- অ্যাডমিন: হিসাব বিভাগ (Accounts & Finance) -->
+          <div id="admPanelAccounts" class="adm-panel">
+            <h3>💰 হিসাব ও অর্থ বিভাগ (Accounts & Ledger)</h3>
+            <p class="muted-text">বাজার অর্ডার, পার্সেল আয়, কর্মীদের বেতন-ভাতা এবং দৈনিক অফিস খরচের সমন্বিত হিসাব।</p>
+
+            <div class="stats-grid" id="accountsStatsGrid"></div>
+
+            <div class="sub-panel">
+              <h3>নতুন আয় / ব্যয় লেজার এন্ট্রি করুন</h3>
+              <div class="form-grid-3">
+                <div>
+                  <label for="accType">লেনদেনের ধরন *</label>
+                  <select id="accType">
+                    <option value="ব্যয়">ব্যয় / খরচ (-)</option>
+                    <option value="আয়">অতিরিক্ত আয় (+)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="accCategory">খাত / বিভাগ *</label>
+                  <select id="accCategory">
+                    <option value="অফিস ভাড়া ও ইউটিলিটি">অফিস ভাড়া ও ইউটিলিটি</option>
+                    <option value="জ্বালানি ও পরিবহন">জ্বালানি ও পরিবহন</option>
+                    <option value="প্যাকিং ও সরঞ্জাম">প্যাকিং ও সরঞ্জাম</option>
+                    <option value="মার্কেটিং ও প্রচার">মার্কেটিং ও প্রচার</option>
+                    <option value="গ্রাহক রিফান্ড">গ্রাহক রিফান্ড</option>
+                    <option value="বাজার পণ্য ক্রয়">বাজার পণ্য ক্রয়</option>
+                    <option value="অন্যান্য আয়">অন্যান্য আয়</option>
+                    <option value="অন্যান্য ব্যয়">অন্যান্য ব্যয়</option>
+                  </select>
+                </div>
+                <div><label for="accAmount">টাকার পরিমাণ (৳) *</label><input id="accAmount" type="number" placeholder="যেমন: 500"></div>
+              </div>
+              <div class="form-grid-2">
+                <div><label for="accDate">তারিখ *</label><input id="accDate" type="date"></div>
+                <div><label for="accNote">বিবরণ / নোট *</label><input id="accNote" type="text" placeholder="যেমন: কেশবপুর অফিসের বিদ্যুৎ বিল"></div>
+              </div>
+              <button type="button" class="btn-primary-sm" id="accSaveBtn" style="margin-top:10px">লেজারে যোগ করুন</button>
+              <p id="accMsg" class="form-message"></p>
+            </div>
+
+            <div class="ws-head" style="margin-top:14px">
+              <h3>আয়-ব্যয়ের পূর্ণাঙ্গ লেজার</h3>
+              <select id="accFilterType" style="width:auto;min-width:150px">
+                <option value="all">সকল লেনদেন</option>
+                <option value="আয়">শুধু আয় (+)</option>
+                <option value="ব্যয়">শুধু ব্যয় (-)</option>
+              </select>
+            </div>
+            <div id="accLedgerList" class="stack-list"></div>
+          </div>
+
+          <!-- অ্যাডমিন: HR ও কর্মীদের বেতন-ভাতা -->
+          <div id="admPanelHR" class="adm-panel">
+            <h3>👔 মানবসম্পদ (HR) ও কর্মীদের বেতন-ভাতা</h3>
+            <p class="muted-text">কর্মী ব্যবস্থাপনা, মাসিক বেতন-ভাতা ও বোনাস প্রদান। এখানে বেতন পরিশোধ করলে তা অটো হিসাব বিভাগের ব্যয়ে যুক্ত হবে।</p>
+
+            <div class="stats-grid" id="hrStatsGrid"></div>
+
+            <div class="sub-panel">
+              <h3>কর্মী যোগ / তথ্য আপডেট</h3>
+              <div class="form-grid-3">
+                <div><label for="hrName">কর্মীর পূর্ণ নাম *</label><input id="hrName" type="text" placeholder="যেমন: শেখ পারভেজ মাহমুদ"></div>
+                <div>
+                  <label for="hrRole">পদবি *</label>
+                  <select id="hrRole">
+                    <option value="Founder & CEO">Founder & CEO</option>
+                    <option value="Co-Founder & COO">Co-Founder & COO</option>
+                    <option value="Delivery / Operations Manager">Delivery / Operations Manager</option>
+                    <option value="Accounts & Finance Executive">Accounts & Finance Executive</option>
+                    <option value="Digital Marketing & Sales">Digital Marketing & Sales</option>
+                    <option value="বাজার প্রতিনিধি">বাজার প্রতিনিধি</option>
+                    <option value="ডেলিভারি রাইডার">ডেলিভারি রাইডার</option>
+                    <option value="অফিস সহায়ক">অফিস সহায়ক</option>
+                  </select>
+                </div>
+                <div><label for="hrPhone">মোবাইল নম্বর *</label><input id="hrPhone" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric"></div>
+              </div>
+              <div class="form-grid-4">
+                <div><label for="hrBasicSalary">মাসিক মূল বেতন (৳) *</label><input id="hrBasicSalary" type="number" placeholder="যেমন: 10000"></div>
+                <div><label for="hrAllowance">মাসিক ভাতা (যাতায়াত/অন্যান্য, ৳)</label><input id="hrAllowance" type="number" placeholder="যেমন: 2000"></div>
+                <div><label for="hrJoinDate">যোগদানের তারিখ</label><input id="hrJoinDate" type="date"></div>
+                <div>
+                  <label for="hrStatus">কর্মীর অবস্থা</label>
+                  <select id="hrStatus">
+                    <option value="সক্রিয়">সক্রিয়</option>
+                    <option value="ছুটিতে">ছুটিতে</option>
+                    <option value="অব্যাহতিপ্রাপ্ত">অব্যাহতিপ্রাপ্ত</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn-primary-sm" id="hrSaveBtn">কর্মী সংরক্ষণ করুন</button>
+                <button type="button" class="btn-outline-sm" id="hrCancelBtn" hidden>এডিট বাতিল</button>
+              </div>
+              <p id="hrMsg" class="form-message"></p>
+            </div>
+
+            <!-- বেতন পরিশোধের ইনলাইন বক্স -->
+            <div id="hrPayBox" class="inline-editor" hidden>
+              <h4 id="hrPayEmpTitle">💵 বেতন ও ভাতা পরিশোধ</h4>
+              <div class="form-grid-3">
+                <div><label for="hrPayMonth">কোন মাসের বেতন *</label><input id="hrPayMonth" type="month"></div>
+                <div><label for="hrPayBaseTotal">মূল বেতন + ভাতা (৳)</label><input id="hrPayBaseTotal" type="number" readonly></div>
+                <div><label for="hrPayBonus">বোনাস / ওভারটাইম (৳)</label><input id="hrPayBonus" type="number" value="0"></div>
+              </div>
+              <div class="form-grid-3">
+                <div><label for="hrPayDeduction">অগ্রিম / কর্তন (৳)</label><input id="hrPayDeduction" type="number" value="0"></div>
+                <div>
+                  <label for="hrPayMethod">পরিশোধের মাধ্যম</label>
+                  <select id="hrPayMethod">
+                    <option value="নগদ (Cash)">নগদ (Cash)</option>
+                    <option value="বিকাশ (bKash)">বিকাশ (bKash)</option>
+                    <option value="নগদ (Nagad)">নগদ (Nagad)</option>
+                    <option value="ব্যাংক ট্রান্সফার">ব্যাংক ট্রান্সফার</option>
+                  </select>
+                </div>
+                <div><label for="hrPayNote">মন্তব্য (ঐচ্ছিক)</label><input id="hrPayNote" type="text" placeholder="যেমন: ঈদ বোনাসসহ"></div>
+              </div>
+              <p id="hrPayNetPreview" class="hint-text" style="font-size:14px;margin-top:8px"></p>
+              <div class="btn-row">
+                <button type="button" class="btn-primary-sm" id="hrPayConfirmBtn">✅ বেতন পরিশোধ ও হিসাবে যুক্ত করুন</button>
+                <button type="button" class="btn-outline-sm" id="hrPayCancelBtn">বাতিল</button>
+              </div>
+            </div>
+
+            <h3 style="margin:14px 0 8px">কর্মীদের তালিকা</h3>
+            <div id="hrEmployeeList" class="stack-list"></div>
+
+            <h3 style="margin:18px 0 8px">বেতন-ভাতা পরিশোধের ইতিহাস (Payroll History)</h3>
+            <div id="hrPayrollHistory" class="stack-list"></div>
+          </div>
+
+          <!-- অ্যাডমিন: চার্জ ও সেটিংস -->
+          <div id="admPanelSettings" class="adm-panel">
+            <h3>⚙️ সার্ভিস চার্জ, ওজনভিত্তিক পরিবহন চার্জ ও নিরাপত্তা</h3>
+            <div class="sub-panel">
+              <div class="form-grid-3">
+                <div><label for="setServiceCharge">সার্ভিস চার্জ (৳)</label><input id="setServiceCharge" type="number"></div>
+                <div><label for="setSlab5">০ – ৫ কেজি ডেলিভারি (৳)</label><input id="setSlab5" type="number"></div>
+                <div><label for="setSlab10">৫ – ১০ কেজি ডেলিভারি (৳)</label><input id="setSlab10" type="number"></div>
+                <div><label for="setSlab15">১০ – ১৫ কেজি ডেলিভারি (৳)</label><input id="setSlab15" type="number"></div>
+                <div><label for="setSlab20">১৫ – ২০ কেজি ডেলিভারি (৳)</label><input id="setSlab20" type="number"></div>
+                <div><label for="setSlab30">২০ – ৩০ কেজি ডেলিভারি (৳)</label><input id="setSlab30" type="number"></div>
+                <div><label for="setSlab40">৩০ – ৪০ কেজি ডেলিভারি (৳)</label><input id="setSlab40" type="number"></div>
+                <div><label for="setAdminPin">নতুন অ্যাডমিন পিন</label><input id="setAdminPin" type="text" placeholder="যেমন: 1234"></div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn-primary-sm" id="saveSettingsBtn">সেটিংস সংরক্ষণ করুন</button>
+                <button type="button" class="btn-danger-sm" id="resetDemoDataBtn">সব ডেমো ডেটা রিসেট করুন</button>
+              </div>
+              <p id="settingsMsg" class="form-message"></p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- কোম্পানির তথ্য, টিম, যোগাযোগ ও নীতিমালা (ট্যাবড শোকেস) -->
+    <section class="company-info-wrap" id="aboutSection">
+      <div class="info-tabs-head">
+        <h2>টাটকা বাজার — পরিচিতি, ম্যানেজমেন্ট ও যোগাযোগ</h2>
+        <p>আশরাফ মার্কেট, পৌরসভা রোড, কেশবপুর, যশোর • A Brand of M-Tech</p>
+      </div>
+
+      <div class="info-tab-bar" id="infoTabBar">
+        <button type="button" class="itb active" data-itab="infoPanelAbout">🏢 About Us</button>
+        <button type="button" class="itb" data-itab="infoPanelServices">🛠️ আমাদের সেবাসমূহ</button>
+        <button type="button" class="itb" data-itab="infoPanelHow">⚙️ যেভাবে কাজ করে</button>
+        <button type="button" class="itb" data-itab="infoPanelTeam">👥 Management Team</button>
+        <button type="button" class="itb" data-itab="infoPanelContact">📞 Contact Us</button>
+        <button type="button" class="itb" data-itab="infoPanelPolicies">📜 নীতিমালা</button>
+      </div>
+
+      <!-- About Us -->
+      <div id="infoPanelAbout" class="info-panel show">
+        <div class="info-cards-grid">
+          <div class="info-card-modern">
+            <h3>আমাদের পরিচয়</h3>
+            <p>টাটকা বাজার একটি স্থানীয় বাজারভিত্তিক ডিজিটাল কেনাকাটা ও পার্সেল ডেলিভারি উদ্যোগ। কেশবপুর, যশোর থেকে এর প্রাথমিক কার্যক্রম শুরু হয়ে পুরো খুলনা বিভাগে বিস্তৃত হচ্ছে।</p>
+          </div>
+          <div class="info-card-modern">
+            <h3>আমাদের লক্ষ্য</h3>
+            <p>মানুষের মূল্যবান সময় ও বাজারের ভোগান্তি কমিয়ে স্থানীয় কাঁচাবাজারের তাজা পণ্য প্রকৃত মূল্যে বিশ্বস্ত মানুষের হাত দিয়ে ঘরে পৌঁছে দেওয়া।</p>
+          </div>
+          <div class="info-card-modern">
+            <h3>ভবিষ্যৎ পরিকল্পনা</h3>
+            <p>খুলনা বিভাগের প্রতিটি জেলা ও উপজেলায় অনুমোদিত বাজার প্রতিনিধি ও স্থানীয় ব্যবসায়ী নেটওয়ার্কের মাধ্যমে দ্রুত ও স্বচ্ছ ডিজিটাল সেবা পৌঁছে দেওয়া।</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Services -->
+      <div id="infoPanelServices" class="info-panel">
+        <div class="info-cards-grid">
+          <div class="info-card-modern"><h3>🍚 নিত্যপ্রয়োজনীয় পণ্য</h3><p>চাল, ডাল, সয়াবিন তেল, লবণ, চিনি ও দৈনন্দিন সংসারের সব প্রয়োজনীয় সামগ্রী।</p></div>
+          <div class="info-card-modern"><h3>🥬 শাকসবজি ও মৌসুমি ফল</h3><p>স্থানীয় কাঁচাবাজার থেকে তাজা শাকের আঁটি, সবজি এবং মৌসুমি ফল সংগ্রহ।</p></div>
+          <div class="info-card-modern"><h3>🐟 মাছ, ডিম ও মসলা</h3><p>গ্রাহকের চাহিদা অনুযায়ী তাজা মাছ, ডিম ও রান্নার বিশুদ্ধ মসলা।</p></div>
+          <div class="info-card-modern"><h3>🚚 যেকোনো পণ্য ডেলিভারি</h3><p>বাজারের অর্ডার ছাড়াও সাইকেল, ভ্যান, মটর ভ্যান বা পিকআপের মাধ্যমে যেকোনো পার্সেল ডেলিভারি।</p></div>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div id="infoPanelHow" class="info-panel">
+        <div class="info-cards-grid">
+          <div class="info-card-modern"><h3>১. অর্ডার বা রিকুইজেশন</h3><p>গ্রাহক পণ্য বা পার্সেলের তথ্য ও ঠিকানা দিয়ে অর্ডার করবেন—ওজন অনুযায়ী বিল অটো হিসাব হবে।</p></div>
+          <div class="info-card-modern"><h3>২. বাজার থেকে সংগ্রহ</h3><p>এলাকার অনুমোদিত বাজার প্রতিনিধি স্থানীয় বাজার থেকে তাজা পণ্য সংগ্রহ করবেন।</p></div>
+          <div class="info-card-modern"><h3>৩. ছবি ও দাম যাচাই</h3><p>প্রয়োজনে প্রতিনিধি বাজারে দাঁড়িয়ে পণ্যের লাইভ ছবি ও আসল বাজারদর আপডেট করবেন।</p></div>
+          <div class="info-card-modern"><h3>৪. দ্রুত ডেলিভারি</h3><p>সর্বোচ্চ যত্নে গ্রাহকের দোরগোড়ায় পণ্য পৌঁছে দিয়ে হিসাব সম্পন্ন করা হবে।</p></div>
+        </div>
+      </div>
+
+      <!-- Management Team -->
+      <div id="infoPanelTeam" class="info-panel">
+        <div class="info-cards-grid">
+          <div class="info-card-modern team-card-ui">
+            <div class="team-avatar">স</div>
+            <h3>সুমাইয়া আক্তার</h3>
+            <p class="team-role">Founder & CEO</p>
+            <a class="team-call" href="tel:+8801912751495">📞 +880 1912-751495</a>
+          </div>
+          <div class="info-card-modern team-card-ui">
+            <div class="team-avatar">জ</div>
+            <h3>মোঃ জিনারুল ইসলাম</h3>
+            <p class="team-role">Co-Founder & COO</p>
+            <a class="team-call" href="tel:+8801911786336">📞 +880 1911-786336</a>
+          </div>
+          <div class="info-card-modern team-card-ui">
+            <div class="team-avatar">প</div>
+            <h3>শেখ পারভেজ মাহমুদ</h3>
+            <p class="team-role">Delivery / Operations Manager</p>
+            <a class="team-call" href="tel:+8801912709914">📞 +880 1912-709914</a>
+          </div>
+          <div class="info-card-modern team-card-ui">
+            <div class="team-avatar">হ</div>
+            <h3>হাসিবুর রহমান</h3>
+            <p class="team-role">Accounts & Finance Executive</p>
+            <a class="team-call" href="tel:+8801309519775">📞 +880 1309-519775</a>
+          </div>
+          <div class="info-card-modern team-card-ui">
+            <div class="team-avatar">M</div>
+            <h3>Maria Sultana</h3>
+            <p class="team-role">Digital Marketing & Sales Executive</p>
+            <a class="team-call" href="tel:+8801910896121">📞 +880 1910-896121</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Us -->
+      <div id="infoPanelContact" class="info-panel">
+        <div class="contact-grid-ui">
+          <div class="info-card-modern">
+            <h3>📞 হেল্পলাইন</h3>
+            <p>অর্ডার, পার্সেল বা যেকোনো সহযোগিতার জন্য সরাসরি কল করুন:</p>
+            <p><strong>শেখ পারভেজ মাহমুদ</strong></p>
+            <a class="team-call" href="tel:+8801912709914">+880 1912-709914</a>
+          </div>
+          <div class="info-card-modern">
+            <h3>✉️ ইমেইল করুন</h3>
+            <p>ব্যবসায়িক প্রস্তাব, অভিযোগ বা মতামত জানাতে ইমেইল করুন:</p>
+            <a class="team-call" href="mailto:mtechcompanybd@gmail.com">mtechcompanybd@gmail.com</a>
+          </div>
+          <div class="info-card-modern">
+            <h3>📍 প্রধান কার্যালয়</h3>
+            <p>আশরাফ মার্কেট, পৌরসভা রোড,<br>কেশবপুর, যশোর, বাংলাদেশ।</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Policies -->
+      <div id="infoPanelPolicies" class="info-panel">
+        <div class="accordion-grid">
+          <details>
+            <summary>১. Privacy Policy — গোপনীয়তা নীতি</summary>
+            <div class="acc-body">সেবা প্রদানের জন্য গ্রাহকের নাম, মোবাইল নম্বর ও ডেলিভারি ঠিকানা সংগ্রহ করা হয় এবং তা শুধুমাত্র দায়িত্বপ্রাপ্ত প্রতিনিধির সঙ্গে অর্ডার সম্পন্নের স্বার্থে শেয়ার করা হয়।</div>
+          </details>
+          <details>
+            <summary>২. Terms & Conditions — ব্যবহারের শর্তাবলি</summary>
+            <div class="acc-body">গ্রাহককে সঠিক মোবাইল নম্বর, নির্ভুল ঠিকানা এবং পণ্যের সঠিক পরিমাণ প্রদান করতে হবে। বর্তমানে সফটওয়্যারটির পরীক্ষামূলক সংস্করণ চলছে।</div>
+          </details>
+          <details>
+            <summary>৩. Refund & Replacement Policy — ফেরত ও পরিবর্তন নীতি</summary>
+            <div class="acc-body">ভুল, নষ্ট বা ক্ষতিগ্রস্ত পণ্য পেলে ডেলিভারির সময় অথবা হেল্পলাইন (+880 1912-709914) নম্বরে জানালে দ্রুত পরিবর্তন বা রিফান্ডের ব্যবস্থা করা হবে।</div>
+          </details>
+          <details>
+            <summary>৪. Security & Data Protection — নিরাপত্তা নীতি</summary>
+            <div class="acc-body">ব্যবহারকারীর ব্যক্তিগত তথ্য, কর্মীদের তথ্য এবং আর্থিক হিসাব নিরাপদ রাখার জন্য প্রয়োজনীয় কারিগরি সুরক্ষা ব্যবস্থা অনুসরণ করা হয়।</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ভাসমান নিচের কার্ট বার -->
+  <div class="floating-cart" id="floatingCartBar" hidden>
+    <div class="fc-info">
+      <strong id="floatCount">০টি পণ্য</strong>
+      <span>মোট ওজন: <b id="floatWeight">০.০০ কেজি</b> • প্রাক্কলিত বিল: <b id="floatTotal">৳০</b></span>
+    </div>
+    <button type="button" class="fc-btn" id="openCartBtn">কার্ট ও অর্ডার দেখুন →</button>
+  </div>
+
+  <!-- এলাকা পরিবর্তনের মোডাল -->
+  <div class="modal-backdrop" id="locationModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📍 আপনার ডেলিভারি এলাকা নির্বাচন করুন</h3>
+        <button type="button" class="modal-close" id="closeLocModalBtn">✕</button>
+      </div>
+      <p class="muted-text">আপনার এলাকা অনুযায়ী পণ্যের সঠিক দাম সাথে সাথে নির্ধারিত হবে।</p>
+      <label for="locDiv">বিভাগ</label>
+      <select id="locDiv"><option value="খুলনা">খুলনা</option></select>
+      <label for="locDist">জেলা</label>
+      <select id="locDist"><option value="">জেলা নির্বাচন করুন</option></select>
+      <label for="locUpa">উপজেলা / থানা</label>
+      <select id="locUpa" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select>
+      <label for="locAreaType">এলাকার ধরন</label>
+      <select id="locAreaType">
+        <option value="ইউনিয়ন">ইউনিয়ন (বেস দাম)</option>
+        <option value="পৌরসভা">পৌরসভা (+৫%)</option>
+        <option value="সিটি কর্পোরেশন">সিটি কর্পোরেশন (+৮%)</option>
+      </select>
+      <label for="locAreaName">ইউনিয়ন / পৌরসভা / এলাকার নাম</label>
+      <select id="locAreaName" disabled><option value="">এলাকা নির্বাচন করুন</option></select>
+      <input id="locManualArea" type="text" placeholder="এলাকার নাম লিখুন" hidden>
+      <button type="button" class="btn-primary-lg" id="saveQuickLocBtn" style="margin-top:14px">এলাকা নিশ্চিত করুন</button>
+    </div>
+  </div>
+
+  <!-- কার্ট ও চেকআউট মোডাল -->
+  <div class="modal-backdrop" id="cartModal" hidden>
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <h3>🛒 আপনার বাজারের তালিকা ও চেকআউট</h3>
+        <button type="button" class="modal-close" id="closeCartBtn">✕</button>
+      </div>
+
+      <div id="cartItemsBox" class="cart-items-list"></div>
+      <div id="cartSummaryBox" class="cart-summary-box"></div>
+
+      <div id="checkoutSection" class="checkout-box">
+        <div class="ws-head" style="margin-bottom:10px">
+          <h3>📍 ডেলিভারির তথ্য দিন</h3>
+          <button type="button" class="btn-outline-sm" id="useSavedAddrBtn" hidden>সেভ করা ঠিকানা বসান</button>
+        </div>
+        <div class="form-grid-2">
+          <div><label for="orderName">গ্রাহকের নাম *</label><input id="orderName" type="text" placeholder="আপনার পূর্ণ নাম"></div>
+          <div><label for="orderPhone">মোবাইল নম্বর *</label><input id="orderPhone" type="tel" placeholder="01XXXXXXXXX" inputmode="numeric"></div>
+        </div>
+        <div class="form-grid-3">
+          <div><label for="chkDiv">বিভাগ</label><select id="chkDiv"><option value="খুলনা">খুলনা</option></select></div>
+          <div><label for="chkDist">জেলা *</label><select id="chkDist"><option value="">জেলা নির্বাচন করুন</option></select></div>
+          <div><label for="chkUpa">উপজেলা *</label><select id="chkUpa" disabled><option value="">আগে জেলা নির্বাচন করুন</option></select></div>
+        </div>
+        <div class="form-grid-3">
+          <div>
+            <label for="chkAreaType">এলাকার ধরন *</label>
+            <select id="chkAreaType">
+              <option value="ইউনিয়ন">ইউনিয়ন</option>
+              <option value="পৌরসভা">পৌরসভা</option>
+              <option value="সিটি কর্পোরেশন">সিটি কর্পোরেশন</option>
+            </select>
+          </div>
+          <div>
+            <label for="chkAreaName">ইউনিয়ন / এলাকার নাম</label>
+            <select id="chkAreaName" disabled><option value="">এলাকা নির্বাচন করুন</option></select>
+            <input id="chkManualArea" type="text" placeholder="এলাকার নাম লিখুন" hidden>
+          </div>
+          <div><label for="chkWard">ওয়ার্ড (ঐচ্ছিক)</label><input id="chkWard" type="text" placeholder="যেমন: ৪ নং"></div>
+        </div>
+        <label for="chkDetails">বিস্তারিত ঠিকানা টাইপ করুন *</label>
+        <textarea id="chkDetails" rows="2" placeholder="গ্রাম / মহল্লা, বাড়ি নং, রোড, পরিচিত স্থান"></textarea>
+        <label for="chkNote">অতিরিক্ত নোট (ঐচ্ছিক)</label>
+        <input id="chkNote" type="text" placeholder="যেমন: মাছ কেটে দেবেন / বিকেলে ডেলিভারি">
+
+        <button type="button" class="btn-primary-lg" id="placeOrderBtn" style="margin-top:14px">অর্ডার কনফার্ম করুন</button>
+        <p id="orderMessage" class="form-message"></p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <strong>টাটকা বাজার</strong> — A Brand of M-Tech
+    <div class="footer-links">
+      <a href="#aboutSection" data-info-jump="infoPanelAbout">About Us</a>
+      <a href="#aboutSection" data-info-jump="infoPanelServices">সেবাসমূহ</a>
+      <a href="#aboutSection" data-info-jump="infoPanelHow">যেভাবে কাজ করে</a>
+      <a href="#aboutSection" data-info-jump="infoPanelTeam">Management Team</a>
+      <a href="#aboutSection" data-info-jump="infoPanelContact">Contact Us</a>
+      <a href="#aboutSection" data-info-jump="infoPanelPolicies">নীতিমালা</a>
+    </div>
+    <p>আশরাফ মার্কেট, পৌরসভা রোড, কেশবপুর, যশোর • হেল্পলাইন: +880 1912-709914</p>
+    <small>© ২০২৬ টাটকা বাজার | খুলনা বিভাগ | সর্বস্বত্ব সংরক্ষিত</small>
+  </footer>
+
+  <script src="locations.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
