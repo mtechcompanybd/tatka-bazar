@@ -1,1 +1,18 @@
-
+{
+  "name": "টাটকা বাজার — খুলনা বিভাগ",
+  "short_name": "টাটকা বাজার",
+  "description": "স্থানীয় বাজার থেকে তাজা পণ্য সংগ্রহ ও পার্সেল ডেলিভারি অ্যাপ।",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#0d7a3f",
+  "icons": [
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
