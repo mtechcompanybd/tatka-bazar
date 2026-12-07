@@ -1,3 +1,25 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+import {
+  getFirestore,
+  doc,
+  setDoc,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyArsxDdXJHuxvs7ggIXsGkoSYFW0y1L4V8",
+  authDomain: "tatka-bazar-b5ed0.firebaseapp.com",
+  projectId: "tatka-bazar-b5ed0",
+  storageBucket: "tatka-bazar-b5ed0.firebasestorage.app",
+  messagingSenderId: "1057084578664",
+  appId: "1:1057084578664:web:544ea9e914afcbbd7694dd",
+  measurementId: "G-9L922KXN03"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+
 /* TATKA BAZAR - COMPLETE APP LOGIC v3 | A Brand of M-Tech (Firebase-Ready) */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 
