@@ -3341,3 +3341,4 @@ function getWardAndVillagesForArea(areaName, upazilaName = "") {
   if (upazilaName) fallbackVillages.push(`${upazilaName} সদর এলাকা`);
   return { wards: ["১ নং ওয়ার্ড","২ নং ওয়ার্ড","৩ নং ওয়ার্ড","৪ নং ওয়ার্ড","৫ নং ওয়ার্ড","৬ নং ওয়ার্ড","৭ নং ওয়ার্ড","৮ নং ওয়ার্ড","৯ নং ওয়ার্ড"], villages: fallbackVillages };
 }
+// re-save 2026-12-08
