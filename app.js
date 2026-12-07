@@ -962,10 +962,8 @@ onClick("admRepSaveBtn", () => {
 function renderAdminBiz() {
   const box = getEl("bizList"); if (!box) return;
   const q = getVal("bizFilterArea").trim().toLowerCase(), list = DB.getBiz().filter(b => !q || [b.shop, b.owner, b.market, b.upazila].some(f => String(f || "").toLowerCase().includes(q)));
-  box.innerHTML = !list.length ? `<p class="muted-text">ব্যবসায়ীবাকি অংশটা এখান থেকে কন্টিনিউ করো — উপরের অংশের পরে এটা বসালেই পুরো ফাইল সম্পূর্ণ হবে:
+    box.innerHTML = !list.length ? `<p class="muted-text">ব্যবসায়ী পাওয়া যায়নি।</p>` : list.map(b => `<div class="item-row-card"><p><b>${esc(b.shop)}</b> — ${esc(b.owner)} (${esc(b.category)})</p><p>📍 ${esc(b.market)}, ${esc(b.upazila)}, ${esc(b.district)} • 📞 <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></p><p>${esc(b.addr)}</p><div class="btn-row"><button type="button" class="btn-outline-sm" data-ebiz="${b.id}">এডিট</button><button type="button" class="btn-danger-sm" data-dbiz="${b.id}">ডিলিট</button></div></div>`).join("");
 
-```js
-  box.innerHTML = !list.length ? `<p class="muted-text">ব্যবসায়ী পাওয়া যায়নি।</p>` : list.map(b => `<div class="item-row-card"><p><b>${esc(b.shop)}</b> — ${esc(b.owner)} (${esc(b.category)})</p><p>📍 ${esc(b.market)}, ${esc(b.upazila)}, ${esc(b.district)} • 📞 <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></p><p>${esc(b.addr)}</p><div class="btn-row"><button type="button" class="btn-outline-sm" data-ebiz="${b.id}">এডিট</button><button type="button" class="btn-danger-sm" data-dbiz="${b.id}">ডিলিট</button></div></div>`).join("");
   box.querySelectorAll("[data-ebiz]").forEach(b => { b.onclick = () => { const item = DB.getBiz().find(x => x.id === Number(b.dataset.ebiz)); if (!item) return; editingBizId = item.id; setVal("bizShop", item.shop); setVal("bizOwner", item.owner); setVal("bizCategory", item.category); setVal("bizDist", item.district); setVal("bizUpa", item.upazila); setVal("bizMarket", item.market); setVal("bizAddr", item.addr); setVal("bizPhone", item.phone); setHidden("bizCancelBtn", false); }; });
   box.querySelectorAll("[data-dbiz]").forEach(b => { b.onclick = () => { if (!confirm("ব্যবসায়ী মুছবেন?")) return; DB.saveBiz(DB.getBiz().filter(x => x.id !== Number(b.dataset.dbiz))); renderAdminBiz(); }; });
 }
