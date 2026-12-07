@@ -52,31 +52,12 @@ function nowTimeHM() { const d = new Date(); return String(d.getHours()).padStar
 /* ডিসপ্যাচ জিরো পয়েন্ট (কেশবপুর বাজার কেন্দ্র) ও ওয়ার্ড/গ্রামের আনুমানিক দূরত্ব */
 const DISPATCH_ZERO_POINT = { lat: 22.8535, lng: 89.2205 };
 const WARD_VILLAGE_DISTANCES = {
-  "১ নং ওয়ার্ড": 1.0,
-  "২ নং ওয়ার্ড": 1.8,
-  "৩ নং ওয়ার্ড": 2.5,
-  "৪ নং ওয়ার্ড": 3.2,
-  "৫ নং ওয়ার্ড": 4.5,
-  "৬ নং ওয়ার্ড": 6.0,
-  "৭ নং ওয়ার্ড": 7.5,
-  "৮ নং ওয়ার্ড": 9.0,
-  "৯ নং ওয়ার্ড": 11.0,
-  "মজিদপুর": 5.2,
-  "কায়েমখোলা": 3.5,
-  "বাকাবর্শী": 4.2,
-  "চাঁদড়া": 6.5,
-  "সুফলাকাটি": 6.8,
-  "রামপুর": 7.4,
-  "নারায়ণপুর": 8.2,
-  "সাগরদাঁড়ী": 14.5,
-  "শেখপুরা": 13.8,
-  "ত্রিমোহিনী": 9.2,
-  "গৌরিঘোনা": 8.0,
-  "পাজিয়া": 5.8,
-  "বিদ্যানন্দকাটি": 7.0,
-  "মঙ্গলকোট": 8.6,
-  "সাতবাড়িয়া": 6.4,
-  "হাসানপুর": 10.5
+  "১ নং ওয়ার্ড": 1.0, "২ নং ওয়ার্ড": 1.8, "৩ নং ওয়ার্ড": 2.5, "৪ নং ওয়ার্ড": 3.2,
+  "৫ নং ওয়ার্ড": 4.5, "৬ নং ওয়ার্ড": 6.0, "৭ নং ওয়ার্ড": 7.5, "৮ নং ওয়ার্ড": 9.0,
+  "৯ নং ওয়ার্ড": 11.0, "মজিদপুর": 5.2, "কায়েমখোলা": 3.5, "বাকাবর্শী": 4.2,
+  "চাঁদড়া": 6.5, "সুফলাকাটি": 6.8, "রামপুর": 7.4, "নারায়ণপুর": 8.2,
+  "সাগরদাঁড়ী": 14.5, "শেখপুরা": 13.8, "ত্রিমোহিনী": 9.2, "গৌরিঘোনা": 8.0,
+  "পাজিয়া": 5.8, "বিদ্যানন্দকাটি": 7.0, "মঙ্গলকোট": 8.6, "সাতবাড়িয়া": 6.4, "হাসানপুর": 10.5
 };
 
 function haversineKm(lat1, lon1, lat2, lon2) {
@@ -84,9 +65,7 @@ function haversineKm(lat1, lon1, lat2, lon2) {
   const toRad = x => (x * Math.PI) / 180;
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
   return Number((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1));
 }
 
@@ -119,17 +98,11 @@ const DEFAULT_PRODUCTS = [
 ];
 
 const DEFAULT_SETTINGS = {
-  serviceCharge: 25,
-  adminPin: "1234",
-  lateTime: "09:30",
-  bkashMerchant: "01911786336",
-  nagadNo: "01911786336",
-  rocketNo: "01911786336",
+  serviceCharge: 25, adminPin: "1234", lateTime: "09:30",
+  bkashMerchant: "01911786336", nagadNo: "01911786336", rocketNo: "01911786336",
   bankInfo: "যোগাযোগের পর ব্যাংক অ্যাকাউন্ট নম্বর দেওয়া হবে",
-  welcomeBonus: 0,
-  cashbackPct: 0,
-  checkoutPreviewDiscountType: "none",
-  checkoutPreviewDiscountValue: 0,
+  welcomeBonus: 0, cashbackPct: 0,
+  checkoutPreviewDiscountType: "none", checkoutPreviewDiscountValue: 0,
   tickerActive: true,
   tickerText: "খুলনা বিভাগের প্রতিটি উপজেলা ও কাঁচাবাজারে বাজার প্রতিনিধি ও ডেলিভারি রাইডার নিয়োগ চলছে! আবেদন করতে এখানে ক্লিক করুন।"
 };
@@ -155,7 +128,13 @@ const DB = {
   get(k, fb) {
     try {
       const r = localStorage.getItem(k);
-      return r ? JSON.parse(r) : JSON.parse(JSON.stringify(fb));
+      if (r) {
+        const parsed = JSON.parse(r);
+        // FIX: খালি অ্যারে থাকলে ডিফল্ট ফেরত দাও — নাহলে পণ্য লিস্ট চিরতরে খালি হয়ে যাবে
+        if (Array.isArray(parsed) && parsed.length === 0 && Array.isArray(fb) && fb.length > 0) return JSON.parse(JSON.stringify(fb));
+        return parsed;
+      }
+      return JSON.parse(JSON.stringify(fb));
     } catch {
       return JSON.parse(JSON.stringify(fb));
     }
@@ -163,9 +142,7 @@ const DB = {
   set(k, v) {
     localStorage.setItem(k, JSON.stringify(v));
     if (!_applyingCloudSnapshot) {
-      setDoc(fsDocRef, { [k]: v }, { merge: true }).catch(err => {
-        console.warn("Firestore sync offline/queued:", err);
-      });
+      setDoc(fsDocRef, { [k]: v }, { merge: true }).catch(err => { console.warn("Firestore sync offline/queued:", err); });
     }
   },
   getCats: () => DB.get("tb_cats_v3", DEFAULT_CATEGORIES), saveCats: d => DB.set("tb_cats_v3", d),
@@ -200,39 +177,25 @@ let pendingAdmImgData = "", pendingRepImgData = "", pendingCmpImgData = "";
 let activeChatOrderNo = null, activeChatRole = "customer";
 let currentCheckoutDistanceKm = Number(activeLocation.distanceKm ?? 1.0);
 
-/* ========== ৪. দাম, দূরত্ব (০-২০ কিমি) ও ওজন (০-১০০ কেজি, +২০% প্রতি ৫ কেজিতে) ========== */
+/* ========== ৪. দাম, দূরত্ব ও ওজন ========== */
 function getItemById(id) { return products.find(x => x.id === Number(id)); }
-
-function priceForArea(it) {
-  if (!it) return 0;
-  return Number(it.price) || 0;
-}
-
+function priceForArea(it) { if (!it) return 0; return Number(it.price) || 0; }
 function getZoneBaseFare(distanceKm) {
   const d = Number(distanceKm);
   if (d < 0 || d > 20) return -1;
-  if (d <= 1) return 10;
-  if (d <= 4) return 15;
-  if (d <= 8) return 22;
-  if (d <= 12) return 30;
-  if (d <= 16) return 40;
-  return 50;
+  if (d <= 1) return 10; if (d <= 4) return 15; if (d <= 8) return 22;
+  if (d <= 12) return 30; if (d <= 16) return 40; return 50;
 }
-
 function calculateTransportFare(weightKg, distanceKm = 1.0) {
-  const w = Number(weightKg) || 0;
-  const d = Number(distanceKm);
+  const w = Number(weightKg) || 0; const d = Number(distanceKm);
   if (w <= 0) return { charge: 0, negotiable: false, baseFare: 0, multiplierPct: 100 };
   const baseFare = getZoneBaseFare(d);
-  if (baseFare === -1 || w > 100) {
-    return { charge: 0, negotiable: true, baseFare: 0, multiplierPct: 0 };
-  }
+  if (baseFare === -1 || w > 100) return { charge: 0, negotiable: true, baseFare: 0, multiplierPct: 0 };
   const extraSteps = w > 5 ? Math.ceil((w - 5) / 5) : 0;
   const multiplierPct = 100 + extraSteps * 20;
   const charge = Math.round((baseFare * multiplierPct) / 100);
   return { charge, negotiable: false, baseFare, multiplierPct };
 }
-
 function parseQtyInput(rawText, it) {
   const clean = toEnDigits(rawText).toLowerCase().trim();
   if (!clean) return { error: "পরিমাণ লিখুন" };
@@ -241,42 +204,20 @@ function parseQtyInput(rawText, it) {
   const val = parseFloat(m[0]);
   if (!val || val <= 0) return { error: "পরিমাণ ০-এর বেশি হতে হবে" };
   const unit = it.unit, kpu = Number(it.kgPerUnit) || 1;
-  if (clean.includes("গ্রাম") || clean.includes("gm")) {
-    const kg = val / 1000, q = unit === "কেজি" ? kg : (kg / kpu);
-    return { qtyInUnit: q, weightKg: kg, label: `${toBnDigits(val)} গ্রাম` };
-  }
-  if (clean.includes("কেজি") || clean.includes("kg")) {
-    const q = unit === "কেজি" ? val : (val / kpu);
-    return { qtyInUnit: q, weightKg: val, label: `${toBnDigits(val)} কেজি` };
-  }
-  if (clean.includes("মিলি") || clean.includes("ml")) {
-    const l = val / 1000; return { qtyInUnit: l, weightKg: l * kpu, label: `${toBnDigits(val)} মিলি` };
-  }
-  if (clean.includes("লিটার") || clean.includes("liter")) {
-    return { qtyInUnit: val, weightKg: val * kpu, label: `${toBnDigits(val)} লিটার` };
-  }
-  if (clean.includes("পিস") || clean.includes("টি") || clean.includes("pc")) {
-    const q = unit === "হালি" ? val / 4 : unit === "ডজন" ? val / 12 : val;
-    return { qtyInUnit: q, weightKg: q * kpu, label: `${toBnDigits(val)} পিস` };
-  }
-  if (clean.includes("হালি")) {
-    const q = unit === "পিস" ? val * 4 : unit === "ডজন" ? val / 3 : val;
-    return { qtyInUnit: q, weightKg: q * kpu, label: `${toBnDigits(val)} হালি` };
-  }
-  if (clean.includes("ডজন")) {
-    const q = unit === "হালি" ? val * 3 : unit === "পিস" ? val * 12 : val;
-    return { qtyInUnit: q, weightKg: q * kpu, label: `${toBnDigits(val)} ডজন` };
-  }
+  if (clean.includes("গ্রাম") || clean.includes("gm")) { const kg = val / 1000, q = unit === "কেজি" ? kg : (kg / kpu); return { qtyInUnit: q, weightKg: kg, label: `${toBnDigits(val)} গ্রাম` }; }
+  if (clean.includes("কেজি") || clean.includes("kg")) { const q = unit === "কেজি" ? val : (val / kpu); return { qtyInUnit: q, weightKg: val, label: `${toBnDigits(val)} কেজি` }; }
+  if (clean.includes("মিলি") || clean.includes("ml")) { const l = val / 1000; return { qtyInUnit: l, weightKg: l * kpu, label: `${toBnDigits(val)} মিলি` }; }
+  if (clean.includes("লিটার") || clean.includes("liter")) return { qtyInUnit: val, weightKg: val * kpu, label: `${toBnDigits(val)} লিটার` };
+  if (clean.includes("পিস") || clean.includes("টি") || clean.includes("pc")) { const q = unit === "হালি" ? val / 4 : unit === "ডজন" ? val / 12 : val; return { qtyInUnit: q, weightKg: q * kpu, label: `${toBnDigits(val)} পিস` }; }
+  if (clean.includes("হালি")) { const q = unit === "পিস" ? val * 4 : unit === "ডজন" ? val / 3 : val; return { qtyInUnit: q, weightKg: q * kpu, label: `${toBnDigits(val)} হালি` }; }
+  if (clean.includes("ডজন")) { const q = unit === "হালি" ? val * 3 : unit === "পিস" ? val * 12 : val; return { qtyInUnit: q, weightKg: q * kpu, label: `${toBnDigits(val)} ডজন` }; }
   return { qtyInUnit: val, weightKg: val * kpu, label: `${toBnDigits(val)} ${unit}` };
 }
-
 function parseWeightKgText(text) {
   const clean = toEnDigits(text).toLowerCase().trim(), m = clean.match(/[\d.]+/);
-  if (!m) return 0;
-  const v = parseFloat(m[0]) || 0;
+  if (!m) return 0; const v = parseFloat(m[0]) || 0;
   return (clean.includes("গ্রাম") || clean.includes("gm")) ? v / 1000 : v;
 }
-
 function getPresetsForUnit(unit) {
   if (unit === "কেজি") return ["২৫০ গ্রাম", "৫০০ গ্রাম", "১ কেজি", "২ কেজি"];
   if (unit === "লিটার") return ["৫০০ মিলি", "১ লিটার", "২ লিটার"];
@@ -284,15 +225,12 @@ function getPresetsForUnit(unit) {
   if (unit === "আঁটি") return ["১ আঁটি", "২ আঁটি", "৫০০ গ্রাম", "১ কেজি"];
   return [`১ ${unit}`, `২ ${unit}`, `৪ ${unit}`];
 }
-
 function computeAdminDiscount(order, grossBeforeDiscount) {
-  const type = order?.adminDiscountType || "none";
-  const val = Number(order?.adminDiscountValue) || 0;
+  const type = order?.adminDiscountType || "none"; const val = Number(order?.adminDiscountValue) || 0;
   if (type === "none" || val <= 0 || grossBeforeDiscount <= 0) return 0;
   if (type === "percent") return Math.min(grossBeforeDiscount, Math.round((grossBeforeDiscount * val) / 100));
   return Math.min(grossBeforeDiscount, Math.round(val));
 }
-
 function getCartTotals(distanceKm = currentCheckoutDistanceKm) {
   let subtotal = 0, costTotal = 0, weightKg = 0, count = 0, hasNegotiable = false;
   Object.entries(cart).forEach(([id, entry]) => {
@@ -306,12 +244,7 @@ function getCartTotals(distanceKm = currentCheckoutDistanceKm) {
   const negotiable = count > 0 && (hasNegotiable || fareInfo.negotiable);
   const serviceCharge = count > 0 && !negotiable ? (Number(settings.serviceCharge) || 25) : 0;
   const deliveryCharge = count > 0 && !negotiable ? fareInfo.charge : 0;
-  return {
-    count, subtotal, costTotal, weightKg, distanceKm,
-    serviceCharge, deliveryCharge, negotiable,
-    multiplierPct: fareInfo.multiplierPct,
-    grandTotal: subtotal + serviceCharge + deliveryCharge
-  };
+  return { count, subtotal, costTotal, weightKg, distanceKm, serviceCharge, deliveryCharge, negotiable, multiplierPct: fareInfo.multiplierPct, grandTotal: subtotal + serviceCharge + deliveryCharge };
 }
 
 /* ========== ৫. ছবি কম্প্রেশন ও পেমেন্ট গাইড ========== */
@@ -330,7 +263,6 @@ function compressImageFile(file, cb) {
   };
   r.readAsDataURL(file);
 }
-
 function wirePayMethodUI(selId, guideId, trxId) {
   const sel = getEl(selId), guide = getEl(guideId), trx = trxId ? getEl(trxId) : null;
   if (!sel || !guide) return () => {};
@@ -339,9 +271,7 @@ function wirePayMethodUI(selId, guideId, trxId) {
     if (m === "COD") { guide.hidden = true; if (trx) trx.hidden = true; return; }
     if (m === "Wallet") {
       if (trx) trx.hidden = true; guide.hidden = false;
-      guide.innerHTML = c
-        ? `আপনার টাটকা ওয়ালেট ব্যালেন্স: <b>${money(c.walletBalance || 0)}</b>। অর্ডার কনফার্ম করলে এই ব্যালেন্স থেকে বিল কাটা হবে।`
-        : `⚠️ ওয়ালেট ব্যবহার করতে প্রথমে <b>নিবন্ধন ও ওয়ালেট</b> ট্যাবে গিয়ে নিবন্ধন করুন।`;
+      guide.innerHTML = c ? `আপনার টাটকা ওয়ালেট ব্যালেন্স: <b>${money(c.walletBalance || 0)}</b>। অর্ডার কনফার্ম করলে এই ব্যালেন্স থেকে বিল কাটা হবে।` : `⚠️ ওয়ালেট ব্যবহার করতে প্রথমে <b>নিবন্ধন ও ওয়ালেট</b> ট্যাবে গিয়ে নিবন্ধন করুন।`;
       return;
     }
     if (trx) trx.hidden = false; guide.hidden = false;
@@ -356,7 +286,7 @@ function wirePayMethodUI(selId, guideId, trxId) {
   sel.addEventListener("change", update); update(); return update;
 }
 
-/* ========== ৬. লোকেশন ড্রপডাউন, ওয়ার্ড/গ্রাম ও GPS দূরত্ব ========== */
+/* ========== ৬. লোকেশন ড্রপডাউন ========== */
 function fillSelect(sel, list, ph) {
   if (!sel) return;
   sel.innerHTML = ""; const o = document.createElement("option"); o.value = ""; o.textContent = ph; sel.appendChild(o);
@@ -370,71 +300,36 @@ function getAreasFor(upazila, areaType) {
   for (const k of Object.keys(uObj)) if (normBn(k) === want) return uObj[k] || [];
   return [];
 }
-
 function refreshWardVillageDropdown(ddId, areaName, upazilaName, presetVal = "") {
-  const sel = getEl(ddId);
-  if (!sel) return;
-  const info = typeof getWardAndVillagesForArea === "function"
-    ? getWardAndVillagesForArea(areaName, upazilaName)
-    : { wards: Object.keys(WARD_VILLAGE_DISTANCES).filter(k => k.includes("ওয়ার্ড")), villages: [] };
-
+  const sel = getEl(ddId); if (!sel) return;
+  const info = typeof getWardAndVillagesForArea === "function" ? getWardAndVillagesForArea(areaName, upazilaName) : { wards: Object.keys(WARD_VILLAGE_DISTANCES).filter(k => k.includes("ওয়ার্ড")), villages: [] };
   sel.innerHTML = "";
-  const ph = document.createElement("option");
-  ph.value = "";
-  ph.textContent = "ওয়ার্ড নম্বর বা গ্রাম নির্বাচন করুন";
-  sel.appendChild(ph);
-
-  const wardGrp = document.createElement("optgroup");
-  wardGrp.label = "ওয়ার্ড নম্বর";
-  (info.wards || []).forEach(w => {
-    const op = document.createElement("option");
-    op.value = w;
-    op.textContent = w;
-    wardGrp.appendChild(op);
-  });
+  const ph = document.createElement("option"); ph.value = ""; ph.textContent = "ওয়ার্ড নম্বর বা গ্রাম নির্বাচন করুন"; sel.appendChild(ph);
+  const wardGrp = document.createElement("optgroup"); wardGrp.label = "ওয়ার্ড নম্বর";
+  (info.wards || []).forEach(w => { const op = document.createElement("option"); op.value = w; op.textContent = w; wardGrp.appendChild(op); });
   sel.appendChild(wardGrp);
-
   if (info.villages && info.villages.length) {
-    const vilGrp = document.createElement("optgroup");
-    vilGrp.label = `${areaName || "এলাকার"} গ্রাম / মহল্লা`;
-    info.villages.forEach(v => {
-      const op = document.createElement("option");
-      op.value = v;
-      op.textContent = v;
-      vilGrp.appendChild(op);
-    });
+    const vilGrp = document.createElement("optgroup"); vilGrp.label = `${areaName || "এলাকার"} গ্রাম / মহল্লা`;
+    info.villages.forEach(v => { const op = document.createElement("option"); op.value = v; op.textContent = v; vilGrp.appendChild(op); });
     sel.appendChild(vilGrp);
   }
-
   if (presetVal) {
     const exists = Array.from(sel.options).some(o => o.value === presetVal);
-    if (!exists) {
-      const customOp = document.createElement("option");
-      customOp.value = presetVal;
-      customOp.textContent = presetVal;
-      sel.appendChild(customOp);
-    }
+    if (!exists) { const customOp = document.createElement("option"); customOp.value = presetVal; customOp.textContent = presetVal; sel.appendChild(customOp); }
     sel.value = presetVal;
   }
 }
-
 function wireLocation({ divId, distId, upaId, typeId, areaId, manualId, wardDdId, wardInputId, preset, onTypeChange }) {
-  const divEl = divId ? getEl(divId) : null;
-  const distEl = distId ? getEl(distId) : null;
-  const upaEl = upaId ? getEl(upaId) : null;
-  const typeEl = typeId ? getEl(typeId) : null;
-  const areaEl = areaId ? getEl(areaId) : null;
-  const manEl = manualId ? getEl(manualId) : null;
+  const divEl = divId ? getEl(divId) : null; const distEl = distId ? getEl(distId) : null; const upaEl = upaId ? getEl(upaId) : null;
+  const typeEl = typeId ? getEl(typeId) : null; const areaEl = areaId ? getEl(areaId) : null; const manEl = manualId ? getEl(manualId) : null;
   const dists = typeof locationData !== "undefined" ? Object.keys(locationData) : [];
   if (distEl) fillSelect(distEl, dists, "জেলা নির্বাচন করুন");
-
   function syncWardList(currentWard = "") {
     if (!wardDdId) return;
     const areaVal = (areaEl && areaEl.value) || (manEl && manEl.value) || "";
     const upaVal = (upaEl && upaEl.value) || "";
     refreshWardVillageDropdown(wardDdId, areaVal, upaVal, currentWard);
   }
-
   function refUpa(u = "") {
     if (!distEl || !upaEl) return;
     const l = (typeof locationData !== "undefined" && locationData[distEl.value]) || [];
@@ -457,7 +352,6 @@ function wireLocation({ divId, distId, upaId, typeId, areaId, manualId, wardDdId
   if (typeEl) typeEl.addEventListener("change", () => { refArea(); if (onTypeChange) onTypeChange(typeEl.value); });
   if (areaEl) areaEl.addEventListener("change", () => { if (wardInputId) setVal(wardInputId, ""); syncWardList(""); });
   if (manEl) manEl.addEventListener("input", () => syncWardList(wardInputId ? getVal(wardInputId) : ""));
-
   function setPreset(p) {
     if (!p) return;
     if (divEl && p.division) divEl.value = p.division;
@@ -468,12 +362,9 @@ function wireLocation({ divId, distId, upaId, typeId, areaId, manualId, wardDdId
   if (preset) setPreset(preset);
   return { setPreset, syncWardList };
 }
-
 function bindWardAndGpsControls(ddId, inputId, btnId, txtId, onDistUpdated) {
-  const dd = ddId ? getEl(ddId) : null;
-  const inp = inputId ? getEl(inputId) : null;
-  const btn = btnId ? getEl(btnId) : null;
-  const txt = txtId ? getEl(txtId) : null;
+  const dd = ddId ? getEl(ddId) : null; const inp = inputId ? getEl(inputId) : null;
+  const btn = btnId ? getEl(btnId) : null; const txt = txtId ? getEl(txtId) : null;
   if (dd && inp) {
     dd.addEventListener("change", () => {
       if (dd.value) {
@@ -486,35 +377,26 @@ function bindWardAndGpsControls(ddId, inputId, btnId, txtId, onDistUpdated) {
   }
   if (btn) {
     btn.addEventListener("click", () => {
-      if (!navigator.geolocation) {
-        if (txt) txt.textContent = "এই ডিভাইসে GPS সমর্থিত নয়। ওয়ার্ড বা গ্রাম বেছে নিন।";
-        return;
-      }
+      if (!navigator.geolocation) { if (txt) txt.textContent = "এই ডিভাইসে GPS সমর্থিত নয়। ওয়ার্ড বা গ্রাম বেছে নিন।"; return; }
       if (txt) txt.textContent = "GPS লোকেশন নির্ণয় করা হচ্ছে...";
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const km = haversineKm(DISPATCH_ZERO_POINT.lat, DISPATCH_ZERO_POINT.lng, pos.coords.latitude, pos.coords.longitude);
-          if (txt) txt.textContent = km > 20 ? `GPS দূরত্ব: ${distBn(km)} (২০ কিমির বেশি — আলোচনা সাপেক্ষে)` : `GPS দূরত্ব: ${distBn(km)} (জিরো পয়েন্ট থেকে)`;
-          if (onDistUpdated) onDistUpdated(km);
-        },
-        () => {
-          if (txt) txt.textContent = "GPS অনুমতি পাওয়া যায়নি। ওয়ার্ড বা গ্রাম নির্বাচন করুন।";
-        },
-        { timeout: 6000 }
-      );
+      navigator.geolocation.getCurrentPosition(pos => {
+        const km = haversineKm(DISPATCH_ZERO_POINT.lat, DISPATCH_ZERO_POINT.lng, pos.coords.latitude, pos.coords.longitude);
+        if (txt) txt.textContent = km > 20 ? `GPS দূরত্ব: ${distBn(km)} (২০ কিমির বেশি — আলোচনা সাপেক্ষে)` : `GPS দূরত্ব: ${distBn(km)} (জিরো পয়েন্ট থেকে)`;
+        if (onDistUpdated) onDistUpdated(km);
+      }, () => { if (txt) txt.textContent = "GPS অনুমতি পাওয়া যায়নি। ওয়ার্ড বা গ্রাম নির্বাচন করুন।"; }, { timeout: 6000 });
     });
   }
 }
 
-/* ========== ৭. ভিউ নেভিগেশন ও হেডলাইন বার ========== */
+/* ========== ৭. ভিউ নেভিগেশন — ★ FIX ১: বাজার করুন চাপলে লিস্ট আবার আঁকাবে ★ ========== */
 const views = ["shopView", "customOrderView", "parcelView", "ordersView", "accountView", "portalView"];
 const modeBtns = ["modeShopBtn", "modeCustomBtn", "modeParcelBtn", "modeOrdersBtn", "modeAccountBtn"];
-
 function switchView(viewId, activeBtnId) {
   views.forEach(v => getEl(v)?.classList.toggle("show", v === viewId));
   modeBtns.forEach(b => getEl(b)?.classList.toggle("active", b === activeBtnId));
   setHidden("mainHero", viewId === "portalView");
   setHidden("aboutSection", viewId === "portalView");
+  if (viewId === "shopView") { renderCategoryChipsAndSelects(); drawProducts(); }
   if (viewId === "ordersView") { renderMyOrders(); renderMyComplaints(); }
   if (viewId === "accountView") renderCustomerAccount();
   if (viewId === "customOrderView") {
@@ -525,7 +407,6 @@ function switchView(viewId, activeBtnId) {
   updateCartUI();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
-
 function renderJobTicker() {
   const bar = getEl("jobTickerBar"), txt = getEl("jobTickerText");
   if (!bar || !txt) return;
@@ -541,7 +422,6 @@ onClick("submitJobAppBtn", () => {
   DB.saveJobApps(jobs); setText("jobAppMsg", "✅ আপনার চাকরির আবেদন জমা হয়েছে! শীঘ্রই HR বিভাগ থেকে যোগাযোগ করা হবে।");
   ["jobAppName", "jobAppPhone", "jobAppExp"].forEach(id => setVal(id, ""));
 });
-
 onClick("brandHomeBtn", () => switchView("shopView", "modeShopBtn"));
 onClick("modeShopBtn", () => switchView("shopView", "modeShopBtn"));
 onClick("modeCustomBtn", () => switchView("customOrderView", "modeCustomBtn"));
@@ -553,12 +433,8 @@ onClick("openCustomerAuthBtn", () => switchView("accountView", "modeAccountBtn")
 onClick("openComplaintBtn", () => { switchView("ordersView", "modeOrdersBtn"); setTimeout(() => getEl("complaintSection")?.scrollIntoView({ behavior: "smooth" }), 120); });
 onClick("jumpToComplaintBtn", () => getEl("complaintSection")?.scrollIntoView({ behavior: "smooth" }));
 onClick("footerComplaintLink", e => { e.preventDefault(); switchView("ordersView", "modeOrdersBtn"); setTimeout(() => getEl("complaintSection")?.scrollIntoView({ behavior: "smooth" }), 120); });
-onClick("openPortalBtn", () => {
-  switchView("portalView", ""); renderSelfAttendanceList();
-  if (adminLoggedIn) renderAdminAll(); if (currentRepSession) renderRepWorkspace();
-});
+onClick("openPortalBtn", () => { switchView("portalView", ""); renderSelfAttendanceList(); if (adminLoggedIn) renderAdminAll(); if (currentRepSession) renderRepWorkspace(); });
 onClick("backToAppBtn", () => switchView("shopView", "modeShopBtn"));
-
 function activateInfoTab(id) {
   document.querySelectorAll("#infoTabBar .itb").forEach(b => b.classList.toggle("active", b.dataset.itab === id));
   document.querySelectorAll(".info-panel").forEach(p => p.classList.toggle("show", p.id === id));
@@ -566,19 +442,14 @@ function activateInfoTab(id) {
 }
 document.querySelectorAll("#infoTabBar .itb").forEach(b => { b.onclick = () => activateInfoTab(b.dataset.itab); });
 document.querySelectorAll("[data-info-jump]").forEach(a => {
-  a.onclick = e => {
-    e.preventDefault();
-    if (getEl("portalView")?.classList.contains("show")) switchView("shopView", "modeShopBtn");
-    activateInfoTab(a.dataset.infoJump); getEl("aboutSection")?.scrollIntoView({ behavior: "smooth" });
-  };
+  a.onclick = e => { e.preventDefault(); if (getEl("portalView")?.classList.contains("show")) switchView("shopView", "modeShopBtn"); activateInfoTab(a.dataset.infoJump); getEl("aboutSection")?.scrollIntoView({ behavior: "smooth" }); };
 });
 
-/* ========== ৮. ডায়নামিক ক্যাটাগরি ও শপ ========== */
+/* ========== ৮. ক্যাটাগরি ও শপ ========== */
 function renderCategoryChipsAndSelects() {
   const chips = getEl("catChips"), admSel = getEl("admProdCat");
   if (chips) {
-    chips.innerHTML = `<button type="button" class="chip ${activeCat === "all" ? "active" : ""}" data-cat="all">সকল পণ্য</button>` +
-      categories.map(c => `<button type="button" class="chip ${activeCat === c.name ? "active" : ""}" data-cat="${esc(c.name)}">${esc(c.emoji || "📦")} ${esc(c.name)}</button>`).join("");
+    chips.innerHTML = `<button type="button" class="chip ${activeCat === "all" ? "active" : ""}" data-cat="all">সকল পণ্য</button>` + categories.map(c => `<button type="button" class="chip ${activeCat === c.name ? "active" : ""}" data-cat="${esc(c.name)}">${esc(c.emoji || "📦")} ${esc(c.name)}</button>`).join("");
     chips.querySelectorAll(".chip").forEach(ch => { ch.onclick = () => { activeCat = ch.dataset.cat; renderCategoryChipsAndSelects(); drawProducts(); }; });
   }
   if (admSel) {
@@ -587,13 +458,11 @@ function renderCategoryChipsAndSelects() {
     if (prev) admSel.value = prev;
   }
 }
-
 function drawProducts() {
   const box = getEl("products"); if (!box) return;
   const q = getVal("q").trim().toLowerCase();
   const filtered = products.filter(it => (activeCat === "all" || it.cat === activeCat) && it.name.toLowerCase().includes(q));
   if (!filtered.length) { box.innerHTML = `<div class="card-box" style="grid-column:1/-1;text-align:center">কোনো পণ্য পাওয়া যায়নি।</div>`; return; }
-
   box.innerHTML = filtered.map(it => {
     const unitPrice = priceForArea(it), presets = getPresetsForUnit(it.unit), inCart = cart[it.id];
     const mediaHtml = isSafeImg(it.img) ? `<img src="${esc(it.img)}" alt="${esc(it.name)}">` : esc(it.emoji || "🛒");
@@ -612,13 +481,11 @@ function drawProducts() {
           ${inCart ? `<div class="in-cart-pill">কার্টে: ${esc(inCart.label)} (${money(Math.round(unitPrice * inCart.qtyInUnit))})</div>` : ""}
           <p class="err-text" id="qtyerr-${it.id}"></p>
         </div>
-      </article>
-    `;
+      </article>`;
   }).join("");
   box.querySelectorAll("[data-pid]").forEach(b => { b.onclick = () => { const id = Number(b.dataset.pid); setVal(`qty-${id}`, b.dataset.pval); addToCart(id, b.dataset.pval); }; });
   box.querySelectorAll("[data-add]").forEach(b => { b.onclick = () => { const id = Number(b.dataset.add); addToCart(id, getVal(`qty-${id}`)); }; });
 }
-
 function addToCart(id, rawVal) {
   const it = getItemById(id); if (!it) return;
   const parsed = parseQtyInput(rawVal, it);
@@ -629,63 +496,43 @@ function addToCart(id, rawVal) {
 }
 onInput("q", drawProducts);
 
-/* ========== ৯. কার্ট, অটো-ক্যালকুলেশন ও লোকেশন ওয়ারিং ========== */
+/* ========== ৯. কার্ট ও লোকেশন ========== */
 function updateCartUI() {
   const t = getCartTotals(currentCheckoutDistanceKm);
   setText("headerCartCount", toBnDigits(t.count));
   const fBar = getEl("floatingCartBar"), isShop = getEl("shopView")?.classList.contains("show");
   if (fBar) {
     fBar.hidden = !(t.count > 0 && isShop);
-    if (!fBar.hidden) {
-      setText("floatCount", `${toBnDigits(t.count)}টি পণ্য`);
-      setText("floatWeight", weightBn(t.weightKg));
-      setText("floatTotal", t.negotiable ? `${money(t.subtotal)} + আলোচনা সাপেক্ষে` : money(t.grandTotal));
-    }
+    if (!fBar.hidden) { setText("floatCount", `${toBnDigits(t.count)}টি পণ্য`); setText("floatWeight", weightBn(t.weightKg)); setText("floatTotal", t.negotiable ? `${money(t.subtotal)} + আলোচনা সাপেক্ষে` : money(t.grandTotal)); }
   }
-  const iBox = getEl("cartItemsBox");
-  if (!iBox) return;
+  const iBox = getEl("cartItemsBox"); if (!iBox) return;
   if (t.count === 0) {
     iBox.innerHTML = `<p class="muted-text" style="text-align:center;padding:14px">বাজারের তালিকা খালি।</p>`;
-    setText("calcSubtotalText", money(0));
-    setText("calcDistLabel", distBn(currentCheckoutDistanceKm));
-    setText("calcWeightLabel", weightBn(0));
-    setText("calcDeliveryText", money(0));
-    setText("calcServiceText", money(0));
-    setHidden("calcAdminDiscountRow", true);
-    setText("calcGrandTotalText", money(0));
-    return;
+    setText("calcSubtotalText", money(0)); setText("calcDistLabel", distBn(currentCheckoutDistanceKm));
+    setText("calcWeightLabel", weightBn(0)); setText("calcDeliveryText", money(0)); setText("calcServiceText", money(0));
+    setHidden("calcAdminDiscountRow", true); setText("calcGrandTotalText", money(0)); return;
   }
-
   iBox.innerHTML = Object.entries(cart).map(([id, en]) => {
     const it = getItemById(id); if (!it) return "";
     const up = priceForArea(it);
     return `<div class="cart-line"><div><strong>${esc(it.name)}</strong><small style="display:block;color:var(--muted)">${esc(en.label)} (প্যাকেজিংসহ ${weightBn(en.weightKg)}) • ${money(up)}/${esc(it.unit)}</small></div><div style="display:flex;align-items:center;gap:8px"><b>${money(Math.round(up * en.qtyInUnit))}</b><button type="button" class="btn-danger-sm" data-rm="${id}">বাদ</button></div></div>`;
   }).join("");
   iBox.querySelectorAll("[data-rm]").forEach(b => { b.onclick = () => { delete cart[Number(b.dataset.rm)]; updateCartUI(); drawProducts(); }; });
-
-  setText("calcSubtotalText", money(t.subtotal));
-  setText("calcDistLabel", distBn(t.distanceKm));
-  setText("calcWeightLabel", weightBn(t.weightKg));
+  setText("calcSubtotalText", money(t.subtotal)); setText("calcDistLabel", distBn(t.distanceKm)); setText("calcWeightLabel", weightBn(t.weightKg));
   setText("calcDeliveryText", t.negotiable ? "আলোচনা সাপেক্ষে" : `${money(t.deliveryCharge)} (${toBnDigits(t.multiplierPct)}%)`);
   setText("calcServiceText", t.negotiable ? "আলোচনা সাপেক্ষে" : money(t.serviceCharge));
-
-  const previewDraft = {
-    adminDiscountType: settings.checkoutPreviewDiscountType || "none",
-    adminDiscountValue: settings.checkoutPreviewDiscountValue || 0
-  };
+  const previewDraft = { adminDiscountType: settings.checkoutPreviewDiscountType || "none", adminDiscountValue: settings.checkoutPreviewDiscountValue || 0 };
   const discAmt = computeAdminDiscount(previewDraft, t.grandTotal);
   setHidden("calcAdminDiscountRow", discAmt <= 0);
-  if (discAmt > 0) setText("calcAdminDiscountText", `-${money(discAmt)} (অ্যাডমিন অনুমোদিত)`);
+  if (discAmt > 0) setText("calcDiscountText", `-${money(discAmt)} (অ্যাডমিন অনুমোদিত)`);
   const netPreview = Math.max(0, t.grandTotal - discAmt);
   setText("calcGrandTotalText", t.negotiable ? `${money(t.subtotal)} + চার্জ (আলোচনা সাপেক্ষে)` : money(netPreview));
 }
-
 function updateLocationBadges() {
   setText("headerLocationText", `${activeLocation.upazila || activeLocation.district}, ${activeLocation.district}`);
   setText("shopAreaBadge", `📍 এলাকা: ${activeLocation.areaName ? activeLocation.areaName + ", " : ""}${activeLocation.upazila}, ${activeLocation.district}`);
   setText("shopPricingTierText", `দামের স্তর: সংশ্লিষ্ট বাজার / এলাকার প্রচলিত দাম • দূরত্ব: ${distBn(currentCheckoutDistanceKm)}`);
 }
-
 const quickLocCtrl = wireLocation({ divId: "locDiv", distId: "locDist", upaId: "locUpa", typeId: "locAreaType", areaId: "locAreaName", manualId: "locManualArea", preset: activeLocation });
 const chkLocCtrl = wireLocation({ divId: "chkDiv", distId: "chkDist", upaId: "chkUpa", typeId: "chkAreaType", areaId: "chkAreaName", manualId: "chkManualArea", wardDdId: "chkWardDropdown", wardInputId: "chkWard", preset: activeLocation, onTypeChange: () => updateCartUI() });
 const custLocCtrl = wireLocation({ divId: "custDiv", distId: "custDist", upaId: "custUpa", typeId: "custAreaType", areaId: "custAreaName", manualId: "custManualArea", wardDdId: "custWardDropdown", wardInputId: "custWard", preset: activeLocation });
@@ -696,26 +543,15 @@ wireLocation({ distId: "repRegDist", upaId: "repRegUpa" });
 wireLocation({ distId: "admRepDist", upaId: "admRepUpa" });
 wireLocation({ distId: "bizDist", upaId: "bizUpa" });
 wireLocation({ distId: "jobAppDist", upaId: "jobAppUpa" });
-
-bindWardAndGpsControls("chkWardDropdown", "chkWard", "chkUseGpsBtn", "chkGpsDistanceText", km => {
-  currentCheckoutDistanceKm = km;
-  updateLocationBadges();
-  updateCartUI();
-});
-bindWardAndGpsControls("custWardDropdown", "custWard", "custUseGpsBtn", "custGpsDistanceText", km => {
-  currentCheckoutDistanceKm = km;
-  updateLocationBadges();
-});
+bindWardAndGpsControls("chkWardDropdown", "chkWard", "chkUseGpsBtn", "chkGpsDistanceText", km => { currentCheckoutDistanceKm = km; updateLocationBadges(); updateCartUI(); });
+bindWardAndGpsControls("custWardDropdown", "custWard", "custUseGpsBtn", "custGpsDistanceText", km => { currentCheckoutDistanceKm = km; updateLocationBadges(); });
 bindWardAndGpsControls("regWardDropdown", "regWard", null, null, null);
-
 const refChkPay = wirePayMethodUI("chkPayMethod", "chkPayGuideBox", "chkTrxFields");
 const refCustPay = wirePayMethodUI("custPayMethod", "custPayGuideBox", "custTrxFields");
 const refTopupPay = wirePayMethodUI("topupMethod", "topupGuideBox", null);
-
 function openCartModal() {
   setHidden("cartModal", false);
-  const c = DB.getCustomer();
-  setHidden("useSavedAddrBtn", !c);
+  const c = DB.getCustomer(); setHidden("useSavedAddrBtn", !c);
   if (c && !getVal("orderName")) fillAddrForm(c, "orderName", "orderPhone", "chkWard", "chkDetails", chkLocCtrl);
   refChkPay(); updateCartUI();
 }
@@ -744,17 +580,10 @@ function renderCustomerAccount() {
   setText("custCashbackBadge", `ক্যাশব্যাক: ${toBnDigits(settings.cashbackPct || 0)}%`);
   refTopupPay();
   const hist = c.walletHistory || [];
-  setHtml("custWalletHistory", !hist.length ? `<p class="muted-text">ওয়ালেট লেনদেনের ইতিহাস নেই।</p>` : hist.slice(0, 8).map(h => `
-    <div class="item-row-card" style="padding:10px;display:flex;justify-content:space-between;align-items:center">
-      <div><p><b>${esc(h.note)}</b></p><small style="color:var(--muted)">${esc(h.date)}</small></div>
-      <b style="color:${h.amount >= 0 ? "var(--primary)" : "var(--danger)"}">${h.amount >= 0 ? "+" : ""}${money(h.amount)}</b>
-    </div>
-  `).join(""));
-  setVal("regName", c.name); setVal("regPhone", c.phone);
-  setVal("regWard", c.address.ward || ""); setVal("regDetails", c.address.details || "");
+  setHtml("custWalletHistory", !hist.length ? `<p class="muted-text">ওয়ালেট লেনদেনের ইতিহাস নেই।</p>` : hist.slice(0, 8).map(h => `<div class="item-row-card" style="padding:10px;display:flex;justify-content:space-between;align-items:center"><div><p><b>${esc(h.note)}</b></p><small style="color:var(--muted)">${esc(h.date)}</small></div><b style="color:${h.amount >= 0 ? "var(--primary)" : "var(--danger)"}">${h.amount >= 0 ? "+" : ""}${money(h.amount)}</b></div>`).join(""));
+  setVal("regName", c.name); setVal("regPhone", c.phone); setVal("regWard", c.address.ward || ""); setVal("regDetails", c.address.details || "");
   regLocCtrl.setPreset(c.address);
 }
-
 onClick("saveCustomerProfileBtn", () => {
   const name = getVal("regName").trim(), phone = getVal("regPhone").trim(), division = getVal("regDiv") || "খুলনা";
   const district = getVal("regDist"), upazila = getVal("regUpa"), areaType = getVal("regAreaType"), areaName = getVal("regAreaName") || getVal("regManualArea").trim();
@@ -769,7 +598,6 @@ onClick("saveCustomerProfileBtn", () => {
   updateLocationBadges(); drawProducts(); renderCustomerAccount();
   setText("registerMessage", bonus > 0 ? `✅ নিবন্ধন সফল ও ${money(bonus)} ওয়েলকাম বোনাস ওয়ালেটে যুক্ত হয়েছে!` : "✅ নিবন্ধন ও ঠিকানা সংরক্ষিত হয়েছে!");
 });
-
 onClick("submitTopupBtn", () => {
   const c = DB.getCustomer(), amt = Number(getVal("topupAmount")), method = getVal("topupMethod");
   const sender = getVal("topupSender").trim(), trx = getVal("topupTrxId").trim();
@@ -780,50 +608,29 @@ onClick("submitTopupBtn", () => {
   DB.saveTopups(topups); ["topupAmount", "topupSender", "topupTrxId"].forEach(id => setVal(id, ""));
   setText("topupMsg", "✅ অগ্রিম জমার আবেদন পাঠানো হয়েছে! অ্যাডমিন অনুমোদন দিলে ওয়ালেটে টাকা যোগ হবে।");
 });
-
 function fillAddrForm(c, nameId, phoneId, wardId, detId, locCtrl) {
   if (!c) return;
-  setVal(nameId, c.name || ""); setVal(phoneId, c.phone || "");
-  setVal(wardId, c.address?.ward || ""); setVal(detId, c.address?.details || "");
+  setVal(nameId, c.name || ""); setVal(phoneId, c.phone || ""); setVal(wardId, c.address?.ward || ""); setVal(detId, c.address?.details || "");
   if (c.address) locCtrl.setPreset(c.address);
-  if (c.address?.ward && WARD_VILLAGE_DISTANCES[c.address.ward] != null) {
-    currentCheckoutDistanceKm = WARD_VILLAGE_DISTANCES[c.address.ward];
-    updateLocationBadges();
-  }
+  if (c.address?.ward && WARD_VILLAGE_DISTANCES[c.address.ward] != null) { currentCheckoutDistanceKm = WARD_VILLAGE_DISTANCES[c.address.ward]; updateLocationBadges(); }
 }
 onClick("useSavedAddrBtn", () => { fillAddrForm(DB.getCustomer(), "orderName", "orderPhone", "chkWard", "chkDetails", chkLocCtrl); updateCartUI(); });
 onClick("useSavedAddrCustomBtn", () => fillAddrForm(DB.getCustomer(), "custOrderName", "custOrderPhone", "custWard", "custDetails", custLocCtrl));
 
-/* ========== ১১. অর্ডার কনফার্ম (শপ + লিখে অর্ডার) ও অ্যাডমিন ডিসকাউন্ট ========== */
+/* ========== ১১. অর্ডার কনফার্ম ========== */
 function buildBillBreakdownHTML(o) {
   const gross = Number(o.subtotal || 0) + (o.negotiable ? 0 : Number(o.serviceCharge || 0) + Number(o.deliveryCharge || 0));
   const discAmt = computeAdminDiscount(o, gross);
   const netPayable = Math.max(0, gross - discAmt);
-  const discLabel = o.adminDiscountType === "percent"
-    ? `${toBnDigits(o.adminDiscountValue)}% (-${money(discAmt)})`
-    : `-${money(discAmt)}`;
-  return `
-    <div class="bill-breakdown">
-      <div><span>পণ্যের মোট দাম:</span><span>${money(o.subtotal)}</span></div>
-      <div><span>সার্ভিস চার্জ:</span><span>${o.negotiable && !o.serviceCharge ? "আলোচনা সাপেক্ষে" : money(o.serviceCharge)}</span></div>
-      <div><span>পরিবহণ (${distBn(o.distanceKm ?? 1)} • প্যাকেজিংসহ ${weightBn(o.totalWeightKg)}):</span><span>${o.negotiable && !o.deliveryCharge ? "আলোচনা সাপেক্ষে" : money(o.deliveryCharge)}</span></div>
-      ${discAmt > 0 ? `<div class="bill-discount"><span>অ্যাডমিন ডিসকাউন্ট:</span><span>${discLabel}</span></div>` : ""}
-      <div class="bill-grand"><span>সর্বমোট বিল:</span><span>${o.negotiable && !o.serviceCharge && !o.deliveryCharge ? money(o.subtotal) + " + আলোচনা সাপেক্ষে" : money(netPayable)}</span></div>
-    </div>
-  `;
+  const discLabel = o.adminDiscountType === "percent" ? `${toBnDigits(o.adminDiscountValue)}% (-${money(discAmt)})` : `-${money(discAmt)}`;
+  return `<div class="bill-breakdown"><div><span>পণ্যের মোট দাম:</span><span>${money(o.subtotal)}</span></div><div><span>সার্ভিস চার্জ:</span><span>${o.negotiable && !o.serviceCharge ? "আলোচনা সাপেক্ষে" : money(o.serviceCharge)}</span></div><div><span>পরিবহণ (${distBn(o.distanceKm ?? 1)} • প্যাকেজিংসহ ${weightBn(o.totalWeightKg)}):</span><span>${o.negotiable && !o.deliveryCharge ? "আলোচনা সাপেক্ষে" : money(o.deliveryCharge)}</span></div>${discAmt > 0 ? `<div class="bill-discount"><span>অ্যাডমিন ডিসকাউন্ট:</span><span>${discLabel}</span></div>` : ""}<div class="bill-grand"><span>সর্বমোট বিল:</span><span>${o.negotiable && !o.serviceCharge && !o.deliveryCharge ? money(o.subtotal) + " + আলোচনা সাপেক্ষে" : money(netPayable)}</span></div></div>`;
 }
-
 function processOrderPayment(payMethod, sender, trxId, grandTotal, msgId) {
   if (payMethod === "Wallet") {
     const c = DB.getCustomer();
     if (!c) { setText(msgId, "ওয়ালেট দিয়ে পেমেন্ট করতে আগে নিবন্ধন করুন।"); return null; }
     if ((c.walletBalance || 0) < grandTotal) { setText(msgId, `ওয়ালেটে পর্যাপ্ত ব্যালেন্স নেই (${money(c.walletBalance || 0)})।`); return null; }
-    if (grandTotal > 0) {
-      c.walletBalance = (c.walletBalance || 0) - grandTotal;
-      c.walletHistory = c.walletHistory || [];
-      c.walletHistory.unshift({ note: "অর্ডারে পরিশোধ", amount: -grandTotal, date: todayISO() });
-      DB.saveCustomer(c); renderCustomerAccount();
-    }
+    if (grandTotal > 0) { c.walletBalance = (c.walletBalance || 0) - grandTotal; c.walletHistory = c.walletHistory || []; c.walletHistory.unshift({ note: "অর্ডারে পরিশোধ", amount: -grandTotal, date: todayISO() }); DB.saveCustomer(c); renderCustomerAccount(); }
     return { paymentMethod: "টাটকা ওয়ালেট", paymentStatus: "পরিশোধিত (ওয়ালেট)", sender: c.phone, trxId: "WALLET", cashCollected: false, cashSettled: true };
   }
   if (payMethod !== "COD") {
@@ -832,7 +639,6 @@ function processOrderPayment(payMethod, sender, trxId, grandTotal, msgId) {
   }
   return { paymentMethod: "ডেলিভারির সময় ক্যাশ (COD)", paymentStatus: "বাকি (ডেলিভারিতে ক্যাশ)", sender: "", trxId: "", cashCollected: false, cashSettled: false };
 }
-
 onClick("placeOrderBtn", () => {
   const t = getCartTotals(currentCheckoutDistanceKm);
   if (t.count === 0) { setText("orderMessage", "কার্টে কোনো পণ্য নেই।"); return; }
@@ -843,26 +649,12 @@ onClick("placeOrderBtn", () => {
   if (!name || !validPhone(phone) || !dist || !upa || !details || !dTime) { setText("orderMessage", "নাম, সঠিক মোবাইল, সম্পূর্ণ ঠিকানা ও ডেলিভারির সময় দিন।"); return; }
   const payInfo = processOrderPayment(getVal("chkPayMethod"), getVal("chkPaySender").trim(), getVal("chkPayTrxId").trim(), t.grandTotal, "orderMessage");
   if (!payInfo) return;
-  const orderItems = Object.entries(cart).map(([id, en]) => {
-    const it = getItemById(id), up = priceForArea(it);
-    return { productId: it.id, name: it.name, unit: it.unit, qtyText: en.label, weightKg: en.weightKg, unitPrice: up, subtotal: Math.round(up * en.qtyInUnit) };
-  });
-  const order = {
-    orderNo: makeId("TB"), isCustomText: false, customerName: name, phone: cleanPhone(phone),
-    address: { division: "খুলনা", district: dist, upazila: upa, areaType, areaName, ward, details },
-    distanceKm: currentCheckoutDistanceKm,
-    deliveryTime: dTime, isPreOrder, note, items: orderItems, customText: "",
-    totalWeightKg: t.weightKg, subtotal: t.subtotal, actualCost: t.costTotal,
-    serviceCharge: t.serviceCharge, deliveryCharge: t.deliveryCharge, actualDeliveryCost: 0,
-    adminDiscountType: "none", adminDiscountValue: 0,
-    negotiable: t.negotiable, grandTotal: t.grandTotal, ...payInfo,
-    status: "অনুমোদনের অপেক্ষায়", assignedRepId: null, assignedRepName: "", cashbackCredited: false, chats: [], createdAt: new Date().toISOString()
-  };
+  const orderItems = Object.entries(cart).map(([id, en]) => { const it = getItemById(id), up = priceForArea(it); return { productId: it.id, name: it.name, unit: it.unit, qtyText: en.label, weightKg: en.weightKg, unitPrice: up, subtotal: Math.round(up * en.qtyInUnit) }; });
+  const order = { orderNo: makeId("TB"), isCustomText: false, customerName: name, phone: cleanPhone(phone), address: { division: "খুলনা", district: dist, upazila: upa, areaType, areaName, ward, details }, distanceKm: currentCheckoutDistanceKm, deliveryTime: dTime, isPreOrder, note, items: orderItems, customText: "", totalWeightKg: t.weightKg, subtotal: t.subtotal, actualCost: t.costTotal, serviceCharge: t.serviceCharge, deliveryCharge: t.deliveryCharge, actualDeliveryCost: 0, adminDiscountType: "none", adminDiscountValue: 0, negotiable: t.negotiable, grandTotal: t.grandTotal, ...payInfo, status: "অনুমোদনের অপেক্ষায়", assignedRepId: null, assignedRepName: "", cashbackCredited: false, chats: [], createdAt: new Date().toISOString() };
   const orders = DB.getOrders(); orders.unshift(order); DB.saveOrders(orders);
   cart = {}; drawProducts(); updateCartUI();
   setHtml("orderMessage", `<div class="saved-profile-box">🎉 অর্ডার <b>${esc(order.orderNo)}</b> সফল! (${esc(order.paymentMethod)}) ${buildBillBreakdownHTML(order)}</div>`);
 });
-
 onClick("submitCustomOrderBtn", () => {
   const textList = getVal("custOrderListText").trim();
   const estW = parseWeightKgText(getVal("custOrderEstWeight")) || 0, dTime = getVal("custDeliveryTime");
@@ -876,29 +668,18 @@ onClick("submitCustomOrderBtn", () => {
   const sc = negotiable ? 0 : (Number(settings.serviceCharge) || 25), dc = negotiable ? 0 : fareInfo.charge;
   const payInfo = processOrderPayment(getVal("custPayMethod"), getVal("custPaySender").trim(), getVal("custPayTrxId").trim(), sc + dc, "customOrderMsg");
   if (!payInfo) return;
-  const order = {
-    orderNo: makeId("TB"), isCustomText: true, customerName: name, phone: cleanPhone(phone),
-    address: { division: "খুলনা", district: dist, upazila: upa, areaType, areaName, ward, details },
-    distanceKm: currentCheckoutDistanceKm,
-    deliveryTime: dTime, isPreOrder, note, items: [], customText: textList,
-    totalWeightKg: estW, subtotal: 0, actualCost: 0, serviceCharge: sc, deliveryCharge: dc, actualDeliveryCost: 0,
-    adminDiscountType: "none", adminDiscountValue: 0,
-    negotiable, grandTotal: sc + dc, ...payInfo,
-    status: "অনুমোদনের অপেক্ষায়", assignedRepId: null, assignedRepName: "", cashbackCredited: false, chats: [], createdAt: new Date().toISOString()
-  };
+  const order = { orderNo: makeId("TB"), isCustomText: true, customerName: name, phone: cleanPhone(phone), address: { division: "খুলনা", district: dist, upazila: upa, areaType, areaName, ward, details }, distanceKm: currentCheckoutDistanceKm, deliveryTime: dTime, isPreOrder, note, items: [], customText: textList, totalWeightKg: estW, subtotal: 0, actualCost: 0, serviceCharge: sc, deliveryCharge: dc, actualDeliveryCost: 0, adminDiscountType: "none", adminDiscountValue: 0, negotiable, grandTotal: sc + dc, ...payInfo, status: "অনুমোদনের অপেক্ষায়", assignedRepId: null, assignedRepName: "", cashbackCredited: false, chats: [], createdAt: new Date().toISOString() };
   const orders = DB.getOrders(); orders.unshift(order); DB.saveOrders(orders);
   setVal("custOrderListText", "");
   setHtml("customOrderMsg", `<div class="saved-profile-box">✅ লিখিত অর্ডার <b>${esc(order.orderNo)}</b> পাঠানো হয়েছে! প্রতিনিধি ওজন ও বাজারদর যাচাই করে ফাইনাল বিল যুক্ত করবেন। ${buildBillBreakdownHTML(order)}</div>`);
 });
 
-/* ========== ১২. পার্সেল ডেলিভারি ========== */
+/* ========== ১২. পার্সেল ========== */
 onInput("dlWeightKg", function () {
   const w = parseWeightKgText(this.value);
   if (!w) { setText("dlEstChargeBadge", "ওজন লিখলে আনুমানিক চার্জ দেখাবে"); return; }
   const f = calculateTransportFare(w, currentCheckoutDistanceKm);
-  setText("dlEstChargeBadge", f.negotiable
-    ? `প্যাকেজিংসহ ওজন: ${weightBn(w)} — ১০০ কেজি/২০ কিমির বাইরে আলোচনা সাপেক্ষে`
-    : `প্যাকেজিংসহ ওজন: ${weightBn(w)} • আনুমানিক পরিবহন চার্জ: ${money(f.charge)} (${toBnDigits(f.multiplierPct)}%)`);
+  setText("dlEstChargeBadge", f.negotiable ? `প্যাকেজিংসহ ওজন: ${weightBn(w)} — ১০০ কেজি/২০ কিমির বাইরে আলোচনা সাপেক্ষে` : `প্যাকেজিংসহ ওজন: ${weightBn(w)} • আনুমানিক পরিবহন চার্জ: ${money(f.charge)} (${toBnDigits(f.multiplierPct)}%)`);
 });
 onClick("submitDeliveryOnlyBtn", () => {
   const v = id => getVal(id).trim();
@@ -906,107 +687,48 @@ onClick("submitDeliveryOnlyBtn", () => {
   const pickup = { division: v("dlPickupDiv"), district: v("dlPickupDist"), upazila: v("dlPickupUpa"), details: v("dlPickupDetails"), senderName: v("dlSenderName"), senderPhone: v("dlSenderPhone") };
   const dest = { division: v("dlDestDiv"), district: v("dlDestDist"), upazila: v("dlDestUpa"), details: v("dlDestDetails"), receiverName: v("dlReceiverName"), receiverPhone: v("dlReceiverPhone") };
   const time = v("dlTime"), vehicle = v("dlVehicle"), note = v("dlNote");
-  if (!product || !weightKg || !pickup.district || !pickup.upazila || !pickup.details || !pickup.senderName || !validPhone(pickup.senderPhone) || !dest.district || !dest.upazila || !dest.details || !dest.receiverName || !validPhone(dest.receiverPhone) || !time) {
-    setText("deliveryOnlyMessage", "সবগুলো তারকা (*) চিহ্নিত ঘর পূরণ করুন।"); return;
-  }
+  if (!product || !weightKg || !pickup.district || !pickup.upazila || !pickup.details || !pickup.senderName || !validPhone(pickup.senderPhone) || !dest.district || !dest.upazila || !dest.details || !dest.receiverName || !validPhone(dest.receiverPhone) || !time) { setText("deliveryOnlyMessage", "সবগুলো তারকা (*) চিহ্নিত ঘর পূরণ করুন।"); return; }
   const parcels = DB.getParcels(), reqNo = makeId("DL");
   parcels.unshift({ reqNo, product, weightText, weightKg, pickup, destination: dest, deliveryTime: time, vehicle, note, adminCharge: null, actualCost: 0, assignedRepId: null, assignedRepName: "", status: "চার্জ নির্ধারণের অপেক্ষায়", createdAt: new Date().toISOString() });
   DB.saveParcels(parcels); setHtml("deliveryOnlyMessage", `<div class="saved-profile-box">✅ পার্সেল রিকুইজেশন <b>${esc(reqNo)}</b> পাঠানো হয়েছে!</div>`);
   ["dlProduct", "dlWeightKg", "dlPickupDetails", "dlSenderName", "dlSenderPhone", "dlDestDetails", "dlReceiverName", "dlReceiverPhone", "dlTime", "dlNote"].forEach(id => setVal(id, ""));
 });
 
-/* ========== ১৩. আমার অর্ডার (১০ মিনিটে বাতিল ও কেনাকাটার আগে শুধু বাড়ানো), চ্যাট ও অভিযোগ বক্স ========== */
-function isWithinCancelWindow(order) {
-  if (!order?.createdAt) return false;
-  return (Date.now() - new Date(order.createdAt).getTime()) <= 10 * 60 * 1000;
-}
-function canModifyBeforeProcurement(order) {
-  return order && !order.isCustomText && order.status === "অনুমোদনের অপেক্ষায়";
-}
-
+/* ========== ১৩. আমার অর্ডার, চ্যাট ও অভিযোগ ========== */
+function isWithinCancelWindow(order) { if (!order?.createdAt) return false; return (Date.now() - new Date(order.createdAt).getTime()) <= 10 * 60 * 1000; }
+function canModifyBeforeProcurement(order) { return order && !order.isCustomText && order.status === "অনুমোদনের অপেক্ষায়"; }
 function renderMyOrders() {
   const oBox = getEl("myMarketOrdersList"), pBox = getEl("myParcelList"), orders = DB.getOrders(), parcels = DB.getParcels();
   if (oBox) {
     oBox.innerHTML = !orders.length ? `<p class="muted-text">এখনো কোনো বাজার অর্ডার নেই।</p>` : orders.map(o => {
       const canCancel = o.status !== "বাতিল" && o.status !== "ডেলিভারি সম্পন্ন" && isWithinCancelWindow(o);
       const canAdd = canModifyBeforeProcurement(o);
-      return `
-        <div class="item-row-card">
-          <p><b>${esc(o.orderNo)}</b> ${o.isPreOrder ? `<span class="status-pill pending">অগ্রিম অর্ডার</span>` : ""} <span class="status-pill ${o.status === "বাতিল" ? "danger" : ""}">${esc(o.status)}</span></p>
-          <p>${o.isCustomText ? `<b>লিখিত ফর্দ:</b> ${esc(o.customText)}` : `<b>পণ্য:</b> ${o.items.map(i => `${esc(i.name)} (${esc(i.qtyText)})`).join(", ")}`}</p>
-          <p>ডেলিভারির সময়: ${esc(o.deliveryTime || "—")} • পেমেন্ট: <b>${esc(o.paymentMethod)}</b> (${esc(o.paymentStatus)})</p>
-          ${buildBillBreakdownHTML(o)}
-          ${canAdd ? `
-            <div class="form-grid-3" style="margin-top:8px">
-              <select id="addProdSel-${esc(o.orderNo)}">${products.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.unit)})</option>`).join("")}</select>
-              <input type="text" id="addProdQty-${esc(o.orderNo)}" placeholder="বাড়তি পরিমাণ (যেমন: ১ কেজি)">
-              <button type="button" class="btn-primary-sm" data-add-item="${esc(o.orderNo)}">+ অর্ডার বাড়ান</button>
-            </div>
-          ` : `<small style="color:var(--muted);display:block;margin-top:6px">কেনাকাটা শুরু হয়ে গেলে বা ১০ মিনিট পার হলে বাতিল/কমানো গ্রহণযোগ্য নয়।</small>`}
-          <div class="btn-row">
-            ${canCancel ? `<button type="button" class="btn-danger-sm" data-cancel-ord="${esc(o.orderNo)}">✕ অর্ডার বাতিল (১০ মিনিটের মধ্যে)</button>` : ""}
-            <button type="button" class="btn-outline-sm" data-open-chat="${esc(o.orderNo)}">💬 কথা বলুন (${toBnDigits((o.chats || []).length)})</button>
-            <a class="btn-outline-sm" href="tel:+8801912709914">📞 হেল্পলাইন</a>
-          </div>
-        </div>
-      `;
+      return `<div class="item-row-card"><p><b>${esc(o.orderNo)}</b> ${o.isPreOrder ? `<span class="status-pill pending">অগ্রিম অর্ডার</span>` : ""} <span class="status-pill ${o.status === "বাতিল" ? "danger" : ""}">${esc(o.status)}</span></p><p>${o.isCustomText ? `<b>লিখিত ফর্দ:</b> ${esc(o.customText)}` : `<b>পণ্য:</b> ${o.items.map(i => `${esc(i.name)} (${esc(i.qtyText)})`).join(", ")}`}</p><p>ডেলিভারির সময়: ${esc(o.deliveryTime || "—")} • পেমেন্ট: <b>${esc(o.paymentMethod)}</b> (${esc(o.paymentStatus)})</p>${buildBillBreakdownHTML(o)}${canAdd ? `<div class="form-grid-3" style="margin-top:8px"><select id="addProdSel-${esc(o.orderNo)}">${products.map(p => `<option value="${p.id}">${esc(p.name)} (${esc(p.unit)})</option>`).join("")}</select><input type="text" id="addProdQty-${esc(o.orderNo)}" placeholder="বাড়তি পরিমাণ (যেমন: ১ কেজি)"><button type="button" class="btn-primary-sm" data-add-item="${esc(o.orderNo)}">+ অর্ডার বাড়ান</button></div>` : `<small style="color:var(--muted);display:block;margin-top:6px">কেনাকাটা শুরু হয়ে গেলে বা ১০ মিনিট পার হলে বাতিল/কমানো গ্রহণযোগ্য নয়।</small>`}<div class="btn-row">${canCancel ? `<button type="button" class="btn-danger-sm" data-cancel-ord="${esc(o.orderNo)}">✕ অর্ডার বাতিল (১০ মিনিটের মধ্যে)</button>` : ""}<button type="button" class="btn-outline-sm" data-open-chat="${esc(o.orderNo)}">💬 কথা বলুন (${toBnDigits((o.chats || []).length)})</button><a class="btn-outline-sm" href="tel:+8801912709914">📞 হেল্পলাইন</a></div></div>`;
     }).join("");
-
-    oBox.querySelectorAll("[data-cancel-ord]").forEach(b => {
-      b.onclick = () => {
-        const list = DB.getOrders(), o = list.find(x => x.orderNo === b.dataset.cancelOrd);
-        if (!o) return;
-        if (!isWithinCancelWindow(o)) { alert("অর্ডারের ১০ মিনিট পার হয়ে যাওয়ায় আর বাতিল করা যাবে না।"); return; }
-        if (!confirm(`অর্ডার ${o.orderNo} বাতিল করতে চান?`)) return;
-        o.status = "বাতিল";
-        DB.saveOrders(list);
-        renderMyOrders();
-      };
-    });
-
+    oBox.querySelectorAll("[data-cancel-ord]").forEach(b => { b.onclick = () => { const list = DB.getOrders(), o = list.find(x => x.orderNo === b.dataset.cancelOrd); if (!o) return; if (!isWithinCancelWindow(o)) { alert("অর্ডারের ১০ মিনিট পার হয়ে যাওয়ায় আর বাতিল করা যাবে না।"); return; } if (!confirm(`অর্ডার ${o.orderNo} বাতিল করতে চান?`)) return; o.status = "বাতিল"; DB.saveOrders(list); renderMyOrders(); }; });
     oBox.querySelectorAll("[data-add-item]").forEach(b => {
       b.onclick = () => {
         const no = b.dataset.addItem, list = DB.getOrders(), o = list.find(x => x.orderNo === no);
         if (!o || !canModifyBeforeProcurement(o)) { alert("কেনাকাটা শুরু হয়ে যাওয়ায় আর পরিবর্তন করা যাবে না।"); return; }
-        const pid = Number(getVal(`addProdSel-${no}`));
-        const rawQty = getVal(`addProdQty-${no}`);
-        const it = getItemById(pid);
-        if (!it) return;
-        const parsed = parseQtyInput(rawQty, it);
-        if (parsed.error) { alert(parsed.error); return; }
-        const up = priceForArea(it);
-        const addSub = Math.round(up * parsed.qtyInUnit);
+        const pid = Number(getVal(`addProdSel-${no}`)); const rawQty = getVal(`addProdQty-${no}`); const it = getItemById(pid); if (!it) return;
+        const parsed = parseQtyInput(rawQty, it); if (parsed.error) { alert(parsed.error); return; }
+        const up = priceForArea(it); const addSub = Math.round(up * parsed.qtyInUnit);
         o.items.push({ productId: it.id, name: it.name, unit: it.unit, qtyText: `+${parsed.label}`, weightKg: parsed.weightKg, unitPrice: up, subtotal: addSub });
-        o.subtotal = Number(o.subtotal || 0) + addSub;
-        o.actualCost = Number(o.actualCost || 0) + Math.round((Number(it.cost) || 0) * parsed.qtyInUnit);
+        o.subtotal = Number(o.subtotal || 0) + addSub; o.actualCost = Number(o.actualCost || 0) + Math.round((Number(it.cost) || 0) * parsed.qtyInUnit);
         o.totalWeightKg = Number(o.totalWeightKg || 0) + parsed.weightKg;
         const fareInfo = calculateTransportFare(o.totalWeightKg, o.distanceKm ?? 1);
-        o.negotiable = o.negotiable || fareInfo.negotiable;
-        o.deliveryCharge = o.negotiable ? 0 : fareInfo.charge;
-        o.serviceCharge = o.negotiable ? 0 : (Number(settings.serviceCharge) || 25);
-        const gross = o.subtotal + o.serviceCharge + o.deliveryCharge;
-        o.grandTotal = Math.max(0, gross - computeAdminDiscount(o, gross));
-        DB.saveOrders(list);
-        alert(`✅ ${it.name} (${parsed.label}) অর্ডারে যুক্ত হয়েছে!`);
-        renderMyOrders();
+        o.negotiable = o.negotiable || fareInfo.negotiable; o.deliveryCharge = o.negotiable ? 0 : fareInfo.charge; o.serviceCharge = o.negotiable ? 0 : (Number(settings.serviceCharge) || 25);
+        const gross = o.subtotal + o.serviceCharge + o.deliveryCharge; o.grandTotal = Math.max(0, gross - computeAdminDiscount(o, gross));
+        DB.saveOrders(list); alert(`✅ ${it.name} (${parsed.label}) অর্ডারে যুক্ত হয়েছে!`); renderMyOrders();
       };
     });
-
     oBox.querySelectorAll("[data-open-chat]").forEach(b => { b.onclick = () => openOrderChat(b.dataset.openChat, "customer"); });
   }
-
   if (pBox) {
-    pBox.innerHTML = !parcels.length ? `<p class="muted-text">কোনো পার্সেল রিকুইজেশন নেই।</p>` : parcels.map(p => `
-      <div class="item-row-card"><p><b>${esc(p.reqNo)}</b> — ${esc(p.product)} (${weightBn(p.weightKg)}) <span class="status-pill pending">${esc(p.status)}</span></p><p>সংগ্রহ: ${esc(p.pickup.details)} → গন্তব্য: ${esc(p.destination.details)}</p><p>বাহন: ${esc(p.vehicle)} • <b>চার্জ:</b> ${p.adminCharge != null ? money(p.adminCharge) : "অ্যাডমিন নির্ধারণ করবেন"}</p></div>
-    `).join("");
+    pBox.innerHTML = !parcels.length ? `<p class="muted-text">কোনো পার্সেল রিকুইজেশন নেই।</p>` : parcels.map(p => `<div class="item-row-card"><p><b>${esc(p.reqNo)}</b> — ${esc(p.product)} (${weightBn(p.weightKg)}) <span class="status-pill pending">${esc(p.status)}</span></p><p>সংগ্রহ: ${esc(p.pickup.details)} → গন্তব্য: ${esc(p.destination.details)}</p><p>বাহন: ${esc(p.vehicle)} • <b>চার্জ:</b> ${p.adminCharge != null ? money(p.adminCharge) : "অ্যাডমিন নির্ধারণ করবেন"}</p></div>`).join("");
   }
 }
-
-function openOrderChat(orderNo, role) {
-  activeChatOrderNo = orderNo; activeChatRole = role;
-  setText("chatModalTitle", `💬 অর্ডার ${orderNo} — কথোপকথন`);
-  setHidden("orderChatModal", false); renderChatMessages();
-}
+function openOrderChat(orderNo, role) { activeChatOrderNo = orderNo; activeChatRole = role; setText("chatModalTitle", `💬 অর্ডার ${orderNo} — কথোপকথন`); setHidden("orderChatModal", false); renderChatMessages(); }
 function renderChatMessages() {
   const o = DB.getOrders().find(x => x.orderNo === activeChatOrderNo), list = getEl("chatMessagesList");
   if (!o || !list) return;
@@ -1025,7 +747,6 @@ onClick("sendChatMsgBtn", () => {
   if (currentRepSession) renderRepWorkspace();
   if (adminLoggedIn) renderAdminOrders();
 });
-
 onChange("cmpFile", function () { if (this.files[0]) compressImageFile(this.files[0], u => { pendingCmpImgData = u; setHtml("cmpImgPreview", `<img src="${u}" alt="">`); }); });
 onClick("submitComplaintBtn", () => {
   const orderNo = getVal("cmpOrderNo").trim() || "সাধারণ", phone = getVal("cmpPhone").trim(), type = getVal("cmpType"), details = getVal("cmpDetails").trim();
@@ -1038,16 +759,13 @@ onClick("submitComplaintBtn", () => {
 });
 function renderMyComplaints() {
   const cmps = DB.getComplaints();
-  setHtml("myComplaintsList", !cmps.length ? `<p class="muted-text">কোনো অভিযোগ জমা দেওয়া হয়নি।</p>` : cmps.map(c => `
-    <div class="item-row-card"><p><b>${esc(c.id)}</b> (${esc(c.orderNo)}) — ${esc(c.type)} <span class="status-pill ${c.status === "সমাধান হয়েছে" ? "" : "pending"}">${esc(c.status)}</span></p><p>${esc(c.details)}</p>${c.reply ? `<p style="color:var(--primary-dark);background:var(--primary-soft);padding:6px;border-radius:6px"><b>অ্যাডমিনের উত্তর:</b> ${esc(c.reply)}</p>` : ""}</div>
-  `).join(""));
+  setHtml("myComplaintsList", !cmps.length ? `<p class="muted-text">কোনো অভিযোগ জমা দেওয়া হয়নি।</p>` : cmps.map(c => `<div class="item-row-card"><p><b>${esc(c.id)}</b> (${esc(c.orderNo)}) — ${esc(c.type)} <span class="status-pill ${c.status === "সমাধান হয়েছে" ? "" : "pending"}">${esc(c.status)}</span></p><p>${esc(c.details)}</p>${c.reply ? `<p style="color:var(--primary-dark);background:var(--primary-soft);padding:6px;border-radius:6px"><b>অ্যাডমিনের উত্তর:</b> ${esc(c.reply)}</p>` : ""}</div>`).join(""));
 }
 
-/* ========== ১৪. পার্টনার পোর্টাল: হাজিরা ও প্রতিনিধি ========== */
+/* ========== ১৪. পার্টনার পোর্টাল ========== */
 onClick("portalTabRep", () => { ["portalTabRep", "portalTabAttend", "portalTabAdmin"].forEach(id => getEl(id)?.classList.toggle("active", id === "portalTabRep")); setHidden("repPortalBox", false); setHidden("attendPortalBox", true); setHidden("adminPortalBox", true); });
 onClick("portalTabAttend", () => { ["portalTabRep", "portalTabAttend", "portalTabAdmin"].forEach(id => getEl(id)?.classList.toggle("active", id === "portalTabAttend")); setHidden("attendPortalBox", false); setHidden("repPortalBox", true); setHidden("adminPortalBox", true); renderSelfAttendanceList(); });
 onClick("portalTabAdmin", () => { ["portalTabRep", "portalTabAttend", "portalTabAdmin"].forEach(id => getEl(id)?.classList.toggle("active", id === "portalTabAdmin")); setHidden("adminPortalBox", false); setHidden("repPortalBox", true); setHidden("attendPortalBox", true); });
-
 function markAttendance(action) {
   const key = getVal("attStaffIdOrPhone").trim();
   if (!key) { setText("attSelfMsg", "কর্মী আইডি নং (যেমন EMP-101) অথবা মোবাইল নম্বর লিখুন।"); return; }
@@ -1079,7 +797,6 @@ function renderSelfAttendanceList() {
   const list = DB.getAttendance().filter(a => a.date === todayISO());
   setHtml("attSelfHistoryList", !list.length ? `<p class="muted-text">আজ এখনো কেউ অনলাইন হাজিরা দেয়নি।</p>` : list.map(a => `<div class="item-row-card"><p><b>${esc(a.empName)}</b> (<code>${esc(a.empId)}</code>) <span class="status-pill ${a.status === "বিলম্ব" ? "pending" : ""}">${esc(a.status)}</span></p><p>Check-In: <b>${esc(a.checkIn || "—")}</b> • Check-Out: <b>${esc(a.checkOut || "—")}</b> ${a.gps ? `• GPS: ${esc(a.gps)}` : ""}</p></div>`).join(""));
 }
-
 onClick("repLoginTabBtn", () => { getEl("repLoginTabBtn")?.classList.add("active"); getEl("repRegTabBtn")?.classList.remove("active"); setHidden("repLoginForm", false); setHidden("repRegForm", true); });
 onClick("repRegTabBtn", () => { getEl("repRegTabBtn")?.classList.add("active"); getEl("repLoginTabBtn")?.classList.remove("active"); setHidden("repRegForm", false); setHidden("repLoginForm", true); });
 onClick("repRegBtn", () => {
@@ -1099,7 +816,6 @@ onClick("repLoginBtn", () => {
   setText("repWelcomeText", `স্বাগতম, ${rep.name} (${rep.market})`); renderRepWorkspace();
 });
 onClick("repLogoutBtn", () => { currentRepSession = null; setHidden("repAuthBox", false); setHidden("repWorkspace", true); });
-
 function renderRepWorkspace() {
   if (!currentRepSession) return;
   const oBox = getEl("repAssignedOrdersList"), pBox = getEl("repAssignedParcelsList"), prodBox = getEl("repMarketProductsList");
@@ -1108,64 +824,21 @@ function renderRepWorkspace() {
     oBox.innerHTML = !orders.length ? `<p class="muted-text">কোনো অর্ডার অ্যাসাইন নেই।</p>` : orders.map(o => {
       const gross = Number(o.subtotal || 0) + Number(o.serviceCharge || 0) + Number(o.deliveryCharge || 0);
       const net = Math.max(0, gross - computeAdminDiscount(o, gross));
-      return `
-        <div class="item-row-card">
-          <p><b>${esc(o.orderNo)}</b> — ${esc(o.customerName)} (${esc(o.phone)}) <span class="status-pill">${esc(o.status)}</span></p>
-          <p>${o.isCustomText ? `<b>ফর্দ:</b> ${esc(o.customText)}` : `<b>পণ্য:</b> ${o.items.map(i => `${esc(i.name)} (${esc(i.qtyText)})`).join(", ")}`}</p>
-          <p>ঠিকানা: ${esc(o.address.details)}, ${esc(o.address.upazila)} • পেমেন্ট: ${esc(o.paymentMethod)} (${esc(o.paymentStatus)}) • প্রদেয়: <b>${money(net)}</b></p>
-          <div class="form-grid-4" style="margin-top:8px">
-            <div><label>ফাইনাল ওজন — প্যাকেজিংসহ (কেজি)</label><input type="number" step="0.01" id="repW-${esc(o.orderNo)}" value="${o.totalWeightKg}"></div>
-            <div><label>বিক্রয় মূল্য (৳)</label><input type="number" id="repSub-${esc(o.orderNo)}" value="${o.subtotal}"></div>
-            <div><label>ক্রয়মূল্য (৳ - গোপন)</label><input type="number" id="repCost-${esc(o.orderNo)}" value="${o.actualCost || 0}"></div>
-            <div><label>সার্ভিস+ডেলিভারি (৳)</label><input type="number" id="repFee-${esc(o.orderNo)}" value="${(Number(o.serviceCharge)||0) + (Number(o.deliveryCharge)||0)}"></div>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="btn-primary-sm" data-rep-savefin="${esc(o.orderNo)}">✅ ফাইনাল ওজন ও বিল আপডেট</button>
-            <button type="button" class="btn-outline-sm" data-rep-ost="${esc(o.orderNo)}" data-st="বাজার সংগ্রহ চলছে">সংগ্রহ চলছে</button>
-            <button type="button" class="btn-outline-sm" data-rep-ost="${esc(o.orderNo)}" data-st="ডেলিভারির পথে">পথে আছে</button>
-            <button type="button" class="btn-primary-sm" data-rep-ost="${esc(o.orderNo)}" data-st="ডেলিভারি সম্পন্ন">সম্পন্ন</button>
-            ${o.paymentMethod.includes("COD") && !o.cashCollected ? `<button type="button" class="btn-outline-sm" data-rep-cash="${esc(o.orderNo)}">💵 ক্যাশ সংগ্রহ করেছি</button>` : ""}
-            <button type="button" class="btn-outline-sm" data-rep-chat="${esc(o.orderNo)}">💬 চ্যাট (${toBnDigits((o.chats || []).length)})</button>
-            <a class="btn-outline-sm" href="tel:${esc(o.phone)}">📞 কল</a>
-          </div>
-        </div>
-      `;
+      return `<div class="item-row-card"><p><b>${esc(o.orderNo)}</b> — ${esc(o.customerName)} (${esc(o.phone)}) <span class="status-pill">${esc(o.status)}</span></p><p>${o.isCustomText ? `<b>ফর্দ:</b> ${esc(o.customText)}` : `<b>পণ্য:</b> ${o.items.map(i => `${esc(i.name)} (${esc(i.qtyText)})`).join(", ")}`}</p><p>ঠিকানা: ${esc(o.address.details)}, ${esc(o.address.upazila)} • পেমেন্ট: ${esc(o.paymentMethod)} (${esc(o.paymentStatus)}) • প্রদেয়: <b>${money(net)}</b></p><div class="form-grid-4" style="margin-top:8px"><div><label>ফাইনাল ওজন — প্যাকেজিংসহ (কেজি)</label><input type="number" step="0.01" id="repW-${esc(o.orderNo)}" value="${o.totalWeightKg}"></div><div><label>বিক্রয় মূল্য (৳)</label><input type="number" id="repSub-${esc(o.orderNo)}" value="${o.subtotal}"></div><div><label>ক্রয়মূল্য (৳ - গোপন)</label><input type="number" id="repCost-${esc(o.orderNo)}" value="${o.actualCost || 0}"></div><div><label>সার্ভিস+ডেলিভারি (৳)</label><input type="number" id="repFee-${esc(o.orderNo)}" value="${(Number(o.serviceCharge)||0) + (Number(o.deliveryCharge)||0)}"></div></div><div class="btn-row"><button type="button" class="btn-primary-sm" data-rep-savefin="${esc(o.orderNo)}">✅ ফাইনাল ওজন ও বিল আপডেট</button><button type="button" class="btn-outline-sm" data-rep-ost="${esc(o.orderNo)}" data-st="বাজার সংগ্রহ চলছে">সংগ্রহ চলছে</button><button type="button" class="btn-outline-sm" data-rep-ost="${esc(o.orderNo)}" data-st="ডেলিভারির পথে">পথে আছে</button><button type="button" class="btn-primary-sm" data-rep-ost="${esc(o.orderNo)}" data-st="ডেলিভারি সম্পন্ন">সম্পন্ন</button>${o.paymentMethod.includes("COD") && !o.cashCollected ? `<button type="button" class="btn-outline-sm" data-rep-cash="${esc(o.orderNo)}">💵 ক্যাশ সংগ্রহ করেছি</button>` : ""}<button type="button" class="btn-outline-sm" data-rep-chat="${esc(o.orderNo)}">💬 চ্যাট (${toBnDigits((o.chats || []).length)})</button><a class="btn-outline-sm" href="tel:${esc(o.phone)}">📞 কল</a></div></div>`;
     }).join("");
-    oBox.querySelectorAll("[data-rep-savefin]").forEach(b => {
-      b.onclick = () => {
-        const no = b.dataset.repSavefin, list = DB.getOrders(), o = list.find(x => x.orderNo === no); if (!o) return;
-        o.totalWeightKg = parseFloat(getVal(`repW-${no}`)) || o.totalWeightKg; o.subtotal = Number(getVal(`repSub-${no}`)) || 0;
-        o.actualCost = Number(getVal(`repCost-${no}`)) || 0; const totFee = Number(getVal(`repFee-${no}`)) || 0;
-        o.serviceCharge = Math.min(Number(settings.serviceCharge) || 25, totFee); o.deliveryCharge = Math.max(0, totFee - o.serviceCharge);
-        const gross = o.subtotal + o.serviceCharge + o.deliveryCharge;
-        o.grandTotal = Math.max(0, gross - computeAdminDiscount(o, gross));
-        DB.saveOrders(list); alert(`অর্ডার ${no}-এর ফাইনাল বিল ${money(o.grandTotal)} আপডেট হয়েছে!`); renderRepWorkspace();
-      };
-    });
+    oBox.querySelectorAll("[data-rep-savefin]").forEach(b => { b.onclick = () => { const no = b.dataset.repSavefin, list = DB.getOrders(), o = list.find(x => x.orderNo === no); if (!o) return; o.totalWeightKg = parseFloat(getVal(`repW-${no}`)) || o.totalWeightKg; o.subtotal = Number(getVal(`repSub-${no}`)) || 0; o.actualCost = Number(getVal(`repCost-${no}`)) || 0; const totFee = Number(getVal(`repFee-${no}`)) || 0; o.serviceCharge = Math.min(Number(settings.serviceCharge) || 25, totFee); o.deliveryCharge = Math.max(0, totFee - o.serviceCharge); const gross = o.subtotal + o.serviceCharge + o.deliveryCharge; o.grandTotal = Math.max(0, gross - computeAdminDiscount(o, gross)); DB.saveOrders(list); alert(`অর্ডার ${no}-এর ফাইনাল বিল ${money(o.grandTotal)} আপডেট হয়েছে!`); renderRepWorkspace(); }; });
     oBox.querySelectorAll("[data-rep-ost]").forEach(b => { b.onclick = () => { const list = DB.getOrders(), o = list.find(x => x.orderNo === b.dataset.repOst); if (o) { o.status = b.dataset.st; if (b.dataset.st === "ডেলিভারি সম্পন্ন") applyCashbackOnComplete(o); DB.saveOrders(list); renderRepWorkspace(); } }; });
     oBox.querySelectorAll("[data-rep-cash]").forEach(b => { b.onclick = () => { const list = DB.getOrders(), o = list.find(x => x.orderNo === b.dataset.repCash); if (o) { o.cashCollected = true; o.paymentStatus = "প্রতিনিধির হাতে ক্যাশ (জমা বাকি)"; DB.saveOrders(list); renderRepWorkspace(); } }; });
     oBox.querySelectorAll("[data-rep-chat]").forEach(b => { b.onclick = () => openOrderChat(b.dataset.repChat, "rep"); });
   }
-
   const parcels = DB.getParcels().filter(p => Number(p.assignedRepId) === Number(currentRepSession.id));
   if (pBox) {
     pBox.innerHTML = !parcels.length ? `<p class="muted-text">কোনো পার্সেল নেই।</p>` : parcels.map(p => `<div class="item-row-card"><p><b>${esc(p.reqNo)}</b> — ${esc(p.product)} (${weightBn(p.weightKg)}) <span class="status-pill pending">${esc(p.status)}</span></p><p>সংগ্রহ: ${esc(p.pickup.details)} (${esc(p.pickup.senderPhone)}) → গন্তব্য: ${esc(p.destination.details)} (${esc(p.destination.receiverPhone)})</p><p>বাহন: ${esc(p.vehicle)} • চার্জ: <b>${money(p.adminCharge)}</b></p><div class="btn-row"><button type="button" class="btn-outline-sm" data-rp="${esc(p.reqNo)}" data-st="পণ্য সংগ্রহ সম্পন্ন">সংগ্রহ সম্পন্ন</button><button type="button" class="btn-primary-sm" data-rp="${esc(p.reqNo)}" data-st="ডেলিভারি সম্পন্ন">ডেলিভারি সম্পন্ন</button></div></div>`).join("");
     pBox.querySelectorAll("[data-rp]").forEach(b => { b.onclick = () => { const l = DB.getParcels(), p = l.find(x => x.reqNo === b.dataset.rp); if (p) { p.status = b.dataset.st; DB.saveParcels(l); renderRepWorkspace(); } }; });
   }
-
   if (prodBox) {
     prodBox.innerHTML = products.map(it => `<div class="item-row-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${esc(it.name)}</b> <small style="color:var(--muted)">ক্রয়: ${money(it.cost || 0)} • বিক্রয়: ${money(it.price)}/${esc(it.unit)}</small></div><button type="button" class="btn-outline-sm" data-rep-ep="${it.id}">📸 দাম ও ছবি</button></div>`).join("");
-    prodBox.querySelectorAll("[data-rep-ep]").forEach(b => {
-      b.onclick = () => {
-        const it = getItemById(b.dataset.repEp); if (!it) return;
-        repEditingProdId = it.id; pendingRepImgData = it.img || "";
-        setHidden("repEditProdBox", false); setText("repEditProdName", `আপডেট: ${it.name}`);
-        setVal("repEditProdCost", it.cost || 0); setVal("repEditProdPrice", it.price);
-        setVal("repEditProdFile", ""); setText("repEditMsg", "");
-        setHtml("repEditProdPreview", isSafeImg(pendingRepImgData) ? `<img src="${esc(pendingRepImgData)}">` : "");
-        getEl("repEditProdBox")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      };
-    });
+    prodBox.querySelectorAll("[data-rep-ep]").forEach(b => { b.onclick = () => { const it = getItemById(b.dataset.repEp); if (!it) return; repEditingProdId = it.id; pendingRepImgData = it.img || ""; setHidden("repEditProdBox", false); setText("repEditProdName", `আপডেট: ${it.name}`); setVal("repEditProdCost", it.cost || 0); setVal("repEditProdPrice", it.price); setVal("repEditProdFile", ""); setText("repEditMsg", ""); setHtml("repEditProdPreview", isSafeImg(pendingRepImgData) ? `<img src="${esc(pendingRepImgData)}">` : ""); getEl("repEditProdBox")?.scrollIntoView({ behavior: "smooth", block: "center" }); }; });
   }
 }
 onChange("repEditProdFile", function () { if (this.files[0]) compressImageFile(this.files[0], u => { pendingRepImgData = u; setHtml("repEditProdPreview", `<img src="${u}">`); }); });
@@ -1176,7 +849,6 @@ onClick("repSaveProdBtn", () => {
   it.cost = cost; it.price = price; if (pendingRepImgData) it.img = pendingRepImgData;
   DB.saveProducts(products); drawProducts(); updateCartUI(); renderRepWorkspace(); setText("repEditMsg", "✅ ক্রয়-বিক্রয় দাম ও ছবি আপডেট হয়েছে!");
 });
-
 function applyCashbackOnComplete(order) {
   if (order.cashbackCredited) return;
   const pct = Number(settings.cashbackPct) || 0; if (pct <= 0 || order.subtotal <= 0) return;
@@ -1187,18 +859,13 @@ function applyCashbackOnComplete(order) {
   DB.saveCustomer(c); order.cashbackCredited = true; renderCustomerAccount();
 }
 
-/* ========== ১৫. অ্যাডমিন প্যানেল (অর্ডার ডিসকাউন্ট ও নীতিমালা যুক্তকরণসহ) ========== */
+/* ========== ১৫. অ্যাডমিন প্যানেল ========== */
 onClick("adminLoginBtn", () => {
   if (getVal("adminPinInput").trim() !== settings.adminPin) { setText("adminLoginMsg", "ভুল পিন!"); return; }
   adminLoggedIn = true; setHidden("adminAuthBox", true); setHidden("adminWorkspace", false); renderAdminAll();
 });
 onClick("adminLogoutBtn", () => { adminLoggedIn = false; setHidden("adminAuthBox", false); setHidden("adminWorkspace", true); });
-
-const admTabs = [
-  ["admTabOrders", "admPanelOrders"], ["admTabParcels", "admPanelParcels"], ["admTabProducts", "admPanelProducts"],
-  ["admTabReps", "admPanelReps"], ["admTabBiz", "admPanelBiz"], ["admTabAccounts", "admPanelAccounts"],
-  ["admTabHR", "admPanelHR"], ["admTabComplaints", "admPanelComplaints"], ["admTabSettings", "admPanelSettings"]
-];
+const admTabs = [["admTabOrders", "admPanelOrders"], ["admTabParcels", "admPanelParcels"], ["admTabProducts", "admPanelProducts"], ["admTabReps", "admPanelReps"], ["admTabBiz", "admPanelBiz"], ["admTabAccounts", "admPanelAccounts"], ["admTabHR", "admPanelHR"], ["admTabComplaints", "admPanelComplaints"], ["admTabSettings", "admPanelSettings"]];
 admTabs.forEach(([t, p]) => {
   onClick(t, () => {
     admTabs.forEach(([ti, pi]) => { getEl(ti)?.classList.toggle("active", ti === t); getEl(pi)?.classList.toggle("show", pi === p); });
@@ -1208,7 +875,6 @@ admTabs.forEach(([t, p]) => {
     if (t === "admTabSettings") renderAdminPolicies();
   });
 });
-
 function renderAdminAll() {
   if (!adminLoggedIn) return;
   renderAdminStats(); renderAdminOrders(); renderAdminParcels(); renderAdminCategories(); renderAdminProducts();
@@ -1217,73 +883,23 @@ function renderAdminAll() {
 function renderAdminStats() {
   const o = DB.getOrders(), p = DB.getParcels(), reps = DB.getReps().filter(r => r.status === "approved"), cmps = DB.getComplaints().filter(c => c.status !== "সমাধান হয়েছে");
   const sales = o.filter(x => x.status !== "বাতিল").reduce((s, x) => s + Number(x.grandTotal || 0), 0);
-  setHtml("adminStatsGrid", `
-    <div class="stat-card"><small>মোট অর্ডার / পার্সেল</small><strong>${toBnDigits(o.length)} / ${toBnDigits(p.length)}</strong></div>
-    <div class="stat-card"><small>মোট বিক্রয় মূল্য</small><strong>${money(sales)}</strong></div>
-    <div class="stat-card"><small>সক্রিয় প্রতিনিধি</small><strong>${toBnDigits(reps.length)}</strong></div>
-    <div class="stat-card"><small>অমীমাংসিত অভিযোগ</small><strong style="color:var(--danger)">${toBnDigits(cmps.length)}</strong></div>
-  `);
+  setHtml("adminStatsGrid", `<div class="stat-card"><small>মোট অর্ডার / পার্সেল</small><strong>${toBnDigits(o.length)} / ${toBnDigits(p.length)}</strong></div><div class="stat-card"><small>মোট বিক্রয় মূল্য</small><strong>${money(sales)}</strong></div><div class="stat-card"><small>সক্রিয় প্রতিনিধি</small><strong>${toBnDigits(reps.length)}</strong></div><div class="stat-card"><small>অমীমাংসিত অভিযোগ</small><strong style="color:var(--danger)">${toBnDigits(cmps.length)}</strong></div>`);
 }
-
 function renderAdminOrders() {
   const box = getEl("adminOrdersList"), orders = DB.getOrders(), reps = DB.getReps().filter(r => r.status === "approved");
   if (!box) return;
   if (!orders.length) { box.innerHTML = `<p class="muted-text">কোনো বাজার অর্ডার আসেনি।</p>`; return; }
   box.innerHTML = orders.map(o => {
-    const discType = o.adminDiscountType || "none";
-    const discVal = Number(o.adminDiscountValue) || 0;
-    return `
-      <div class="item-row-card">
-        <p><b>${esc(o.orderNo)}</b> ${o.isPreOrder ? `<span class="status-pill pending">অগ্রিম</span>` : ""} — ${esc(o.customerName)} (${esc(o.phone)}) <span class="status-pill">${esc(o.status)}</span></p>
-        <p>${o.isCustomText ? `<b>ফর্দ:</b> ${esc(o.customText)}` : `<b>পণ্য:</b> ${o.items.map(i => `${esc(i.name)} (${esc(i.qtyText)})`).join(", ")}`}</p>
-        <p>ঠিকানা: ${esc(o.address.details)}, ${esc(o.address.upazila)} • দূরত্ব: ${distBn(o.distanceKm ?? 1)} • সময়: ${esc(o.deliveryTime || "—")}</p>
-        <p>পেমেন্ট: <b>${esc(o.paymentMethod)}</b> (${esc(o.paymentStatus)}) ${o.trxId && o.trxId !== "WALLET" ? `• প্রেরক: ${esc(o.sender)} • TrxID: <code>${esc(o.trxId)}</code>` : ""}</p>
-        ${buildBillBreakdownHTML(o)}
-        <div class="form-grid-4" style="margin-top:8px">
-          <div><label>ওজন (কেজি)</label><input type="number" step="0.01" id="admOW-${esc(o.orderNo)}" value="${o.totalWeightKg}"></div>
-          <div><label>বিক্রয় দাম (৳)</label><input type="number" id="admOSub-${esc(o.orderNo)}" value="${o.subtotal}"></div>
-          <div><label>ক্রয়মূল্য (৳ - গোপন)</label><input type="number" id="admOCost-${esc(o.orderNo)}" value="${o.actualCost || 0}"></div>
-          <div><label>সার্ভিস+ডেলি. চার্জ (৳)</label><input type="number" id="admOFee-${esc(o.orderNo)}" value="${(Number(o.serviceCharge)||0)+(Number(o.deliveryCharge)||0)}"></div>
-        </div>
-        <div class="form-grid-4" style="margin-top:6px">
-          <div><label>অ্যাডমিন ডিসকাউন্ট ধরন</label><select id="admODiscType-${esc(o.orderNo)}"><option value="none" ${discType === "none" ? "selected" : ""}>নেই</option><option value="amount" ${discType === "amount" ? "selected" : ""}>সরাসরি টাকা (৳)</option><option value="percent" ${discType === "percent" ? "selected" : ""}>শতকরা (%)</option></select></div>
-          <div><label>ডিসকাউন্ট মান</label><input type="number" step="0.5" id="admODiscVal-${esc(o.orderNo)}" value="${discVal}" placeholder="টাকা বা %"></div>
-          <div><label>প্রতিনিধি</label><select data-ao-rep="${esc(o.orderNo)}"><option value="">নির্বাচন</option>${reps.map(r => `<option value="${r.id}" ${Number(o.assignedRepId) === Number(r.id) ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select></div>
-          <div><label>অবস্থা</label><select data-ao-st="${esc(o.orderNo)}">${["অনুমোদনের অপেক্ষায়", "প্রতিনিধির কাছে পাঠানো হয়েছে", "বাজার সংগ্রহ চলছে", "ডেলিভারির পথে", "ডেলিভারি সম্পন্ন", "বাতিল"].map(st => `<option ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}</select></div>
-        </div>
-        <div class="btn-row">
-          <button type="button" class="btn-primary-sm" data-ao-save="${esc(o.orderNo)}">💾 হিসাব, ওজন ও ডিসকাউন্ট সেভ</button>
-          ${o.paymentStatus === "পেমেন্ট যাচাইয়ের অপেক্ষায়" ? `<button type="button" class="btn-primary-sm" data-ao-vpay="${esc(o.orderNo)}">✅ পেমেন্ট যাচাই সম্পন্ন</button>` : ""}
-          ${o.cashCollected && !o.cashSettled ? `<button type="button" class="btn-outline-sm" data-ao-settle="${esc(o.orderNo)}">✅ অফিসে ক্যাশ জমা হয়েছে</button>` : ""}
-          <button type="button" class="btn-outline-sm" data-ao-chat="${esc(o.orderNo)}">💬 চ্যাট (${toBnDigits((o.chats || []).length)})</button>
-          <a class="btn-outline-sm" href="tel:${esc(o.phone)}">📞 কল</a>
-        </div>
-      </div>
-    `;
+    const discType = o.adminDiscountType || "none"; const discVal = Number(o.adminDiscountValue) || 0;
+    return `<div class="item-row-card"><p><b>${esc(o.orderNo)}</b> ${o.isPreOrder ? `<span class="status-pill pending">অগ্রিম</span>` : ""} — ${esc(o.customerName)} (${esc(o.phone)}) <span class="status-pill">${esc(o.status)}</span></p><p>${o.isCustomText ? `<b>ফর্দ:</b> ${esc(o.customText)}` : `<b>পণ্য:</b> ${o.items.map(i => `${esc(i.name)} (${esc(i.qtyText)})`).join(", ")}`}</p><p>ঠিকানা: ${esc(o.address.details)}, ${esc(o.address.upazila)} • দূরত্ব: ${distBn(o.distanceKm ?? 1)} • সময়: ${esc(o.deliveryTime || "—")}</p><p>পেমেন্ট: <b>${esc(o.paymentMethod)}</b> (${esc(o.paymentStatus)}) ${o.trxId && o.trxId !== "WALLET" ? `• প্রেরক: ${esc(o.sender)} • TrxID: <code>${esc(o.trxId)}</code>` : ""}</p>${buildBillBreakdownHTML(o)}<div class="form-grid-4" style="margin-top:8px"><div><label>ওজন (কেজি)</label><input type="number" step="0.01" id="admOW-${esc(o.orderNo)}" value="${o.totalWeightKg}"></div><div><label>বিক্রয় দাম (৳)</label><input type="number" id="admOSub-${esc(o.orderNo)}" value="${o.subtotal}"></div><div><label>ক্রয়মূল্য (৳ - গোপন)</label><input type="number" id="admOCost-${esc(o.orderNo)}" value="${o.actualCost || 0}"></div><div><label>সার্ভিস+ডেলি. চার্জ (৳)</label><input type="number" id="admOFee-${esc(o.orderNo)}" value="${(Number(o.serviceCharge)||0)+(Number(o.deliveryCharge)||0)}"></div></div><div class="form-grid-4" style="margin-top:6px"><div><label>অ্যাডমিন ডিসকাউন্ট ধরন</label><select id="admODiscType-${esc(o.orderNo)}"><option value="none" ${discType === "none" ? "selected" : ""}>নেই</option><option value="amount" ${discType === "amount" ? "selected" : ""}>সরাসরি টাকা (৳)</option><option value="percent" ${discType === "percent" ? "selected" : ""}>শতকরা (%)</option></select></div><div><label>ডিসকাউন্ট মান</label><input type="number" step="0.5" id="admODiscVal-${esc(o.orderNo)}" value="${discVal}" placeholder="টাকা বা %"></div><div><label>প্রতিনিধি</label><select data-ao-rep="${esc(o.orderNo)}"><option value="">নির্বাচন</option>${reps.map(r => `<option value="${r.id}" ${Number(o.assignedRepId) === Number(r.id) ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select></div><div><label>অবস্থা</label><select data-ao-st="${esc(o.orderNo)}">${["অনুমোদনের অপেক্ষায়", "প্রতিনিধির কাছে পাঠানো হয়েছে", "বাজার সংগ্রহ চলছে", "ডেলিভারির পথে", "ডেলিভারি সম্পন্ন", "বাতিল"].map(st => `<option ${o.status === st ? "selected" : ""}>${st}</option>`).join("")}</select></div></div><div class="btn-row"><button type="button" class="btn-primary-sm" data-ao-save="${esc(o.orderNo)}">💾 হিসাব, ওজন ও ডিসকাউন্ট সেভ</button>${o.paymentStatus === "পেমেন্ট যাচাইয়ের অপেক্ষায়" ? `<button type="button" class="btn-primary-sm" data-ao-vpay="${esc(o.orderNo)}">✅ পেমেন্ট যাচাই সম্পন্ন</button>` : ""}${o.cashCollected && !o.cashSettled ? `<button type="button" class="btn-outline-sm" data-ao-settle="${esc(o.orderNo)}">✅ অফিসে ক্যাশ জমা হয়েছে</button>` : ""}<button type="button" class="btn-outline-sm" data-ao-chat="${esc(o.orderNo)}">💬 চ্যাট (${toBnDigits((o.chats || []).length)})</button><a class="btn-outline-sm" href="tel:${esc(o.phone)}">📞 কল</a></div></div>`;
   }).join("");
-  box.querySelectorAll("[data-ao-save]").forEach(b => {
-    b.onclick = () => {
-      const no = b.dataset.aoSave, list = DB.getOrders(), o = list.find(x => x.orderNo === no); if (!o) return;
-      o.totalWeightKg = parseFloat(getVal(`admOW-${no}`)) || 0;
-      o.subtotal = Number(getVal(`admOSub-${no}`)) || 0;
-      o.actualCost = Number(getVal(`admOCost-${no}`)) || 0;
-      const totFee = Number(getVal(`admOFee-${no}`)) || 0;
-      o.serviceCharge = Math.min(Number(settings.serviceCharge) || 25, totFee);
-      o.deliveryCharge = Math.max(0, totFee - o.serviceCharge);
-      o.adminDiscountType = getVal(`admODiscType-${no}`) || "none";
-      o.adminDiscountValue = Number(getVal(`admODiscVal-${no}`)) || 0;
-      const gross = o.subtotal + o.serviceCharge + o.deliveryCharge;
-      o.grandTotal = Math.max(0, gross - computeAdminDiscount(o, gross));
-      DB.saveOrders(list); renderAdminOrders(); renderAdminStats(); renderAdminAccounts();
-    };
-  });
+  box.querySelectorAll("[data-ao-save]").forEach(b => { b.onclick = () => { const no = b.dataset.aoSave, list = DB.getOrders(), o = list.find(x => x.orderNo === no); if (!o) return; o.totalWeightKg = parseFloat(getVal(`admOW-${no}`)) || 0; o.subtotal = Number(getVal(`admOSub-${no}`)) || 0; o.actualCost = Number(getVal(`admOCost-${no}`)) || 0; const totFee = Number(getVal(`admOFee-${no}`)) || 0; o.serviceCharge = Math.min(Number(settings.serviceCharge) || 25, totFee); o.deliveryCharge = Math.max(0, totFee - o.serviceCharge); o.adminDiscountType = getVal(`admODiscType-${no}`) || "none"; o.adminDiscountValue = Number(getVal(`admODiscVal-${no}`)) || 0; const gross = o.subtotal + o.serviceCharge + o.deliveryCharge; o.grandTotal = Math.max(0, gross - computeAdminDiscount(o, gross)); DB.saveOrders(list); renderAdminOrders(); renderAdminStats(); renderAdminAccounts(); }; });
   box.querySelectorAll("[data-ao-rep]").forEach(s => { s.onchange = () => { const list = DB.getOrders(), o = list.find(x => x.orderNo === s.dataset.aoRep), r = DB.getReps().find(x => Number(x.id) === Number(s.value)); if (o) { o.assignedRepId = r ? r.id : null; o.assignedRepName = r ? r.name : ""; if (r && o.status === "অনুমোদনের অপেক্ষায়") o.status = "প্রতিনিধির কাছে পাঠানো হয়েছে"; DB.saveOrders(list); renderAdminOrders(); } }; });
   box.querySelectorAll("[data-ao-st]").forEach(s => { s.onchange = () => { const list = DB.getOrders(), o = list.find(x => x.orderNo === s.dataset.aoSt); if (o) { o.status = s.value; if (s.value === "ডেলিভারি সম্পন্ন") applyCashbackOnComplete(o); DB.saveOrders(list); renderAdminOrders(); renderAdminStats(); renderAdminAccounts(); } }; });
   box.querySelectorAll("[data-ao-vpay]").forEach(b => { b.onclick = () => { const list = DB.getOrders(), o = list.find(x => x.orderNo === b.dataset.aoVpay); if (o) { o.paymentStatus = "পরিশোধিত (যাচাইকৃত)"; DB.saveOrders(list); renderAdminOrders(); } }; });
   box.querySelectorAll("[data-ao-settle]").forEach(b => { b.onclick = () => { const list = DB.getOrders(), o = list.find(x => x.orderNo === b.dataset.aoSettle); if (o) { o.cashSettled = true; o.paymentStatus = "পরিশোধিত (অফিসে জমা)"; DB.saveOrders(list); renderAdminOrders(); } }; });
   box.querySelectorAll("[data-ao-chat]").forEach(b => { b.onclick = () => openOrderChat(b.dataset.aoChat, "admin"); });
 }
-
 function renderAdminParcels() {
   const box = getEl("adminDeliveryList"), parcels = DB.getParcels(), reps = DB.getReps().filter(r => r.status === "approved");
   if (!box) return;
@@ -1291,7 +907,6 @@ function renderAdminParcels() {
   box.innerHTML = parcels.map((p, i) => `<div class="item-row-card"><p><b>${esc(p.reqNo)}</b> — ${esc(p.product)} (${weightBn(p.weightKg)}) <span class="status-pill pending">${esc(p.status)}</span></p><p>সংগ্রহ: ${esc(p.pickup.details)} (${esc(p.pickup.senderPhone)}) → গন্তব্য: ${esc(p.destination.details)} (${esc(p.destination.receiverPhone)})</p><p>বাহন: ${esc(p.vehicle)} • সময়: ${esc(p.deliveryTime)}</p><div class="form-grid-4" style="margin-top:8px;align-items:end"><div><label>গ্রাহক চার্জ (৳)</label><input type="number" id="admPC-${i}" value="${p.adminCharge ?? ""}"></div><div><label>প্রকৃত খরচ (৳)</label><input type="number" id="admPCost-${i}" value="${p.actualCost || 0}"></div><div><label>প্রতিনিধি</label><select id="admPR-${i}"><option value="">বাছাই</option>${reps.map(r => `<option value="${r.id}" ${Number(p.assignedRepId) === Number(r.id) ? "selected" : ""}>${esc(r.name)}</option>`).join("")}</select></div><button type="button" class="btn-primary-sm" data-send-p="${i}">সেট ও প্রেরণ</button></div></div>`).join("");
   box.querySelectorAll("[data-send-p]").forEach(b => { b.onclick = () => { const i = Number(b.dataset.sendP), ch = Number(getVal(`admPC-${i}`)), cost = Number(getVal(`admPCost-${i}`)) || 0, rid = Number(getVal(`admPR-${i}`)); if (!ch || !rid) { alert("চার্জ ও প্রতিনিধি দিন।"); return; } const r = DB.getReps().find(x => Number(x.id) === rid), l = DB.getParcels(); l[i].adminCharge = ch; l[i].actualCost = cost; l[i].assignedRepId = rid; l[i].assignedRepName = r ? r.name : ""; l[i].status = "প্রতিনিধির কাছে পাঠানো হয়েছে"; DB.saveParcels(l); renderAdminParcels(); renderAdminAccounts(); }; });
 }
-
 function renderAdminCategories() {
   const box = getEl("adminCatList"); if (!box) return;
   box.innerHTML = categories.map((c, idx) => `<span class="chip">${esc(c.emoji || "📦")} ${esc(c.name)} <button type="button" data-ecat="${idx}" style="border:none;background:none;cursor:pointer">✏️</button> <button type="button" data-dcat="${idx}" style="border:none;background:none;cursor:pointer;color:var(--danger)">✕</button></span>`).join("");
@@ -1306,42 +921,20 @@ onClick("admCatSaveBtn", () => {
   else { categories.push({ id: name, name, emoji }); setText("admCatMsg", "✅ নতুন ক্যাটাগরি যোগ হয়েছে!"); }
   DB.saveCats(categories); setVal("admCatName", ""); setVal("admCatEmoji", ""); renderAdminCategories(); renderCategoryChipsAndSelects();
 });
-
 function handleAdmProdImageInput(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
+  const file = event.target.files && event.target.files[0]; if (!file) return;
   setText("admProdFileName", "ফাইল: " + file.name);
-  compressImageFile(file, dataUrl => {
-    pendingAdmImgData = dataUrl;
-    setHtml("admProdImgPreview", `<img src="${pendingAdmImgData}" alt="Preview" style="max-width: 120px; border-radius: 6px;" />`);
-  });
+  compressImageFile(file, dataUrl => { pendingAdmImgData = dataUrl; setHtml("admProdImgPreview", `<img src="${pendingAdmImgData}" alt="Preview" style="max-width: 120px; border-radius: 6px;" />`); });
 }
 onChange("admProdGalleryFile", handleAdmProdImageInput);
 onChange("admProdCameraFile", handleAdmProdImageInput);
-
 function renderAdminProducts() {
   const box = getEl("adminProductList"); if (!box) return;
   box.innerHTML = products.map(it => `<div class="item-row-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>${esc(it.name)}</b> (${esc(it.cat)}) — ক্রয়: <b>${money(it.cost || 0)}</b> • বিক্রয়: <b>${money(it.price)}/${esc(it.unit)}</b> • ওজন: <b>${weightBn(it.kgPerUnit || 1)}</b> ${it.negotiable ? `<span class="status-pill pending">আলোচনা সাপেক্ষে</span>` : ""}</div><div class="btn-row" style="margin-top:0"><button type="button" class="btn-outline-sm" data-ep="${it.id}">এডিট</button><button type="button" class="btn-danger-sm" data-dp="${it.id}">ডিলিট</button></div></div>`).join("");
-  box.querySelectorAll("[data-ep]").forEach(b => {
-    b.onclick = () => {
-      const it = getItemById(b.dataset.ep); if (!it) return;
-      editingProdId = it.id; pendingAdmImgData = it.img || "";
-      setVal("admProdName", it.name); setVal("admProdCat", it.cat); setVal("admProdUnit", it.unit);
-      setVal("admProdKgPerUnit", it.kgPerUnit); setVal("admProdCost", it.cost || 0); setVal("admProdPrice", it.price);
-      setVal("admProdMarket", it.market || "");
-      setVal("admProdImg", (it.img && it.img.startsWith("http")) ? it.img : "");
-      setHtml("admProdImgPreview", isSafeImg(it.img) ? `<img src="${esc(it.img)}">` : "");
-      setVal("admProdEmoji", it.emoji || ""); setVal("admProdNote", it.note || "");
-      if (getEl("admProdNegotiable")) getEl("admProdNegotiable").checked = !!it.negotiable;
-      setHidden("admProdCancelBtn", false); setText("admProdMsg", `এডিট করছেন: ${it.name}`);
-    };
-  });
+  box.querySelectorAll("[data-ep]").forEach(b => { b.onclick = () => { const it = getItemById(b.dataset.ep); if (!it) return; editingProdId = it.id; pendingAdmImgData = it.img || ""; setVal("admProdName", it.name); setVal("admProdCat", it.cat); setVal("admProdUnit", it.unit); setVal("admProdKgPerUnit", it.kgPerUnit); setVal("admProdCost", it.cost || 0); setVal("admProdPrice", it.price); setVal("admProdMarket", it.market || ""); setVal("admProdImg", (it.img && it.img.startsWith("http")) ? it.img : ""); setHtml("admProdImgPreview", isSafeImg(it.img) ? `<img src="${esc(it.img)}">` : ""); setVal("admProdEmoji", it.emoji || ""); setVal("admProdNote", it.note || ""); if (getEl("admProdNegotiable")) getEl("admProdNegotiable").checked = !!it.negotiable; setHidden("admProdCancelBtn", false); setText("admProdMsg", `এডিট করছেন: ${it.name}`); }; });
   box.querySelectorAll("[data-dp]").forEach(b => { b.onclick = () => { if (!confirm("ডিলিট করবেন?")) return; products = products.filter(x => x.id !== Number(b.dataset.dp)); DB.saveProducts(products); renderAdminProducts(); drawProducts(); }; });
 }
-onClick("admProdCancelBtn", () => {
-  editingProdId = null; pendingAdmImgData = ""; setHidden("admProdCancelBtn", true); setHtml("admProdImgPreview", "");
-  ["admProdName", "admProdCost", "admProdPrice", "admProdMarket", "admProdImg", "admProdEmoji", "admProdNote"].forEach(id => setVal(id, ""));
-});
+onClick("admProdCancelBtn", () => { editingProdId = null; pendingAdmImgData = ""; setHidden("admProdCancelBtn", true); setHtml("admProdImgPreview", ""); ["admProdName", "admProdCost", "admProdPrice", "admProdMarket", "admProdImg", "admProdEmoji", "admProdNote"].forEach(id => setVal(id, "")); });
 onClick("admProdSaveBtn", () => {
   const name = getVal("admProdName").trim(), cat = getVal("admProdCat"), unit = getVal("admProdUnit"), kgPerUnit = parseFloat(getVal("admProdKgPerUnit")) || 1;
   const cost = Number(getVal("admProdCost")) || 0, price = Number(getVal("admProdPrice")), market = getVal("admProdMarket").trim();
@@ -1354,7 +947,6 @@ onClick("admProdSaveBtn", () => {
   ["admProdName", "admProdCost", "admProdPrice", "admProdMarket", "admProdImg", "admProdEmoji", "admProdNote"].forEach(id => setVal(id, ""));
   renderAdminProducts(); drawProducts(); updateCartUI();
 });
-
 function renderAdminReps() {
   const box = getEl("repList"); if (!box) return;
   box.innerHTML = DB.getReps().map(r => `<div class="item-row-card"><p><b>${esc(r.name)}</b> <span class="status-pill ${r.status === "approved" ? "" : "pending"}">${r.status === "approved" ? "অনুমোদিত" : "অপেক্ষায়"}</span></p><p>মোবাইল: <a href="tel:${esc(r.phone)}">${esc(r.phone)}</a> • পিন: <code>${esc(r.pin)}</code> • ${esc(r.market)} (${esc(r.upazila)})</p><div class="btn-row">${r.status !== "approved" ? `<button type="button" class="btn-primary-sm" data-ar="${r.id}">অনুমোদন</button>` : ""}<button type="button" class="btn-danger-sm" data-dr="${r.id}">ডিলিট</button></div></div>`).join("");
@@ -1367,303 +959,170 @@ onClick("admRepSaveBtn", () => {
   const l = DB.getReps(); l.push({ id: Date.now(), name, phone: cleanPhone(phone), pin, district, upazila, market, status: "approved" }); DB.saveReps(l);
   ["admRepName", "admRepPhone", "admRepMarket"].forEach(id => setVal(id, "")); renderAdminReps(); renderAdminStats();
 });
-
 function renderAdminBiz() {
   const box = getEl("bizList"); if (!box) return;
   const q = getVal("bizFilterArea").trim().toLowerCase(), list = DB.getBiz().filter(b => !q || [b.shop, b.owner, b.market, b.upazila].some(f => String(f || "").toLowerCase().includes(q)));
-  box.innerHTML = !list.length ? `<p class="muted-text">ব্যবসায়ী নেই।</p>` : list.map(b => `<div class="item-row-card"><p><b>${esc(b.shop)}</b> (${esc(b.category)})</p><p>প্রোপ্রাইটর: ${esc(b.owner)} • <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a> • ${esc(b.market)}, ${esc(b.upazila)}</p><div class="btn-row"><button type="button" class="btn-outline-sm" data-eb="${b.id}">এডিট</button><button type="button" class="btn-danger-sm" data-db="${b.id}">ডিলিট</button></div></div>`).join("");
-  box.querySelectorAll("[data-eb]").forEach(btn => {
-    btn.onclick = () => {
-      const b = DB.getBiz().find(x => x.id === Number(btn.dataset.eb)); if (!b) return;
-      editingBizId = b.id; setVal("bizShop", b.shop); setVal("bizOwner", b.owner); setVal("bizCategory", b.category);
-      setVal("bizDist", b.district); getEl("bizDist")?.dispatchEvent(new Event("change")); setVal("bizUpa", b.upazila);
-      setVal("bizMarket", b.market); setVal("bizAddr", b.addr); setVal("bizPhone", b.phone); setHidden("bizCancelBtn", false);
-    };
-  });
-  box.querySelectorAll("[data-db]").forEach(b => { b.onclick = () => { DB.saveBiz(DB.getBiz().filter(x => x.id !== Number(b.dataset.db))); renderAdminBiz(); }; });
+  box.innerHTML = !list.length ? `<p class="muted-text">ব্যবসায়ীবাকি অংশটা এখান থেকে কন্টিনিউ করো — উপরের অংশের পরে এটা বসালেই পুরো ফাইল সম্পূর্ণ হবে:
+
+```js
+  box.innerHTML = !list.length ? `<p class="muted-text">ব্যবসায়ী পাওয়া যায়নি।</p>` : list.map(b => `<div class="item-row-card"><p><b>${esc(b.shop)}</b> — ${esc(b.owner)} (${esc(b.category)})</p><p>📍 ${esc(b.market)}, ${esc(b.upazila)}, ${esc(b.district)} • 📞 <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a></p><p>${esc(b.addr)}</p><div class="btn-row"><button type="button" class="btn-outline-sm" data-ebiz="${b.id}">এডিট</button><button type="button" class="btn-danger-sm" data-dbiz="${b.id}">ডিলিট</button></div></div>`).join("");
+  box.querySelectorAll("[data-ebiz]").forEach(b => { b.onclick = () => { const item = DB.getBiz().find(x => x.id === Number(b.dataset.ebiz)); if (!item) return; editingBizId = item.id; setVal("bizShop", item.shop); setVal("bizOwner", item.owner); setVal("bizCategory", item.category); setVal("bizDist", item.district); setVal("bizUpa", item.upazila); setVal("bizMarket", item.market); setVal("bizAddr", item.addr); setVal("bizPhone", item.phone); setHidden("bizCancelBtn", false); }; });
+  box.querySelectorAll("[data-dbiz]").forEach(b => { b.onclick = () => { if (!confirm("ব্যবসায়ী মুছবেন?")) return; DB.saveBiz(DB.getBiz().filter(x => x.id !== Number(b.dataset.dbiz))); renderAdminBiz(); }; });
 }
 onInput("bizFilterArea", renderAdminBiz);
 onClick("bizCancelBtn", () => { editingBizId = null; setHidden("bizCancelBtn", true); ["bizShop", "bizOwner", "bizMarket", "bizAddr", "bizPhone"].forEach(id => setVal(id, "")); });
 onClick("bizSaveBtn", () => {
-  const v = id => getVal(id).trim(), shop = v("bizShop"), owner = v("bizOwner"), category = v("bizCategory"), district = v("bizDist"), upazila = v("bizUpa"), market = v("bizMarket"), addr = v("bizAddr"), phone = v("bizPhone");
-  if (!shop || !owner || !validPhone(phone)) { alert("তথ্য পূরণ করুন।"); return; }
-  const l = DB.getBiz(), payload = { shop, owner, category, district, upazila, market, addr, phone: cleanPhone(phone) };
-  if (editingBizId) { Object.assign(l.find(x => x.id === editingBizId), payload); editingBizId = null; setHidden("bizCancelBtn", true); }
-  else l.unshift({ id: Date.now(), ...payload });
-  DB.saveBiz(l); ["bizShop", "bizOwner", "bizMarket", "bizAddr", "bizPhone"].forEach(id => setVal(id, "")); renderAdminBiz();
+  const shop = getVal("bizShop").trim(), owner = getVal("bizOwner").trim(), category = getVal("bizCategory"), district = getVal("bizDist"), upazila = getVal("bizUpa"), market = getVal("bizMarket").trim(), addr = getVal("bizAddr").trim(), phone = getVal("bizPhone").trim();
+  if (!shop || !owner || !district || !upazila || !market || !addr || !validPhone(phone)) { alert("সব তথ্য সঠিকভাবে দিন।"); return; }
+  const list = DB.getBiz();
+  if (editingBizId) { Object.assign(list.find(x => x.id === editingBizId), { shop, owner, category, district, upazila, market, addr, phone: cleanPhone(phone) }); editingBizId = null; setHidden("bizCancelBtn", true); }
+  else list.unshift({ id: Date.now(), shop, owner, category, district, upazila, market, addr, phone: cleanPhone(phone) });
+  DB.saveBiz(list); ["bizShop", "bizOwner", "bizMarket", "bizAddr", "bizPhone"].forEach(id => setVal(id, "")); renderAdminBiz();
 });
 
-/* ========== ১৬. হিসাব ও প্রফিট বিভাগ ========== */
-setVal("accDate", todayISO());
+/* ========== ১৬. হিসাব, HR, অভিযোগ, সেটিংস ========== */
 function renderAdminAccounts() {
-  const orders = DB.getOrders().filter(o => o.status !== "বাতিল"), parcels = DB.getParcels().filter(p => p.adminCharge != null), ledger = DB.getLedger();
-  const productMargin = orders.reduce((s, o) => s + (Number(o.subtotal || 0) - Number(o.actualCost || 0)), 0);
-  const serviceIncome = orders.reduce((s, o) => s + Number(o.serviceCharge || 0), 0);
-  const netTransportIncome = orders.reduce((s, o) => s + (Number(o.deliveryCharge || 0) - Number(o.actualDeliveryCost || 0)), 0) + parcels.reduce((s, p) => s + (Number(p.adminCharge || 0) - Number(p.actualCost || 0)), 0);
-  const totalDiscountGiven = orders.reduce((s, o) => {
+  if (!adminLoggedIn) return;
+  const orders = DB.getOrders(), parcels = DB.getParcels(), ledger = DB.getLedger(), topups = DB.getTopups(), c = DB.getCustomer();
+  const dateFilter = getVal("accFilterDate"), typeFilter = getVal("accFilterType") || "all";
+  let totalSales = 0, totalCost = 0, totalDeliveryChg = 0, totalServiceChg = 0, totalDiscount = 0, totalCashPending = 0;
+  orders.forEach(o => {
+    if (o.status === "বাতিল") return;
     const gross = Number(o.subtotal || 0) + Number(o.serviceCharge || 0) + Number(o.deliveryCharge || 0);
-    return s + computeAdminDiscount(o, gross);
-  }, 0);
-  const extraIncome = ledger.filter(x => x.type === "আয়").reduce((s, x) => s + Number(x.amount || 0), 0);
-  const totalExpense = ledger.filter(x => x.type === "ব্যয়").reduce((s, x) => s + Number(x.amount || 0), 0);
-  const netProfit = (productMargin + serviceIncome + netTransportIncome + extraIncome) - totalExpense - totalDiscountGiven;
-  const walletDep = DB.getCustomer()?.walletBalance || 0;
-
-  setHtml("accountsStatsGrid", `
-    <div class="stat-card"><small>পণ্যের ক্রয়-বিক্রয় লাভ (Margin)</small><strong>${money(productMargin)}</strong></div>
-    <div class="stat-card"><small>সার্ভিস চার্জ থেকে আয়</small><strong>${money(serviceIncome)}</strong></div>
-    <div class="stat-card"><small>পরিবহণ ও পার্সেল নিট আয়</small><strong>${money(netTransportIncome)}</strong></div>
-    <div class="stat-card"><small>অতিরিক্ত আয় / প্রদত্ত ডিসকাউন্ট</small><strong>${money(extraIncome)} / -${money(totalDiscountGiven)}</strong></div>
-    <div class="stat-card"><small>মোট ব্যয় (বেতন+অফিস)</small><strong style="color:var(--danger)">${money(totalExpense)}</strong></div>
-    <div class="stat-card"><small>প্রকৃত নিট প্রফিট / লস (গ্রাহক ওয়ালেট: ${money(walletDep)})</small><strong style="color:${netProfit >= 0 ? "var(--primary-dark)" : "var(--danger)"}">${money(netProfit)}</strong></div>
-  `);
-  const topups = DB.getTopups();
-  setHtml("adminTopupList", !topups.length ? `<p class="muted-text">কোনো ওয়ালেট অগ্রিম জমার আবেদন নেই।</p>` : topups.map(tp => `<div class="item-row-card"><p><b>${esc(tp.customerName)}</b> (${esc(tp.customerPhone)}) — <b>${money(tp.amount)}</b> via ${esc(tp.method)} <span class="status-pill ${tp.status === "অনুমোদিত" ? "" : "pending"}">${esc(tp.status)}</span></p><p>প্রেরক: ${esc(tp.sender)} • TrxID: <code>${esc(tp.trxId)}</code> • তারিখ: ${esc(tp.date)}</p>${tp.status === "যাচাইয়ের অপেক্ষায়" ? `<div class="btn-row"><button type="button" class="btn-primary-sm" data-app-tp="${tp.id}">✅ অনুমোদন ও ওয়ালেটে যোগ</button><button type="button" class="btn-danger-sm" data-rej-tp="${tp.id}">বাতিল</button></div>` : ""}</div>`).join(""));
-  getEl("adminTopupList")?.querySelectorAll("[data-app-tp]").forEach(b => {
-    b.onclick = () => {
-      const list = DB.getTopups(), tp = list.find(x => x.id === Number(b.dataset.appTp)); if (!tp) return;
-      const c = DB.getCustomer(); if (c) { c.walletBalance = (c.walletBalance || 0) + Number(tp.amount); c.walletHistory = c.walletHistory || []; c.walletHistory.unshift({ note: `অগ্রিম জমা (${tp.method}: ${tp.trxId})`, amount: Number(tp.amount), date: todayISO() }); DB.saveCustomer(c); renderCustomerAccount(); }
-      tp.status = "অনুমোদিত"; DB.saveTopups(list); renderAdminAccounts();
-    };
+    const disc = computeAdminDiscount(o, gross);
+    totalSales += Math.max(0, gross - disc); totalCost += Number(o.actualCost || 0);
+    totalDeliveryChg += Number(o.deliveryCharge || 0); totalServiceChg += Number(o.serviceCharge || 0); totalDiscount += disc;
+    if (o.cashCollected && !o.cashSettled) totalCashPending += Math.max(0, gross - disc);
   });
-  getEl("adminTopupList")?.querySelectorAll("[data-rej-tp]").forEach(b => { b.onclick = () => { const list = DB.getTopups(), tp = list.find(x => x.id === Number(b.dataset.rejTp)); if (tp) { tp.status = "বাতিল"; DB.saveTopups(list); renderAdminAccounts(); } }; });
-
-  const ft = getVal("accFilterType") || "all", fd = getVal("accFilterDate");
-  const shown = ledger.filter(x => (ft === "all" || x.type === ft) && (!fd || x.date === fd));
-  setHtml("accLedgerList", !shown.length ? `<p class="muted-text">লেজারে এন্ট্রি নেই।</p>` : shown.map(item => `<div class="item-row-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><p><span class="status-pill ${item.type === "ব্যয়" ? "danger" : ""}">${esc(item.type)}</span> <b>${esc(item.category)}</b> • ${esc(item.date)}</p><p>${esc(item.note)}</p></div><div style="display:flex;align-items:center;gap:8px"><b style="color:${item.type === "ব্যয়" ? "var(--danger)" : "var(--primary)"}">${item.type === "ব্যয়" ? "-" : "+"}${money(item.amount)}</b><button type="button" class="btn-danger-sm" data-da="${item.id}">মুছুন</button></div></div>`).join(""));
-  getEl("accLedgerList")?.querySelectorAll("[data-da]").forEach(b => { b.onclick = () => { DB.saveLedger(DB.getLedger().filter(x => x.id !== Number(b.dataset.da))); renderAdminAccounts(); }; });
+  parcels.forEach(p => { if (p.adminCharge) { totalSales += Number(p.adminCharge); totalCost += Number(p.actualCost || 0); } });
+  let ledgerIncome = 0, ledgerExpense = 0;
+  ledger.forEach(e => { if (e.type === "আয়") ledgerIncome += Number(e.amount) || 0; else ledgerExpense += Number(e.amount) || 0; });
+  const payrollTotal = DB.getPayroll().reduce((s, p) => s + Number(p.net || 0), 0);
+  const profit = totalSales - totalCost - payrollTotal + ledgerIncome - ledgerExpense;
+  setHtml("accountsStatsGrid", `<div class="stat-card"><small>মোট বিক্রয়</small><strong>${money(totalSales)}</strong></div><div class="stat-card"><small>মোট ক্রয়মূল্য</small><strong>${money(totalCost)}</strong></div><div class="stat-card"><small>সার্ভিস+ডেলিভারি</small><strong>${money(totalServiceChg + totalDeliveryChg)}</strong></div><div class="stat-card"><small>ডিসকাউন্ট</small><strong>${money(totalDiscount)}</strong></div><div class="stat-card"><small>প্রতিনিধির হাতে ক্যাশ</small><strong style="color:var(--danger)">${money(totalCashPending)}</strong></div><div class="stat-card"><small>নেট প্রফিট</small><strong style="color:${profit >= 0 ? "var(--primary)" : "var(--danger)"}">${money(profit)}</strong></div>`);
+  setHtml("adminTopupList", !topups.length ? `<p class="muted-text">কোনো ওয়ালেট টপআপ আবেদন নেই।</p>` : topups.map(t => `<div class="item-row-card"><p><b>${esc(t.customerName)}</b> (${esc(t.customerPhone)}) — <b>${money(t.amount)}</b> (${esc(t.method)}) <span class="status-pill ${t.status === "অনুমোদিত" ? "" : "pending"}">${esc(t.status)}</span></p><p>প্রেরক: ${esc(t.sender)} • TrxID: <code>${esc(t.trxId)}</code> • ${esc(t.date)}</p>${t.status === "যাচাইয়ের অপেক্ষায়" ? `<div class="btn-row"><button type="button" class="btn-primary-sm" data-approve-top="${t.id}">✅ অনুমোদন ও ওয়ালেটে যোগ</button><button type="button" class="btn-danger-sm" data-reject-top="${t.id}">বাতিল</button></div>` : ""}</div>`).join(""));
+  getEl("adminTopupList")?.querySelectorAll("[data-approve-top]").forEach(b => { b.onclick = () => { const l = DB.getTopups(), t = l.find(x => x.id === Number(b.dataset.approveTop)); if (!t) return; t.status = "অনুমোদিত"; DB.saveTopups(l); const cust = DB.getCustomer(); if (cust && cleanPhone(cust.phone) === cleanPhone(t.customerPhone)) { cust.walletBalance = (cust.walletBalance || 0) + Number(t.amount); cust.walletHistory = cust.walletHistory || []; cust.walletHistory.unshift({ note: `ওয়ালেটে অগ্রিম জমা (${t.method})`, amount: Number(t.amount), date: todayISO() }); DB.saveCustomer(cust); renderCustomerAccount(); } renderAdminAccounts(); }; });
+  getEl("adminTopupList")?.querySelectorAll("[data-reject-top]").forEach(b => { b.onclick = () => { const l = DB.getTopups(), t = l.find(x => x.id === Number(b.dataset.rejectTop)); if (t) { t.status = "বাতিল"; DB.saveTopups(l); renderAdminAccounts(); } }; });
+  const filtered = ledger.filter(e => (!dateFilter || e.date === dateFilter) && (typeFilter === "all" || e.type === typeFilter));
+  setHtml("accLedgerList", !filtered.length ? `<p class="muted-text">কোনো লেজার এন্ট্রি নেই।</p>` : filtered.map(e => `<div class="item-row-card"><p><b>${esc(e.source)}</b> — ${esc(e.note)} <span class="status-pill">${esc(e.type)}</span></p><p>${esc(e.date)} • <b style="color:${e.type === "আয়" ? "var(--primary)" : "var(--danger)"}">${e.type === "আয়" ? "+" : "-"}${money(e.amount)}</b></p></div>`).join(""));
+  setText("admWalletBonusNote", getVal("admWalletBonusNote"));
+  if (c) setText("admWalletBonusNote", getVal("admWalletBonusNote"));
 }
 onClick("admGiveWalletBonusBtn", () => {
-  const amt = Number(getVal("admWalletBonusAmt")), note = getVal("admWalletBonusNote").trim() || "অ্যাডমিন বোনাস / রিফান্ড", c = DB.getCustomer();
-  if (!c) { alert("কোনো নিবন্ধিত গ্রাহক নেই।"); return; } if (!amt || amt <= 0) { alert("সঠিক টাকা লিখুন।"); return; }
-  c.walletBalance = (c.walletBalance || 0) + amt; c.walletHistory = c.walletHistory || []; c.walletHistory.unshift({ note, amount: amt, date: todayISO() });
-  DB.saveCustomer(c); setVal("admWalletBonusAmt", ""); setVal("admWalletBonusNote", "");
-  renderCustomerAccount(); renderAdminAccounts(); alert(`${c.name}-এর ওয়ালেটে ${money(amt)} যোগ হয়েছে!`);
+  const amt = Number(getVal("admWalletBonusAmt")) || 0, note = getVal("admWalletBonusNote").trim() || "অ্যাডমিন বোনাস";
+  const cust = DB.getCustomer(); if (!cust) { alert("এখনো কোনো নিবন্ধিত গ্রাহক নেই।"); return; }
+  if (amt <= 0) { alert("সঠিক টাকার পরিমাণ দিন।"); return; }
+  cust.walletBalance = (cust.walletBalance || 0) + amt; cust.walletHistory = cust.walletHistory || [];
+  cust.walletHistory.unshift({ note, amount: amt, date: todayISO() }); DB.saveCustomer(cust);
+  setVal("admWalletBonusAmt", ""); setVal("admWalletBonusNote", ""); renderAdminAccounts(); renderCustomerAccount(); alert(`${money(amt)} বোনাস গ্রাহকের ওয়ালেটে যোগ হয়েছে!`);
 });
-onChange("accFilterType", renderAdminAccounts);
-onChange("accFilterDate", renderAdminAccounts);
-onClick("accClearDateBtn", () => { setVal("accFilterDate", ""); renderAdminAccounts(); });
 onClick("accSaveBtn", () => {
-  const type = getVal("accType"), category = getVal("accSourceInput").trim(), amount = Number(getVal("accAmount")), date = getVal("accDate") || todayISO(), note = getVal("accNote").trim();
-  if (!category || !amount || amount <= 0 || !note) { setText("accMsg", "খাত/উৎস, টাকা ও বিবরণ লিখুন।"); return; }
-  const l = DB.getLedger(); l.unshift({ id: Date.now(), type, category, amount, date, note }); DB.saveLedger(l);
-  setVal("accSourceInput", ""); setVal("accAmount", ""); setVal("accNote", ""); setText("accMsg", "✅ তারিখ অনুযায়ী লেজারে যুক্ত হয়েছে!"); renderAdminAccounts();
+  const type = getVal("accType"), source = getVal("accSourceInput").trim(), amount = Number(getVal("accAmount")) || 0, date = getVal("accDate") || todayISO(), note = getVal("accNote").trim();
+  if (!source || !amount || !note) { setText("accMsg", "উৎস, টাকা ও বিবরণ দিন।"); return; }
+  const list = DB.getLedger(); list.unshift({ id: Date.now(), type, source, amount, date, note }); DB.saveLedger(list);
+  ["accSourceInput", "accAmount", "accNote"].forEach(id => setVal(id, "")); setText("accMsg", "✅ লেজারে যোগ হয়েছে!"); renderAdminAccounts();
 });
-
-/* ========== ১৭. HR: আইডি, হাজিরা, বোনাস-জরিমানা, বেতন ও চাকরি ========== */
-setVal("hrJoinDate", todayISO());
-setVal("hrAdjDate", todayISO());
-setVal("hrAttDate", todayISO());
-setVal("hrPayMonth", thisMonthISO());
-
-function updateNetPayPreview() {
-  const net = Math.max(0, (Number(getVal("hrPayBaseTotal")) || 0) + (Number(getVal("hrPayBonus")) || 0) - (Number(getVal("hrPayDeduction")) || 0));
-  setText("hrPayNetPreview", `নিট প্রদেয় বেতন-ভাতা: ${money(net)}`); return net;
-}
-["hrPayBonus", "hrPayDeduction"].forEach(id => onInput(id, updateNetPayPreview));
+onChange("accFilterDate", renderAdminAccounts); onChange("accFilterType", renderAdminAccounts);
+onClick("accClearDateBtn", () => { setVal("accFilterDate", ""); renderAdminAccounts(); });
 
 function renderAdminHR() {
-  const emps = DB.getEmployees(), payroll = DB.getPayroll(), adjs = DB.getAdjustments(), curMonth = thisMonthISO();
-  const active = emps.filter(e => e.status === "সক্রিয়"), budget = active.reduce((s, e) => s + Number(e.basic || 0) + Number(e.allowance || 0), 0);
-  const paidThisMonth = payroll.filter(p => p.month === curMonth).reduce((s, p) => s + Number(p.netPaid || 0), 0);
-  setHtml("hrStatsGrid", `<div class="stat-card"><small>মোট / সক্রিয় কর্মী</small><strong>${toBnDigits(emps.length)} / ${toBnDigits(active.length)}</strong></div><div class="stat-card"><small>মাসিক বেতন বাজেট</small><strong>${money(budget)}</strong></div><div class="stat-card"><small>চলতি মাসে পরিশোধ</small><strong>${money(paidThisMonth)}</strong></div><div class="stat-card"><small>চাকরির আবেদন</small><strong>${toBnDigits(DB.getJobApps().length)}</strong></div>`);
-
-  const adjSel = getEl("hrAdjEmp");
-  if (adjSel) {
-    fillSelect(adjSel, [], "কর্মী বাছাই করুন");
-    emps.forEach(e => { const o = document.createElement("option"); o.value = e.id; o.textContent = `${e.empId} — ${e.name}`; adjSel.appendChild(o); });
-    adjSel.disabled = emps.length === 0;
-  }
-
-  setHtml("hrAdjList", adjs.slice(0, 8).map(a => `<div class="item-row-card" style="padding:8px 12px;display:flex;justify-content:space-between;align-items:center"><span><span class="status-pill ${a.type === "বোনাস" ? "" : "danger"}">${esc(a.type)}</span> <b>${esc(a.empName)}</b> (${esc(a.empId)}) — ${money(a.amount)} • ${esc(a.date)} (${esc(a.reason)})</span><button type="button" class="btn-danger-sm" data-dadj="${a.id}">✕</button></div>`).join(""));
-  getEl("hrAdjList")?.querySelectorAll("[data-dadj]").forEach(b => { b.onclick = () => { DB.saveAdjustments(DB.getAdjustments().filter(x => x.id !== Number(b.dataset.dadj))); renderAdminHR(); }; });
-
-  setHtml("hrEmployeeList", emps.map(e => `<div class="item-row-card"><p><code>${esc(e.empId)}</code> <b>${esc(e.name)}</b> — ${esc(e.role)} <span class="status-pill ${e.status === "সক্রিয়" ? "" : "pending"}">${esc(e.status)}</span></p><p>মোবাইল: <a href="tel:${esc(e.phone)}">${esc(e.phone)}</a> • মূল: ${money(e.basic)} + ভাতা: ${money(e.allowance)} = <b>${money(Number(e.basic) + Number(e.allowance))}</b></p><div class="btn-row"><button type="button" class="btn-primary-sm" data-hp="${e.id}">💵 বেতন পরিশোধ</button><button type="button" class="btn-outline-sm" data-he="${e.id}">এডিট</button><button type="button" class="btn-danger-sm" data-hd="${e.id}">ডিলিট</button></div></div>`).join(""));
-  getEl("hrEmployeeList")?.querySelectorAll("[data-hp]").forEach(b => {
-    b.onclick = () => {
-      const emp = DB.getEmployees().find(x => x.id === Number(b.dataset.hp)); if (!emp) return;
-      payingEmpId = emp.id; const m = getVal("hrPayMonth") || thisMonthISO();
-      const mAdjs = DB.getAdjustments().filter(a => Number(a.empDbId) === Number(emp.id) && String(a.date).startsWith(m));
-      const bonusSum = mAdjs.filter(a => a.type === "বোনাস").reduce((s, a) => s + Number(a.amount), 0), dedSum = mAdjs.filter(a => a.type !== "বোনাস").reduce((s, a) => s + Number(a.amount), 0);
-      setHidden("hrPayBox", false); setText("hrPayEmpTitle", `💵 বেতন পরিশোধ — ${emp.empId}: ${emp.name}`);
-      setVal("hrPayBaseTotal", Number(emp.basic || 0) + Number(emp.allowance || 0));
-      setVal("hrPayBonus", bonusSum); setVal("hrPayDeduction", dedSum); setVal("hrPayNote", "");
-      updateNetPayPreview(); getEl("hrPayBox")?.scrollIntoView({ behavior: "smooth", block: "center" });
-    };
-  });
-  getEl("hrEmployeeList")?.querySelectorAll("[data-he]").forEach(b => {
-    b.onclick = () => { const e = DB.getEmployees().find(x => x.id === Number(b.dataset.he)); if (!e) return; editingEmpId = e.id; setVal("hrEmpId", e.empId); setVal("hrName", e.name); setVal("hrRole", e.role); setVal("hrPhone", e.phone); setVal("hrBasicSalary", e.basic); setVal("hrAllowance", e.allowance); setVal("hrJoinDate", e.joinDate || todayISO()); setVal("hrStatus", e.status); setHidden("hrCancelBtn", false); };
-  });
-  getEl("hrEmployeeList")?.querySelectorAll("[data-hd]").forEach(b => { b.onclick = () => { DB.saveEmployees(DB.getEmployees().filter(x => x.id !== Number(b.dataset.hd))); renderAdminHR(); }; });
-
-  const attDate = getVal("hrAttDate") || todayISO(), attList = DB.getAttendance();
-  setHtml("hrAttendanceList", emps.map(e => {
-    const rec = attList.find(a => a.empId === e.empId && a.date === attDate);
-    return `<div class="item-row-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><p><code>${esc(e.empId)}</code> <b>${esc(e.name)}</b> <span class="status-pill ${rec ? (rec.status === "বিলম্ব" || rec.status === "অনুপস্থিত" ? "pending" : "") : "danger"}">${rec ? esc(rec.status) : "হাজিরা নেই"}</span></p><small style="color:var(--muted)">In: ${rec?.checkIn || "—"} • Out: ${rec?.checkOut || "—"} ${rec?.gps ? `• GPS: ${esc(rec.gps)}` : ""}</small></div><div class="btn-row" style="margin-top:0"><button type="button" class="btn-outline-sm" data-attm="${esc(e.empId)}" data-st="উপস্থিত">উপস্থিত</button><button type="button" class="btn-outline-sm" data-attm="${esc(e.empId)}" data-st="বিলম্ব">বিলম্ব</button><button type="button" class="btn-outline-sm" data-attm="${esc(e.empId)}" data-st="ছুটিতে">ছুটি</button><button type="button" class="btn-danger-sm" data-attm="${esc(e.empId)}" data-st="অনুপস্থিত">অনুপস্থিত</button></div></div>`;
-  }).join(""));
-  getEl("hrAttendanceList")?.querySelectorAll("[data-attm]").forEach(b => {
-    b.onclick = () => {
-      const emp = DB.getEmployees().find(x => x.empId === b.dataset.attm), list = DB.getAttendance();
-      let rec = list.find(a => a.empId === emp.empId && a.date === attDate);
-      if (!rec) { rec = { id: Date.now(), empId: emp.empId, empName: emp.name, role: emp.role, date: attDate, checkIn: b.dataset.st === "উপস্থিত" || b.dataset.st === "বিলম্ব" ? nowTimeHM() : "", checkOut: "", status: b.dataset.st, gps: "অ্যাডমিন মার্ক" }; list.unshift(rec); }
-      else rec.status = b.dataset.st;
-      DB.saveAttendance(list); renderAdminHR();
-    };
-  });
-
-  const jobs = DB.getJobApps();
-  setHtml("hrJobAppsList", !jobs.length ? `<p class="muted-text">কোনো চাকরির আবেদন নেই।</p>` : jobs.map(j => `<div class="item-row-card"><p><b>${esc(j.name)}</b> (<a href="tel:${esc(j.phone)}">${esc(j.phone)}</a>) — পদ: <b>${esc(j.role)}</b> <span class="status-pill">${esc(j.status)}</span></p><p>এলাকা: ${esc(j.upazila)}, ${esc(j.district)} • বিবরণ: ${esc(j.exp)}</p><div class="btn-row"><button type="button" class="btn-primary-sm" data-hire="${j.id}">✅ HR-এ নিয়োগ দিন</button><button type="button" class="btn-danger-sm" data-djob="${j.id}">মুছুন</button></div></div>`).join(""));
-  getEl("hrJobAppsList")?.querySelectorAll("[data-hire]").forEach(b => {
-    b.onclick = () => {
-      const jobsL = DB.getJobApps(), j = jobsL.find(x => x.id === Number(b.dataset.hire)); if (!j) return;
-      const empsL = DB.getEmployees(), newId = "EMP-" + (101 + empsL.length);
-      empsL.push({ id: Date.now(), empId: newId, name: j.name, role: j.role, phone: j.phone, basic: 8000, allowance: 1500, joinDate: todayISO(), status: "সক্রিয়" });
-      j.status = "নিয়োগপ্রাপ্ত (" + newId + ")"; DB.saveEmployees(empsL); DB.saveJobApps(jobsL); renderAdminHR();
-    };
-  });
-  getEl("hrJobAppsList")?.querySelectorAll("[data-djob]").forEach(b => { b.onclick = () => { DB.saveJobApps(DB.getJobApps().filter(x => x.id !== Number(b.dataset.djob))); renderAdminHR(); }; });
-  setHtml("hrPayrollHistory", !payroll.length ? `<p class="muted-text">বেতন পরিশোধের ইতিহাস নেই।</p>` : payroll.map(p => `<div class="item-row-card"><p><code>${esc(p.empId || "")}</code> <b>${esc(p.empName)}</b> • মাস: ${esc(p.month)} • পরিশোধিত: <b>${money(p.netPaid)}</b> (${esc(p.method)})</p></div>`).join(""));
+  if (!adminLoggedIn) return;
+  const emps = DB.getEmployees(), atts = DB.getAttendance().filter(a => a.date === (getVal("hrAttDate") || todayISO()));
+  const todayCount = DB.getAttendance().filter(a => a.date === todayISO()).length;
+  setHtml("hrStatsGrid", `<div class="stat-card"><small>মোট কর্মী</small><strong>${toBnDigits(emps.length)}</strong></div><div class="stat-card"><small>আজ উপস্থিত</small><strong>${toBnDigits(todayCount)}</strong></div><div class="stat-card"><small>মোট বেতন (মাসিক বেস)</small><strong>${money(emps.reduce((s, e) => s + Number(e.basic || 0) + Number(e.allowance || 0), 0))}</strong></div>`);
+  setHtml("hrEmployeeList", emps.map(e => `<div class="item-row-card"><p><b>${esc(e.name)}</b> (<code>${esc(e.empId)}</code>) — ${esc(e.role)} <span class="status-pill">${esc(e.status)}</span></p><p>📞 <a href="tel:${esc(e.phone)}">${esc(e.phone)}</a> • বেস: ${money(e.basic)} + ভাতা: ${money(e.allowance)} • যোগদান: ${esc(e.joinDate || "—")}</p><div class="btn-row"><button type="button" class="btn-primary-sm" data-payemp="${e.id}">💵 বেতন দিন</button><button type="button" class="btn-outline-sm" data-eemp="${e.id}">এডিট</button><button type="button" class="btn-danger-sm" data-demp="${e.id}">ডিলিট</button></div></div>`).join(""));
+  getEl("hrEmployeeList")?.querySelectorAll("[data-payemp]").forEach(b => { b.onclick = () => { const e = emps.find(x => x.id === Number(b.dataset.payemp)); if (!e) return; payingEmpId = e.id; setHidden("hrPayBox", false); setText("hrPayEmpTitle", `💵 বেতন পরিশোধ — ${e.name} (${e.empId})`); setVal("hrPayMonth", thisMonthISO()); setVal("hrPayBaseTotal", Number(e.basic || 0) + Number(e.allowance || 0)); setVal("hrPayBonus", 0); setVal("hrPayDeduction", 0); setVal("hrPayNote", ""); updateHrPayPreview(); getEl("hrPayBox")?.scrollIntoView({ behavior: "smooth", block: "center" }); }; });
+  getEl("hrEmployeeList")?.querySelectorAll("[data-eemp]").forEach(b => { b.onclick = () => { const e = emps.find(x => x.id === Number(b.dataset.eemp)); if (!e) return; editingEmpId = e.id; setVal("hrEmpId", e.empId); setVal("hrName", e.name); setVal("hrRole", e.role); setVal("hrPhone", e.phone); setVal("hrBasicSalary", e.basic); setVal("hrAllowance", e.allowance); setVal("hrJoinDate", e.joinDate); setVal("hrStatus", e.status); setHidden("hrCancelBtn", false); }; });
+  getEl("hrEmployeeList")?.querySelectorAll("[data-demp]").forEach(b => { b.onclick = () => { if (!confirm("কর্মী মুছবেন?")) return; DB.saveEmployees(emps.filter(x => x.id !== Number(b.dataset.demp))); renderAdminHR(); }; });
+  setHtml("hrAttendanceList", !atts.length ? `<p class="muted-text">এই তারিখে কোনো হাজিরা নেই।</p>` : atts.map(a => `<div class="item-row-card"><p><b>${esc(a.empName)}</b> (<code>${esc(a.empId)}</code>) <span class="status-pill">${esc(a.status)}</span></p><p>In: ${esc(a.checkIn || "—")} • Out: ${esc(a.checkOut || "—")} ${a.gps ? `• GPS: ${esc(a.gps)}` : ""}</p></div>`).join(""));
+  setHtml("hrJobAppsList", !DB.getJobApps().length ? `<p class="muted-text">কোনো আবেদন নেই।</p>` : DB.getJobApps().map(j => `<div class="item-row-card"><p><b>${esc(j.name)}</b> (${esc(j.phone)}) — ${esc(j.role)} <span class="status-pill pending">${esc(j.status)}</span></p><p>${esc(j.district)}, ${esc(j.upazila)} • ${esc(j.exp)} • ${esc(j.date)}</p></div>`).join(""));
+  setHtml("hrPayrollHistory", !DB.getPayroll().length ? `<p class="muted-text">কোনো বেতন পরিশোধের ইতিহাস নেই।</p>` : DB.getPayroll().map(p => `<div class="item-row-card"><p><b>${esc(p.empName)}</b> (${esc(p.empId)}) — ${esc(p.month)} • নেট: <b>${money(p.net)}</b> (${esc(p.method)})</p><p>${esc(p.note || "")}</p></div>`).join(""));
+  const adjSel = getEl("hrAdjEmp"); if (adjSel) { const prev = adjSel.value; adjSel.innerHTML = `<option value="">নির্বাচন করুন</option>` + emps.map(e => `<option value="${e.id}">${esc(e.name)} (${esc(e.empId)})</option>`).join(""); if (prev) adjSel.value = prev; }
+  setHtml("hrAdjList", !DB.getAdjustments().length ? `<p class="muted-text">কোনো বোনাস / জরিমানা / অগ্রিম এন্ট্রি নেই।</p>` : DB.getAdjustments().slice(0, 10).map(a => `<div class="item-row-card"><p><b>${esc(a.empName)}</b> — ${esc(a.type)}: <b>${money(a.amount)}</b> (${esc(a.date)})</p><p>${esc(a.reason)}</p></div>`).join(""));
 }
-
-onChange("hrAttDate", renderAdminHR);
-onClick("hrCancelBtn", () => { editingEmpId = null; setHidden("hrCancelBtn", true); ["hrEmpId", "hrName", "hrPhone", "hrBasicSalary", "hrAllowance"].forEach(id => setVal(id, "")); });
+function updateHrPayPreview() {
+  const base = Number(getVal("hrPayBaseTotal")) || 0, bonus = Number(getVal("hrPayBonus")) || 0, ded = Number(getVal("hrPayDeduction")) || 0;
+  setText("hrPayNetPreview", `নেট প্রদেয়: ${money(Math.max(0, base + bonus - ded))}`);
+}
+["hrPayBaseTotal", "hrPayBonus", "hrPayDeduction"].forEach(id => onInput(id, updateHrPayPreview));
+onClick("hrCancelBtn", () => { editingEmpId = null; setHidden("hrCancelBtn", true); ["hrEmpId", "hrName", "hrPhone", "hrBasicSalary", "hrAllowance", "hrJoinDate"].forEach(id => setVal(id, "")); });
 onClick("hrSaveBtn", () => {
-  const emps = DB.getEmployees(), empId = getVal("hrEmpId").trim() || ("EMP-" + (101 + emps.length)), name = getVal("hrName").trim(), role = getVal("hrRole"), phone = getVal("hrPhone").trim(), basic = Number(getVal("hrBasicSalary")), allowance = Number(getVal("hrAllowance")) || 0, joinDate = getVal("hrJoinDate") || todayISO(), status = getVal("hrStatus");
-  if (!name || !validPhone(phone) || !basic) { setText("hrMsg", "নাম, সঠিক মোবাইল ও মূল বেতন দিন।"); return; }
-  const payload = { empId, name, role, phone: cleanPhone(phone), basic, allowance, joinDate, status };
-  if (editingEmpId) { Object.assign(emps.find(x => x.id === editingEmpId), payload); editingEmpId = null; setHidden("hrCancelBtn", true); }
-  else emps.push({ id: Date.now(), ...payload });
-  DB.saveEmployees(emps); ["hrEmpId", "hrName", "hrPhone", "hrBasicSalary", "hrAllowance"].forEach(id => setVal(id, "")); renderAdminHR();
+  const empId = getVal("hrEmpId").trim(), name = getVal("hrName").trim(), role = getVal("hrRole"), phone = getVal("hrPhone").trim(), basic = Number(getVal("hrBasicSalary")) || 0, allowance = Number(getVal("hrAllowance")) || 0, joinDate = getVal("hrJoinDate") || todayISO(), status = getVal("hrStatus");
+  if (!name || !validPhone(phone)) { setText("hrMsg", "নাম ও সঠিক মোবাইল দিন।"); return; }
+  const list = DB.getEmployees();
+  if (editingEmpId) { Object.assign(list.find(x => x.id === editingEmpId), { empId: empId || `EMP-${100 + list.length}`, name, role, phone: cleanPhone(phone), basic, allowance, joinDate, status }); editingEmpId = null; setHidden("hrCancelBtn", true); setText("hrMsg", "✅ কর্মী আপডেট হয়েছে!"); }
+  else { list.push({ id: Date.now(), empId: empId || `EMP-${100 + list.length + 1}`, name, role, phone: cleanPhone(phone), basic, allowance, joinDate, status }); setText("hrMsg", "✅ নতুন কর্মী যোগ হয়েছে!"); }
+  DB.saveEmployees(list); ["hrEmpId", "hrName", "hrPhone", "hrBasicSalary", "hrAllowance", "hrJoinDate"].forEach(id => setVal(id, "")); renderAdminHR();
 });
 onClick("hrAdjSaveBtn", () => {
-  const empDbId = Number(getVal("hrAdjEmp")), type = getVal("hrAdjType"), amount = Number(getVal("hrAdjAmount")), date = getVal("hrAdjDate") || todayISO(), reason = getVal("hrAdjReason").trim(), emp = DB.getEmployees().find(e => e.id === empDbId);
-  if (!emp || !amount || !reason) { setText("hrAdjMsg", "কর্মী, টাকা ও কারণ দিন।"); return; }
-  const adjs = DB.getAdjustments(); adjs.unshift({ id: Date.now(), empDbId: emp.id, empId: emp.empId, empName: emp.name, type, amount, date, reason });
-  DB.saveAdjustments(adjs); setVal("hrAdjAmount", ""); setVal("hrAdjReason", ""); setText("hrAdjMsg", "✅ সংরক্ষিত হয়েছে!"); renderAdminHR();
+  const empId = Number(getVal("hrAdjEmp")), type = getVal("hrAdjType"), amount = Number(getVal("hrAdjAmount")) || 0, date = getVal("hrAdjDate") || todayISO(), reason = getVal("hrAdjReason").trim();
+  const emp = DB.getEmployees().find(e => e.id === empId); if (!emp || !amount || !reason) { setText("hrAdjMsg", "কর্মী, টাকা ও কারণ দিন।"); return; }
+  const list = DB.getAdjustments(); list.unshift({ id: Date.now(), empId: emp.id, empName: emp.name, type, amount, date, reason }); DB.saveAdjustments(list);
+  setVal("hrAdjAmount", ""); setVal("hrAdjReason", ""); setText("hrAdjMsg", "✅ সংরক্ষিত হয়েছে!"); renderAdminHR();
 });
 onClick("hrPayCancelBtn", () => setHidden("hrPayBox", true));
 onClick("hrPayConfirmBtn", () => {
-  const emp = DB.getEmployees().find(x => x.id === payingEmpId); if (!emp) return;
-  const month = getVal("hrPayMonth") || thisMonthISO(), baseTotal = Number(getVal("hrPayBaseTotal")) || 0, bonus = Number(getVal("hrPayBonus")) || 0, deduction = Number(getVal("hrPayDeduction")) || 0, netPaid = updateNetPayPreview(), method = getVal("hrPayMethod"), note = getVal("hrPayNote").trim();
-  const pr = DB.getPayroll(); pr.unshift({ id: Date.now(), empId: emp.empId, empName: emp.name, empRole: emp.role, month, baseTotal, bonus, deduction, netPaid, method, note, paidDate: todayISO() }); DB.savePayroll(pr);
-  const ld = DB.getLedger(); ld.unshift({ id: Date.now() + 1, type: "ব্যয়", category: "কর্মী বেতন-ভাতা", amount: netPaid, date: todayISO(), note: `${emp.empId} ${emp.name} — ${month} বেতন (${method})` }); DB.saveLedger(ld);
-  setHidden("hrPayBox", true); renderAdminHR(); renderAdminAccounts();
+  const emp = DB.getEmployees().find(e => e.id === payingEmpId); if (!emp) return;
+  const month = getVal("hrPayMonth") || thisMonthISO(), base = Number(getVal("hrPayBaseTotal")) || 0, bonus = Number(getVal("hrPayBonus")) || 0, ded = Number(getVal("hrPayDeduction")) || 0, method = getVal("hrPayMethod"), note = getVal("hrPayNote").trim();
+  const net = Math.max(0, base + bonus - ded);
+  const payroll = DB.getPayroll(); payroll.unshift({ id: Date.now(), empId: emp.id, empName: emp.name, empIdNo: emp.empId, month, base, bonus, deduction: ded, net, method, note, date: todayISO() }); DB.savePayroll(payroll);
+  const ledger = DB.getLedger(); ledger.unshift({ id: Date.now(), type: "ব্যয়", source: `বেতন — ${emp.name} (${month})`, amount: net, date: todayISO(), note: note || "মাসিক বেতন পরিশোধ" }); DB.saveLedger(ledger);
+  setHidden("hrPayBox", true); payingEmpId = null; renderAdminHR(); renderAdminAccounts(); alert(`✅ ${emp.name}-কে ${money(net)} বেতন পরিশোধ সম্পন্ন!`);
 });
-
-/* ========== ১৮. অ্যাডমিন নীতিমালা ব্যবস্থাপনা, অভিযোগ ও সেটিংস ========== */
-function renderCustomPolicies() {
-  const box = getEl("customAdminPoliciesList");
-  if (!box) return;
-  const pols = DB.getPolicies();
-  if (!pols.length) { box.innerHTML = ""; return; }
-  box.innerHTML = `<h4 style="margin-bottom:6px">অ্যাডমিন সংযোজিত অতিরিক্ত নীতিমালা</h4>` + pols.map(p => `
-    <div class="item-row-card" style="padding:10px 12px">
-      <p><b>${esc(p.orderNo ? p.orderNo + ". " : "")}${esc(p.title)}</b></p>
-      <p>${esc(p.body)}</p>
-    </div>
-  `).join("");
-}
-
-function renderAdminPolicies() {
-  const box = getEl("admPolicyList");
-  if (!box) return;
-  const pols = DB.getPolicies();
-  box.innerHTML = !pols.length ? `<p class="muted-text">অতিরিক্ত কোনো নীতিমালা যুক্ত করা হয়নি।</p>` : pols.map(p => `
-    <div class="item-row-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <div><p><b>${esc(p.orderNo ? p.orderNo + ". " : "")}${esc(p.title)}</b></p><p>${esc(p.body)}</p></div>
-      <div class="btn-row" style="margin-top:0">
-        <button type="button" class="btn-outline-sm" data-epol="${p.id}">এডিট</button>
-        <button type="button" class="btn-danger-sm" data-dpol="${p.id}">মুছুন</button>
-      </div>
-    </div>
-  `).join("");
-  box.querySelectorAll("[data-epol]").forEach(b => {
-    b.onclick = () => {
-      const p = DB.getPolicies().find(x => x.id === Number(b.dataset.epol)); if (!p) return;
-      editingPolicyId = p.id;
-      setVal("admPolicyTitle", p.title);
-      setVal("admPolicyOrder", p.orderNo || "");
-      setVal("admPolicyBody", p.body);
-      setHidden("admPolicyCancelBtn", false);
-    };
-  });
-  box.querySelectorAll("[data-dpol]").forEach(b => {
-    b.onclick = () => {
-      if (!confirm("এই নীতিমালাটি মুছবেন?")) return;
-      DB.savePolicies(DB.getPolicies().filter(x => x.id !== Number(b.dataset.dpol)));
-      renderAdminPolicies(); renderCustomPolicies();
-    };
-  });
-}
-
-onClick("admPolicyCancelBtn", () => {
-  editingPolicyId = null;
-  setVal("admPolicyTitle", "");
-  setVal("admPolicyOrder", "");
-  setVal("admPolicyBody", "");
-  setHidden("admPolicyCancelBtn", true);
-});
-
-onClick("admPolicySaveBtn", () => {
-  const title = getVal("admPolicyTitle").trim();
-  const orderNo = getVal("admPolicyOrder").trim();
-  const body = getVal("admPolicyBody").trim();
-  if (!title || !body) { setText("admPolicyMsg", "নীতিমালার শিরোনাম ও বিস্তারিত বিবরণ লিখুন।"); return; }
-  const pols = DB.getPolicies();
-  if (editingPolicyId) {
-    const found = pols.find(x => x.id === editingPolicyId);
-    if (found) { found.title = title; found.orderNo = orderNo; found.body = body; }
-    editingPolicyId = null;
-    setHidden("admPolicyCancelBtn", true);
-    setText("admPolicyMsg", "✅ নীতিমালা আপডেট হয়েছে!");
-  } else {
-    pols.push({ id: Date.now(), orderNo, title, body });
-    setText("admPolicyMsg", "✅ নতুন নীতিমালা যুক্ত হয়েছে!");
-  }
-  DB.savePolicies(pols);
-  setVal("admPolicyTitle", "");
-  setVal("admPolicyOrder", "");
-  setVal("admPolicyBody", "");
-  renderAdminPolicies();
-  renderCustomPolicies();
-});
+onChange("hrAttDate", renderAdminHR);
 
 function renderAdminComplaints() {
-  const box = getEl("adminComplaintsList"); if (!box) return;
-  const cmps = DB.getComplaints();
-  box.innerHTML = !cmps.length ? `<p class="muted-text">কোনো অভিযোগ আসেনি।</p>` : cmps.map(c => `<div class="item-row-card"><p><b>${esc(c.id)}</b> (${esc(c.orderNo)}) — <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> • ${esc(c.type)} <span class="status-pill ${c.status === "সমাধান হয়েছে" ? "" : "pending"}">${esc(c.status)}</span></p><p>${esc(c.details)}</p>${isSafeImg(c.img) ? `<div class="img-preview-sm"><img src="${esc(c.img)}"></div>` : ""}<div class="form-grid-2" style="margin-top:8px"><input type="text" id="cmpR-${esc(c.id)}" value="${esc(c.reply)}" placeholder="সমাধান / উত্তর..."><select id="cmpS-${esc(c.id)}">${["অপেক্ষমান", "তদন্ত চলছে", "সমাধান হয়েছে"].map(s => `<option ${c.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div><button type="button" class="btn-primary-sm" data-scmp="${esc(c.id)}" style="margin-top:6px">উত্তর ও অবস্থা সেভ</button></div>`).join("");
-  box.querySelectorAll("[data-scmp]").forEach(b => { b.onclick = () => { const id = b.dataset.scmp, list = DB.getComplaints(), c = list.find(x => x.id === id); if (c) { c.reply = getVal(`cmpR-${id}`).trim(); c.status = getVal(`cmpS-${id}`); DB.saveComplaints(list); renderAdminComplaints(); renderAdminStats(); } }; });
+  if (!adminLoggedIn) return;
+  const list = DB.getComplaints();
+  setHtml("adminComplaintsList", !list.length ? `<p class="muted-text">কোনো অভিযোগ নেই।</p>` : list.map(c => `<div class="item-row-card"><p><b>${esc(c.id)}</b> (${esc(c.orderNo)}) — ${esc(c.type)} <span class="status-pill ${c.status === "সমাধান হয়েছে" ? "" : "pending"}">${esc(c.status)}</span></p><p>${esc(c.details)} • 📞 <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a> • ${esc(c.date)}</p>${c.img ? `<img src="${esc(c.img)}" style="max-width:120px;border-radius:8px">` : ""}${c.reply ? `<p><b>উত্তর:</b> ${esc(c.reply)}</p>` : `<div class="form-grid-2" style="margin-top:8px"><input type="text" id="cmpRep-${c.id}" placeholder="উত্তর লিখুন..."><button type="button" class="btn-primary-sm" data-reply-cmp="${c.id}">উত্তর পাঠান ও সমাধান</button></div>`}</div>`).join(""));
+  getEl("adminComplaintsList")?.querySelectorAll("[data-reply-cmp]").forEach(b => { b.onclick = () => { const list2 = DB.getComplaints(), c = list2.find(x => x.id === b.dataset.replyCmp); const reply = getVal(`cmpRep-${c.id}`).trim(); if (!c || !reply) return; c.reply = reply; c.status = "সমাধান হয়েছে"; DB.saveComplaints(list2); renderAdminComplaints(); renderAdminStats(); }; });
 }
+
+function renderCustomPolicies() {
+  const list = DB.getPolicies();
+  setHtml("customAdminPoliciesList", !list.length ? "" : list.map(p => `<li><strong>${esc(p.order ? p.order + ". " : "")}${esc(p.title)}:</strong> ${esc(p.body)}</li>`).join(""));
+}
+function renderAdminPolicies() {
+  if (!adminLoggedIn) return;
+  const list = DB.getPolicies();
+  setHtml("admPolicyList", !list.length ? `<p class="muted-text">কোনো কাস্টম নীতিমালা নেই।</p>` : list.map(p => `<div class="item-row-card"><p><b>${esc(p.order ? p.order + ". " : "")}${esc(p.title)}</b></p><p>${esc(p.body)}</p><div class="btn-row"><button type="button" class="btn-outline-sm" data-epol="${p.id}">এডিট</button><button type="button" class="btn-danger-sm" data-dpol="${p.id}">ডিলিট</button></div></div>`).join(""));
+  getEl("admPolicyList")?.querySelectorAll("[data-epol]").forEach(b => { b.onclick = () => { const p = list.find(x => x.id === Number(b.dataset.epol)); if (!p) return; editingPolicyId = p.id; setVal("admPolicyTitle", p.title); setVal("admPolicyOrder", p.order || ""); setVal("admPolicyBody", p.body); setHidden("admPolicyCancelBtn", false); }; });
+  getEl("admPolicyList")?.querySelectorAll("[data-dpol]").forEach(b => { b.onclick = () => { if (!confirm("নীতিমালা মুছবেন?")) return; DB.savePolicies(list.filter(x => x.id !== Number(b.dataset.dpol))); renderAdminPolicies(); renderCustomPolicies(); }; });
+}
+onClick("admPolicyCancelBtn", () => { editingPolicyId = null; setHidden("admPolicyCancelBtn", true); ["admPolicyTitle", "admPolicyOrder", "admPolicyBody"].forEach(id => setVal(id, "")); });
+onClick("admPolicySaveBtn", () => {
+  const title = getVal("admPolicyTitle").trim(), order = getVal("admPolicyOrder").trim(), body = getVal("admPolicyBody").trim();
+  if (!title || !body) { setText("admPolicyMsg", "শিরোনাম ও বিবরণ দিন।"); return; }
+  const list = DB.getPolicies();
+  if (editingPolicyId) { Object.assign(list.find(x => x.id === editingPolicyId), { title, order, body }); editingPolicyId = null; setHidden("admPolicyCancelBtn", true); setText("admPolicyMsg", "✅ নীতিমালা আপডেট হয়েছে!"); }
+  else { list.push({ id: Date.now(), title, order, body }); setText("admPolicyMsg", "✅ নতুন নীতিমালা যোগ হয়েছে!"); }
+  DB.savePolicies(list); ["admPolicyTitle", "admPolicyOrder", "admPolicyBody"].forEach(id => setVal(id, "")); renderAdminPolicies(); renderCustomPolicies();
+});
+
 function loadAdminSettingsForm() {
-  if (getEl("setTickerActive")) getEl("setTickerActive").checked = !!settings.tickerActive;
-  setVal("setTickerText", settings.tickerText || "");
-  setVal("setBkashMerchant", settings.bkashMerchant || ""); setVal("setNagadNo", settings.nagadNo || "");
-  setVal("setRocketNo", settings.rocketNo || ""); setVal("setBankInfo", settings.bankInfo || "");
-  setVal("setWelcomeBonus", settings.welcomeBonus || 0); setVal("setCashbackPct", settings.cashbackPct || 0);
-  setVal("setServiceCharge", settings.serviceCharge ?? 25);
-  setVal("setLateTime", settings.lateTime || "09:30"); setVal("setAdminPin", settings.adminPin);
+  setVal("setTickerText", settings.tickerText); if (getEl("setTickerActive")) getEl("setTickerActive").checked = !!settings.tickerActive;
+  setVal("setBkashMerchant", settings.bkashMerchant); setVal("setNagadNo", settings.nagadNo); setVal("setRocketNo", settings.rocketNo);
+  setVal("setBankInfo", settings.bankInfo); setVal("setWelcomeBonus", settings.welcomeBonus); setVal("setCashbackPct", settings.cashbackPct);
+  setVal("setServiceCharge", settings.serviceCharge); setVal("setLateTime", settings.lateTime); setVal("setAdminPin", settings.adminPin);
 }
 onClick("saveSettingsBtn", () => {
-  settings = {
-    ...settings,
-    tickerActive: !!getEl("setTickerActive")?.checked, tickerText: getVal("setTickerText").trim(),
-    bkashMerchant: getVal("setBkashMerchant").trim() || "01911786336", nagadNo: getVal("setNagadNo").trim(),
-    rocketNo: getVal("setRocketNo").trim(), bankInfo: getVal("setBankInfo").trim(),
-    welcomeBonus: Number(getVal("setWelcomeBonus")) || 0, cashbackPct: Number(getVal("setCashbackPct")) || 0,
-    serviceCharge: Number(getVal("setServiceCharge")) || 25,
-    lateTime: getVal("setLateTime") || "09:30", adminPin: getVal("setAdminPin").trim() || "1234"
-  };
-  DB.saveSettings(settings); renderJobTicker(); refChkPay(); refCustPay(); refTopupPay(); updateCartUI(); renderCustomerAccount();
-  setText("settingsMsg", "✅ সব সেটিংস সংরক্ষিত হয়েছে!");
+  settings = { ...settings, tickerText: getVal("setTickerText").trim() || settings.tickerText, tickerActive: !!getEl("setTickerActive")?.checked, bkashMerchant: getVal("setBkashMerchant").trim() || settings.bkashMerchant, nagadNo: getVal("setNagadNo").trim(), rocketNo: getVal("setRocketNo").trim(), bankInfo: getVal("setBankInfo").trim(), welcomeBonus: Number(getVal("setWelcomeBonus")) || 0, cashbackPct: Number(getVal("setCashbackPct")) || 0, serviceCharge: Number(getVal("setServiceCharge")) || 25, lateTime: getVal("setLateTime") || "09:30", adminPin: getVal("setAdminPin").trim() || settings.adminPin };
+  DB.saveSettings(settings); renderJobTicker(); setText("settingsMsg", "✅ সব সেটিংস সংরক্ষিত হয়েছে!");
 });
 onClick("resetDemoDataBtn", () => {
-  if (!confirm("সব ডেমো ডেটা মুছে শুরুতে ফিরিয়ে আনবেন?")) return;
-  Object.keys(localStorage).filter(k => k.startsWith("tb_")).forEach(k => localStorage.removeItem(k)); location.reload();
+  if (!confirm("সব ডেটা রিসেট করে ডিফল্টে ফিরিয়ে আনবেন?")) return;
+  ["tb_orders_v3", "tb_parcels_v3", "tb_reps_v3", "tb_biz_v3", "tb_ledger_v3", "tb_hr_v3", "tb_payroll_v3", "tb_hr_adj_v3", "tb_att_v3", "tb_jobs_v3", "tb_cmp_v3", "tb_topups_v3", "tb_policies_v3", "tb_customer_v3"].forEach(k => localStorage.removeItem(k));
+  categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)); products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)); settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+  DB.saveCats(categories); DB.saveProducts(products); DB.saveSettings(settings);
+  setVal("hrAttDate", todayISO()); renderCategoryChipsAndSelects(); drawProducts(); renderAdminAll(); renderCustomerAccount();
+  setText("settingsMsg", "✅ সব ডেটা রিসেট হয়ে ডিফল্টে ফিরে এসেছে!");
 });
 
-/* ========== ১৯. শুরু ও রিয়েল-টাইম Firestore সিঙ্ক ========== */
+/* ========== ১৭. ইনিশিয়ালাইজ ========== */
+setVal("hrAttDate", todayISO()); setVal("accDate", todayISO()); setVal("hrAdjDate", todayISO()); setVal("hrJoinDate", todayISO());
 renderJobTicker(); updateLocationBadges(); renderCategoryChipsAndSelects(); renderCustomerAccount(); renderCustomPolicies(); drawProducts(); updateCartUI();
 
+/* ========== ১৮. Firebase Live Sync — ★ FIX ২: খালি ক্লাউড ডাটা দিয়ে লোকাল মুছবে না ★ ========== */
 onSnapshot(fsDocRef, (snap) => {
   if (!snap.exists()) return;
   const cloudData = snap.data();
@@ -1671,6 +1130,7 @@ onSnapshot(fsDocRef, (snap) => {
   try {
     Object.entries(cloudData).forEach(([k, v]) => {
       if (k && v !== undefined) {
+        if ((k === "tb_products_v3" || k === "tb_cats_v3") && Array.isArray(v) && v.length === 0) return;
         localStorage.setItem(k, JSON.stringify(v));
       }
     });
@@ -1678,22 +1138,11 @@ onSnapshot(fsDocRef, (snap) => {
     products = DB.getProducts();
     settings = DB.getSettings();
     activeLocation = DB.getLocation();
-
-    renderJobTicker();
-    updateLocationBadges();
-    renderCategoryChipsAndSelects();
-    renderCustomerAccount();
-    renderCustomPolicies();
-    drawProducts();
-    updateCartUI();
-
-    if (getEl("ordersView")?.classList.contains("show")) {
-      renderMyOrders();
-      renderMyComplaints();
-    }
+    if (!products || !products.length) { products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)); DB.saveProducts(products); }
+    if (!categories || !categories.length) { categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)); DB.saveCats(categories); }
+    renderJobTicker(); updateLocationBadges(); renderCategoryChipsAndSelects(); renderCustomerAccount(); renderCustomPolicies(); drawProducts(); updateCartUI();
+    if (getEl("ordersView")?.classList.contains("show")) { renderMyOrders(); renderMyComplaints(); }
     if (currentRepSession) renderRepWorkspace();
     if (adminLoggedIn) renderAdminAll();
-  } finally {
-    _applyingCloudSnapshot = false;
-  }
+  } finally { _applyingCloudSnapshot = false; }
 });
