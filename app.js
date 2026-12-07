@@ -972,7 +972,36 @@ getEl("admCatSaveBtn").onclick = () => {
   DB.saveCats(categories); getEl("admCatName").value = ""; getEl("admCatEmoji").value = ""; renderAdminCategories(); renderCategoryChipsAndSelects();
 };
 
-getEl("admProdFile").addEventListener("change", function () { if (this.files[0]) compressImageFile(this.files[0], u => { pendingAdmImgData = u; getEl("admProdImgPreview").innerHTML = `<img src="${u}">`; }); });
+function handleAdmProdImageInput(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const fileNameEl = document.getElementById("admProdFileName");
+  if (fileNameEl) {
+    fileNameEl.textContent = "ফাইল: " + file.name;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function (ev) {
+    pendingAdmImgData = ev.target.result;
+    const previewEl = document.getElementById("admProdImgPreview");
+    if (previewEl) {
+      previewEl.innerHTML = `<img src="${pendingAdmImgData}" alt="Preview" style="max-width: 120px; border-radius: 6px;" />`;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+const admProdGalleryEl = document.getElementById("admProdGalleryFile");
+const admProdCameraEl = document.getElementById("admProdCameraFile");
+
+if (admProdGalleryEl) {
+  admProdGalleryEl.addEventListener("change", handleAdmProdImageInput);
+}
+if (admProdCameraEl) {
+  admProdCameraEl.addEventListener("change", handleAdmProdImageInput);
+}
+
 function renderAdminProducts() {
   getEl("adminProductList").innerHTML = products.map(it => `<div class="item-row-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><b>${esc(it.name)}</b> (${esc(it.cat)}) — ক্রয়: <b>${money(it.cost || 0)}</b> • বিক্রয়: <b>${money(it.price)}/${esc(it.unit)}</b> ${it.negotiable ? `<span class="status-pill pending">আলোচনা সাপেক্ষে</span>` : ""}</div><div class="btn-row" style="margin-top:0"><button type="button" class="btn-outline-sm" data-ep="${it.id}">এডিট</button><button type="button" class="btn-danger-sm" data-dp="${it.id}">ডিলিট</button></div></div>`).join("");
   getEl("adminProductList").querySelectorAll("[data-ep]").forEach(b => {
