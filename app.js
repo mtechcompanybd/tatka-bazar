@@ -18,7 +18,8 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
+const fsDocRef = doc(db, "tatka_bazar_v3", "main_state");
+let _applyingCloudSnapshot = false;
 
 /* TATKA BAZAR - COMPLETE APP LOGIC v3 | A Brand of M-Tech (Firebase-Ready) */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -100,8 +101,22 @@ const DEFAULT_EMPLOYEES = [
 ];
 
 const DB = {
-  get(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : JSON.parse(JSON.stringify(fb)); } catch { return JSON.parse(JSON.stringify(fb)); } },
-  set(k, v) { localStorage.setItem(k, JSON.stringify(v)); },
+  get(k, fb) {
+    try {
+      const r = localStorage.getItem(k);
+      return r ? JSON.parse(r) : JSON.parse(JSON.stringify(fb));
+    } catch {
+      return JSON.parse(JSON.stringify(fb));
+    }
+  },
+  set(k, v) {
+    localStorage.setItem(k, JSON.stringify(v));
+    if (!_applyingCloudSnapshot) {
+      setDoc(fsDocRef, { [k]: v }, { merge: true }).catch(err => {
+        console.warn("Firestore sync offline/queued:", err);
+      });
+    }
+  },
   getCats: () => DB.get("tb_cats_v3", DEFAULT_CATEGORIES), saveCats: d => DB.set("tb_cats_v3", d),
   getProducts: () => DB.get("tb_products_v3", DEFAULT_PRODUCTS), saveProducts: d => DB.set("tb_products_v3", d),
   getOrders: () => DB.get("tb_orders_v3", []), saveOrders: d => DB.set("tb_orders_v3", d),
@@ -253,6 +268,7 @@ function wirePayMethodUI(selId, guideId, trxId) {
   }
   sel.addEventListener("change", update); update(); return update;
 }
+
 /* ========== ৬. লোকেশন ড্রপডাউন ========== */
 function fillSelect(sel, list, ph) {
   if (!sel) return;
@@ -1208,10 +1224,38 @@ getEl("resetDemoDataBtn").onclick = () => {
   Object.keys(localStorage).filter(k => k.startsWith("tb_")).forEach(k => localStorage.removeItem(k)); location.reload();
 };
 
-/* ========== ১৯. শুরু ========== */
+/* ========== ১৯. শুরু ও রিয়েল-টাইম Firestore সিঙ্ক ========== */
 renderJobTicker(); updateLocationBadges(); renderCategoryChipsAndSelects(); renderCustomerAccount(); drawProducts(); updateCartUI();
 
+onSnapshot(fsDocRef, (snap) => {
+  if (!snap.exists()) return;
+  const cloudData = snap.data();
+  _applyingCloudSnapshot = true;
+  try {
+    Object.entries(cloudData).forEach(([k, v]) => {
+      if (k && v !== undefined) {
+        localStorage.setItem(k, JSON.stringify(v));
+      }
+    });
+    categories = DB.getCats();
+    products = DB.getProducts();
+    settings = DB.getSettings();
+    activeLocation = DB.getLocation();
 
+    renderJobTicker();
+    updateLocationBadges();
+    renderCategoryChipsAndSelects();
+    renderCustomerAccount();
+    drawProducts();
+    updateCartUI();
 
-
-
+    if (getEl("ordersView")?.classList.contains("show")) {
+      renderMyOrders();
+      renderMyComplaints();
+    }
+    if (currentRepSession) renderRepWorkspace();
+    if (adminLoggedIn) renderAdminAll();
+  } finally {
+    _applyingCloudSnapshot = false;
+  }
+});
