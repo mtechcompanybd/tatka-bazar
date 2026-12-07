@@ -519,7 +519,21 @@
                 <div><label for="admProdPriceCity">সিটি (৳)</label><input id="admProdPriceCity" type="number" placeholder="+৮%"></div>
               </div>
               <div class="form-grid-2">
-                <div><label for="admProdFile">ছবি আপলোড / ক্যামেরা</label><input id="admProdFile" type="file" accept="image/*" capture="environment"></div>
+                <div>
+  <label>ছবি আপলোড / ক্যামেরা</label>
+  <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
+    <label class="btn-secondary" style="cursor: pointer; padding: 6px 10px; display: inline-block;">
+      Choose / গ্যালারি
+      <input type="file" id="admProdGalleryFile" accept="image/*" hidden />
+    </label>
+    <label class="btn-secondary" style="cursor: pointer; padding: 6px 10px; display: inline-block;">
+      📷 ক্যামেরা
+      <input type="file" id="admProdCameraFile" accept="image/*" capture="environment" hidden />
+    </label>
+  </div>
+  <small id="admProdFileName" style="display: block; margin-top: 4px;"></small>
+</div>
+
                 <div><label for="admProdImg">অথবা ছবির লিংক</label><input id="admProdImg" type="text" placeholder="https://..."></div>
               </div>
               <div id="admProdImgPreview" class="img-preview-sm"></div>
