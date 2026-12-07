@@ -1,4 +1,4 @@
-const CACHE_NAME = "tatka-bazar-v8";
+const CACHE_NAME = "tatka-bazar-v9";
 
 self.addEventListener("install", e => {
   self.skipWaiting();
