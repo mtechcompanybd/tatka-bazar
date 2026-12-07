@@ -76,7 +76,7 @@
       <div class="area-banner">
         <div>
           <span class="area-badge" id="shopAreaBadge">📍 এলাকা: কেশবপুর, যশোর</span>
-          <span class="tier-text" id="shopPricingTierText">দামের স্তর: ইউনিয়ন / বেস রেট</span>
+          <span class="tier-text" id="shopPricingTierText">দামের স্তর: সংশ্লিষ্ট বাজার / এলাকার প্রচলিত দাম</span>
         </div>
         <div class="btn-row" style="margin-top:0">
           <button type="button" class="btn-outline-sm" id="goToCustomOrderBtn">📝 শুধু লিখে অর্ডার করুন</button>
@@ -106,7 +106,7 @@
         <div class="form-grid-3">
           <div>
             <label for="custOrderEstWeight">আনুমানিক ওজন (কেজি) — ঐচ্ছিক</label>
-            <input id="custOrderEstWeight" type="text" placeholder="যেমন: ৫ কেজি">
+            <input id="custOrderEstWeight" type="text" placeholder="যেমন: ৫ কেজি (প্যাকেটিংসহ)">
           </div>
           <div>
             <label for="custDeliveryTime">ডেলিভারির পছন্দের তারিখ ও সময় *</label>
@@ -137,7 +137,11 @@
           <div class="form-grid-3">
             <div><label for="custAreaType">এলাকার ধরন *</label><select id="custAreaType"><option value="ইউনিয়ন">ইউনিয়ন</option><option value="পৌরসভা">পৌরসভা</option><option value="সিটি কর্পোরেশন">সিটি কর্পোরেশন</option></select></div>
             <div><label for="custAreaName">ইউনিয়ন / এলাকার নাম</label><select id="custAreaName" disabled><option value="">এলাকা নির্বাচন</option></select><input id="custManualArea" type="text" placeholder="এলাকার নাম লিখুন" hidden></div>
-            <div><label for="custWard">ওয়ার্ড (ঐচ্ছিক)</label><input id="custWard" type="text" placeholder="যেমন: ৪ নং"></div>
+            <div><label for="custWard">ওয়ার্ড / গ্রাম *</label><select id="custWardDropdown"><option value="">ওয়ার্ড বা গ্রাম নির্বাচন করুন</option></select><input id="custWard" type="text" placeholder="যেমন: ৪ নং ওয়ার্ড / কায়েমখোলা" style="margin-top:6px"></div>
+          </div>
+          <div class="gps-distance-bar" id="custGpsDistanceBar">
+            <button type="button" class="btn-outline-sm" id="custUseGpsBtn">📍 GPS লোকেশন দিয়ে দূরত্ব মাপুন</button>
+            <span class="hint-text" id="custGpsDistanceText">দূরত্ব: বাজারের ওয়ার্ড/গ্রাম বা GPS থেকে নির্ধারিত হবে</span>
           </div>
           <label for="custDetails">বিস্তারিত ঠিকানা টাইপ করুন *</label>
           <textarea id="custDetails" rows="2" placeholder="গ্রাম / মহল্লা, বাড়ি নং, রোড ও পরিচিত স্থান"></textarea>
@@ -176,8 +180,8 @@
         <div class="form-grid-2">
           <div><label for="dlProduct">১. কী পণ্য ডেলিভারি করবেন? *</label><input id="dlProduct" type="text" placeholder="যেমন: ১ বস্তা চাল / জরুরি ফাইল / ১ কার্টন আম"></div>
           <div>
-            <label for="dlWeightKg">২. আনুমানিক ওজন (কেজি) *</label>
-            <input id="dlWeightKg" type="text" placeholder="যেমন: ৫ বা ২.৫ কেজি বা ৫০০ গ্রাম">
+            <label for="dlWeightKg">২. আনুমানিক ওজন (কেজি — প্যাকেজিংসহ) *</label>
+            <input id="dlWeightKg" type="text" placeholder="যেমন: ৫ বা ২.৫ কেজি বা ৫০০ গ্রাম (বক্স/বোতলসহ)">
             <small class="hint-text" id="dlEstChargeBadge">ওজন লিখলে আনুমানিক পরিবহন চার্জ দেখাবে</small>
           </div>
         </div>
@@ -227,7 +231,7 @@
           <div><label for="dlNote">বিশেষ নির্দেশনা (ঐচ্ছিক)</label><input id="dlNote" type="text" placeholder="যেমন: কাঁচের জিনিস / সাবধানে নিতে হবে"></div>
         </div>
 
-        <div class="info-banner">⚠️ পণ্যের ওজন, দূরত্ব ও বাহন (সাইকেল/ভ্যান/মটর ভ্যান/অন্যান্য) অনুযায়ী চূড়ান্ত চার্জ অ্যাডমিন নির্ধারণ করবেন বা আলোচনা সাপেক্ষে ঠিক হবে।</div>
+        <div class="info-banner">⚠️ পণ্যের ওজন (প্যাকেজিংসহ), দূরত্ব ও বাহন অনুযায়ী নির্ধারিত নিয়মে বা ১০০ কেজি/২০ কিমির বাইরে হলে আলোচনা সাপেক্ষে চার্জ ঠিক হবে।</div>
         <button type="button" class="btn-primary-lg" id="submitDeliveryOnlyBtn">ডেলিভারি রিকুইজেশন পাঠান</button>
         <div id="deliveryOnlyMessage" class="form-message"></div>
       </div>
@@ -340,7 +344,7 @@
           </div>
           <div class="form-grid-2">
             <div><label for="regAreaName">ইউনিয়ন / এলাকার নাম *</label><select id="regAreaName" disabled><option value="">আগে উপজেলা নির্বাচন</option></select><input id="regManualArea" type="text" placeholder="এলাকার নাম লিখুন" hidden></div>
-            <div><label for="regWard">ওয়ার্ড নম্বর (ঐচ্ছিক)</label><input id="regWard" type="text" placeholder="যেমন: ৩ নং ওয়ার্ড"></div>
+            <div><label for="regWard">ওয়ার্ড বা গ্রাম</label><select id="regWardDropdown"><option value="">ওয়ার্ড বা গ্রাম নির্বাচন করুন</option></select><input id="regWard" type="text" placeholder="যেমন: ৩ নং ওয়ার্ড / কায়েমখোলা" style="margin-top:6px"></div>
           </div>
           <label for="regDetails">কাস্টমারের বিস্তারিত ঠিকানা লিখুন *</label>
           <textarea id="regDetails" rows="2" placeholder="গ্রাম / মহল্লা, বাড়ি নং, রাস্তা, বাজার বা পরিচিত স্থান"></textarea>
@@ -467,11 +471,11 @@
             <button type="button" class="asub" id="admTabAccounts">💰 হিসাব, ওয়ালেট ও প্রফিট</button>
             <button type="button" class="asub" id="admTabHR">👔 HR, হাজিরা ও নিয়োগ</button>
             <button type="button" class="asub" id="admTabComplaints">⚠️ অভিযোগ বক্স</button>
-            <button type="button" class="asub" id="admTabSettings">⚙️ পেমেন্ট, বিজ্ঞপ্তি ও সেটিংস</button>
+            <button type="button" class="asub" id="admTabSettings">⚙️ পেমেন্ট, নীতিমালা ও সেটিংস</button>
           </div>
 
           <div id="admPanelOrders" class="adm-panel show">
-            <h3>📦 বাজার অর্ডার, চূড়ান্ত ওজন/চার্জ ও পেমেন্ট-ক্যাশ যাচাই</h3>
+            <h3>📦 বাজার অর্ডার, চূড়ান্ত ওজন/চার্জ, অ্যাডমিন ডিসকাউন্ট ও পেমেন্ট-ক্যাশ যাচাই</h3>
             <div id="adminOrdersList" class="stack-list"></div>
           </div>
 
@@ -510,36 +514,35 @@
                     <option value="ডজন">ডজন</option>
                   </select>
                 </div>
-                <div><label for="admProdKgPerUnit">প্রতি ১ এককের আনুমানিক ওজন (কেজি) *</label><input id="admProdKgPerUnit" type="number" step="0.01" value="1"></div>
+                <div><label for="admProdKgPerUnit">প্রতি ১ এককের চূড়ান্ত ওজন — প্যাকেজিংসহ (কেজি) *</label><input id="admProdKgPerUnit" type="number" step="0.01" value="1"></div>
               </div>
-              <div class="form-grid-4">
+              <div class="form-grid-3">
                 <div><label for="admProdCost">ক্রয় মূল্য (৳ - গোপন) *</label><input id="admProdCost" type="number" placeholder="গ্রাহক দেখবে না"></div>
-                <div><label for="admProdPrice">বেস বিক্রয় (৳) *</label><input id="admProdPrice" type="number" placeholder="যেমন: 48"></div>
-                <div><label for="admProdPriceDiv">পৌরসভা (৳)</label><input id="admProdPriceDiv" type="number" placeholder="+৫%"></div>
-                <div><label for="admProdPriceCity">সিটি (৳)</label><input id="admProdPriceCity" type="number" placeholder="+৮%"></div>
+                <div><label for="admProdPrice">প্রচলিত বাজার বিক্রয় মূল্য (৳) *</label><input id="admProdPrice" type="number" placeholder="যেমন: 60"></div>
+                <div><label for="admProdMarket">বাজার / এলাকার নাম (ঐচ্ছিক)</label><input id="admProdMarket" type="text" placeholder="যেমন: সাগরদাঁড়ি / কলাগাছি / কেশবপুর"></div>
               </div>
               <div class="form-grid-2">
                 <div>
-  <label>ছবি আপলোড / ক্যামেরা</label>
-  <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
-    <label class="btn-secondary" style="cursor: pointer; padding: 6px 10px; display: inline-block;">
-      Choose / গ্যালারি
-      <input type="file" id="admProdGalleryFile" accept="image/*" hidden />
-    </label>
-    <label class="btn-secondary" style="cursor: pointer; padding: 6px 10px; display: inline-block;">
-      📷 ক্যামেরা
-      <input type="file" id="admProdCameraFile" accept="image/*" capture="environment" hidden />
-    </label>
-  </div>
-  <small id="admProdFileName" style="display: block; margin-top: 4px;"></small>
-</div>
+                  <label>ছবি আপলোড / ক্যামেরা</label>
+                  <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px;">
+                    <label class="btn-secondary" style="cursor: pointer; padding: 6px 10px; display: inline-block;">
+                      Choose / গ্যালারি
+                      <input type="file" id="admProdGalleryFile" accept="image/*" hidden />
+                    </label>
+                    <label class="btn-secondary" style="cursor: pointer; padding: 6px 10px; display: inline-block;">
+                      📷 ক্যামেরা
+                      <input type="file" id="admProdCameraFile" accept="image/*" capture="environment" hidden />
+                    </label>
+                  </div>
+                  <small id="admProdFileName" style="display: block; margin-top: 4px;"></small>
+                </div>
 
                 <div><label for="admProdImg">অথবা ছবির লিংক</label><input id="admProdImg" type="text" placeholder="https://..."></div>
               </div>
               <div id="admProdImgPreview" class="img-preview-sm"></div>
               <div class="form-grid-2">
                 <div><label for="admProdEmoji">ইমোজি</label><input id="admProdEmoji" type="text" placeholder="🥚"></div>
-                <div><label for="admProdNote">ছোট নোট</label><input id="admProdNote" type="text" placeholder="যেমন: ওজন অনুযায়ী ফাইনাল বিল"></div>
+                <div><label for="admProdNote">ছোট নোট</label><input id="admProdNote" type="text" placeholder="যেমন: বোতল/প্যাকেজিংসহ ওজন গণনা"></div>
               </div>
               <label class="inline-check"><input id="admProdNegotiable" type="checkbox"><span>এই পণ্যের ডেলিভারি ও সার্ভিস চার্জ "আলোচনা সাপেক্ষে" হবে</span></label>
               <div class="btn-row"><button type="button" class="btn-primary-sm" id="admProdSaveBtn">পণ্য সেভ / আপডেট</button><button type="button" class="btn-outline-sm" id="admProdCancelBtn" hidden>বাতিল</button></div>
@@ -732,10 +735,26 @@
               </div>
             </div>
 
+            <h3>📜 নতুন নীতিমালা যুক্ত ও ব্যবস্থাপনা (শুধুমাত্র অ্যাডমিন)</h3>
+            <div class="sub-panel">
+              <div class="form-grid-2">
+                <div><label for="admPolicyTitle">নতুন নীতিমালার শিরোনাম *</label><input id="admPolicyTitle" type="text" placeholder="যেমন: বিশেষ উৎসবকালীন ডেলিভারি নিয়ম"></div>
+                <div><label for="admPolicyOrder">পয়েন্ট নম্বর / ক্রম (ঐচ্ছিক)</label><input id="admPolicyOrder" type="text" placeholder="যেমন: ৯ বা ১০"></div>
+              </div>
+              <label for="admPolicyBody">নীতিমালার বিস্তারিত বিবরণ *</label>
+              <textarea id="admPolicyBody" rows="2" placeholder="নতুন নীতিমালার শর্তগুলো লিখুন..."></textarea>
+              <div class="btn-row">
+                <button type="button" class="btn-primary-sm" id="admPolicySaveBtn">নীতিমালা যুক্ত করুন</button>
+                <button type="button" class="btn-outline-sm" id="admPolicyCancelBtn" hidden>বাতিল</button>
+              </div>
+              <p id="admPolicyMsg" class="form-message"></p>
+              <div id="admPolicyList" class="stack-list" style="margin-top:10px"></div>
+            </div>
+
             <h3>⚙️ সার্ভিস ও ডেলিভারি চার্জ এবং পিন</h3>
             <div class="sub-panel">
               <div class="form-grid-3">
-                <div><label for="setServiceCharge">সার্ভিস চার্জ (৳)</label><input id="setServiceCharge" type="number"></div>
+                <div><label for="setServiceCharge">রেগুলার সার্ভিস চার্জ (৳)</label><input id="setServiceCharge" type="number" value="25"></div>
                 <div><label for="setSlab5">০–৫ কেজি (৳)</label><input id="setSlab5" type="number"></div>
                 <div><label for="setSlab10">৫–১০ কেজি (৳)</label><input id="setSlab10" type="number"></div>
                 <div><label for="setSlab15">১০–১৫ কেজি (৳)</label><input id="setSlab15" type="number"></div>
@@ -779,18 +798,34 @@
         <div class="info-card-modern"><h3>✉️ ইমেইল</h3><a class="team-call" href="mailto:mtechcompanybd@gmail.com">mtechcompanybd@gmail.com</a></div>
         <div class="info-card-modern"><h3>📍 প্রধান কার্যালয়</h3><p>আশরাফ মার্কেট, পৌরসভা রোড, কেশবপুর, যশোর।</p></div>
       </div></div>
-      <div id="infoPanelPolicies" class="info-panel"><div class="accordion-grid">
-        <details><summary>১. Privacy Policy</summary><div class="acc-body">গ্রাহকের নাম, ফোন ও ঠিকানা শুধুমাত্র অর্ডার ও ডেলিভারির কাজে ব্যবহৃত হয়।</div></details>
-        <details><summary>২. Terms & Conditions</summary><div class="acc-body">সঠিক ঠিকানা ও মোবাইল নম্বর প্রদান করতে হবে।</div></details>
-        <details><summary>৩. Refund & Replacement</summary><div class="acc-body">ভুল বা নষ্ট পণ্য পেলে হেল্পলাইন বা অভিযোগ বক্সে জানালে পরিবর্তন বা ওয়ালেটে রিফান্ড দেওয়া হবে।</div></details>
-      </div></div>
+      <div id="infoPanelPolicies" class="info-panel">
+        <div class="card-box" style="margin-bottom:14px">
+          <h3>📜 সেবা, মূল্য, ওজন, দূরত্ব ও অর্ডার নীতিমালা</h3>
+          <ul class="policy-points">
+            <li><strong>১. এলাকা ও বাজার অনুযায়ী পণ্যের মূল্য:</strong> ডেলিভারি যে বাজার বা এলাকা থেকে হবে, সেই এলাকার চলমান বাজারদর অনুযায়ী পণ্যের দাম নির্ধারিত হয়। বাজার বা এলাকাভেদে একই পণ্যের স্থানীয় দামে পার্থক্য থাকতে পারে; অর্ডার করার সময় সংশ্লিষ্ট বাজার/এলাকার প্রদর্শিত মূল্যই প্রযোজ্য।</li>
+            <li><strong>২. প্যাকেজিংসহ ওজন গণনা:</strong> প্যাকেটজাত পণ্য, বোতল, বক্স বা প্যাকেট হলে তার বোতল, বক্স বা প্যাকেটিংসহ চূড়ান্ত ওজন ডেলিভারি চার্জের ওজনে গণনা করা হবে (যেমন: ৪০০ মিলি লোশন হলে বোতলসহ ফাইনাল ওজন কাউন্ট হবে)।</li>
+            <li><strong>৩. সার্ভিস চার্জ:</strong> সকল রেগুলার বাজার অর্ডারে সার্ভিস চার্জ <strong>২৫ টাকা</strong>; শুধুমাত্র ডেলিভারি/পার্সেল সেবায় সার্ভিস চার্জ আলোচনা সাপেক্ষে নির্ধারিত হবে।</li>
+            <li><strong>৪. দূরত্ব নির্ধারণ (জিরো পয়েন্ট):</strong> ডিসপ্যাচ বাজার বা হাবের মূল কেন্দ্র (জিরো পয়েন্ট) থেকে গন্তব্যের দূরত্ব গণনা করা হয়। গ্রাহক ওয়ার্ড/গ্রাম তালিকা বেছে নিতে পারবেন অথবা GPS লোকেশন ব্যবহার করে দূরত্ব নির্ধারণ করতে পারবেন।</li>
+            <li><strong>৫. দূরত্ব ভিত্তিক বেস পরিবহন ভাড়া (০ – ৫ কেজি পর্যন্ত):</strong> ০–১ কিমি: <strong>১০ টাকা</strong>; ১.১–৪ কিমি: <strong>১৫ টাকা</strong>; ৪.১–৮ কিমি: <strong>২২ টাকা</strong>; ৮.১–১২ কিমি: <strong>৩০ টাকা</strong>; ১২.১–১৬ কিমি: <strong>৪০ টাকা</strong>; ১৬.১–২০ কিমি: <strong>৫০ টাকা</strong>।</li>
+            <li><strong>৬. ওজন অনুযায়ী শতকরা বৃদ্ধি (০ – ১০০ কেজি):</strong> প্রথম ০–৫ কেজিতে সংশ্লিষ্ট দূরত্বের <strong>১০০% (বেস ভাড়া)</strong> প্রযোজ্য। ৫ কেজির পর প্রতি অতিরিক্ত ৫ কেজিতে বেস ভাড়ার <strong>+২০% হারে</strong> যুক্ত হবে (সর্বোচ্চ ১০০ কেজি / ২.৫ মণ পর্যন্ত; যেমন: ৫.১–১০ কেজিতে ১২০%, ১০.১–১৫ কেজিতে ১৪০%, ... ৯৫.১–১০০ কেজিতে ৪৮০%)।</li>
+            <li><strong>৭. অর্ডার বাতিল ও পরিবর্তন (বাড়ানো/কমানো):</strong> অর্ডার বাতিল করতে চাইলে অর্ডারের <strong>১০ মিনিটের মধ্যেই</strong> করতে হবে; ১০ মিনিট পর বাতিল গ্রহণযোগ্য নয়। তবে কেনাকাটা শুরু হওয়ার আগে চাইলে অর্ডার <strong>বাড়াতে পারবেন, কমানো পারবেন না</strong>।</li>
+            <li><strong>৮. সীমার বাইরের অর্ডার, ডিসকাউন্ট ও যাচাইকরণ:</strong> ওজন <strong>১০০ কেজির বেশি</strong> বা দূরত্ব <strong>২০ কিমির বেশি</strong> হলে পরিবহন চার্জ আলোচনা সাপেক্ষে নির্ধারিত হবে। অফার/ডিসকাউন্ট (যেকোনো পরিমাণ টাকা বা %) শুধুমাত্র অ্যাডমিন প্যানেল থেকে দেওয়া যাবে।</li>
+          </ul>
+          <div id="customAdminPoliciesList" class="stack-list" style="margin-top:12px"></div>
+        </div>
+        <div class="accordion-grid">
+          <details><summary>১. Privacy Policy</summary><div class="acc-body">গ্রাহকের নাম, ফোন ও ঠিকানা শুধুমাত্র অর্ডার ও ডেলিভারির কাজে ব্যবহৃত হয়।</div></details>
+          <details><summary>২. Terms & Conditions</summary><div class="acc-body">সঠিক ঠিকানা ও মোবাইল নম্বর প্রদান করতে হবে এবং নির্ধারিত সময়সীমার মধ্যে অর্ডার বাতিল/পরিবর্তনের নিয়ম মানতে হবে।</div></details>
+          <details><summary>৩. Refund & Replacement</summary><div class="acc-body">ভুল বা নষ্ট পণ্য পেলে হেল্পলাইন বা অভিযোগ বক্সে জানালে পরিবর্তন বা ওয়ালেটে রিফান্ড দেওয়া হবে।</div></details>
+        </div>
+      </div>
     </section>
 
   </main>
 
   <!-- ভাসমান নিচের কার্ট বার -->
   <div class="floating-cart" id="floatingCartBar" hidden>
-    <div class="fc-info"><strong id="floatCount">০টি পণ্য</strong><span>মোট ওজন: <b id="floatWeight">০.০০ কেজি</b> • প্রাক্কলিত বিল: <b id="floatTotal">৳০</b></span></div>
+    <div class="fc-info"><strong id="floatCount">০টি পণ্য</strong><span>মোট ওজন (প্যাকেজিংসহ): <b id="floatWeight">০.০০ কেজি</b> • প্রাক্কলিত বিল: <b id="floatTotal">৳০</b></span></div>
     <button type="button" class="fc-btn" id="openCartBtn">কার্ট ও অর্ডার দেখুন →</button>
   </div>
 
@@ -801,7 +836,7 @@
       <label for="locDiv">বিভাগ</label><select id="locDiv"><option value="খুলনা">খুলনা</option></select>
       <label for="locDist">জেলা</label><select id="locDist"><option value="">জেলা নির্বাচন</option></select>
       <label for="locUpa">উপজেলা / থানা</label><select id="locUpa" disabled><option value="">আগে জেলা নির্বাচন</option></select>
-      <label for="locAreaType">এলাকার ধরন</label><select id="locAreaType"><option value="ইউনিয়ন">ইউনিয়ন (বেস)</option><option value="পৌরসভা">পৌরসভা (+৫%)</option><option value="সিটি কর্পোরেশন">সিটি কর্পোরেশন (+৮%)</option></select>
+      <label for="locAreaType">এলাকার ধরন</label><select id="locAreaType"><option value="ইউনিয়ন">ইউনিয়ন</option><option value="পৌরসভা">পৌরসভা</option><option value="সিটি কর্পোরেশন">সিটি কর্পোরেশন</option></select>
       <label for="locAreaName">এলাকার নাম</label><select id="locAreaName" disabled><option value="">এলাকা নির্বাচন</option></select>
       <input id="locManualArea" type="text" placeholder="এলাকার নাম লিখুন" hidden>
       <button type="button" class="btn-primary-lg" id="saveQuickLocBtn" style="margin-top:14px">এলাকা নিশ্চিত করুন</button>
@@ -813,7 +848,14 @@
     <div class="modal-card modal-lg">
       <div class="modal-head"><h3>🛒 বাজারের তালিকা ও চেকআউট</h3><button type="button" class="modal-close" id="closeCartBtn">✕</button></div>
       <div id="cartItemsBox" class="cart-items-list"></div>
-      <div id="cartSummaryBox" class="cart-summary-box"></div>
+      <div id="cartSummaryBox" class="cart-summary-box">
+        <div class="summary-row"><span>পণ্যের মোট দাম:</span><strong id="calcSubtotalText">৳০</strong></div>
+        <div class="summary-row"><span>পরিবহন চার্জ (<span id="calcDistLabel">০ কিমি</span> • <span id="calcWeightLabel">০.০০ কেজি</span>):</span><strong id="calcDeliveryText">৳০</strong></div>
+        <div class="summary-row"><span>সার্ভিস চার্জ:</span><strong id="calcServiceText">৳২৫</strong></div>
+        <div class="summary-row discount-row" id="calcAdminDiscountRow" hidden><span>অ্যাডমিন অফার / ডিসকাউন্ট:</span><strong id="calcDiscountText">-৳০</strong></div>
+        <hr>
+        <div class="summary-row total-row"><span>সর্বমোট প্রদেয় বিল:</span><strong id="calcGrandTotalText">৳০</strong></div>
+      </div>
       <div id="checkoutSection" class="checkout-box">
         <div class="ws-head" style="margin-bottom:10px"><h3>📍 ডেলিভারি ও সময়</h3><button type="button" class="btn-outline-sm" id="useSavedAddrBtn" hidden>সেভ করা ঠিকানা বসান</button></div>
         <div class="form-grid-2">
@@ -828,7 +870,11 @@
         <div class="form-grid-3">
           <div><label for="chkAreaType">এলাকার ধরন *</label><select id="chkAreaType"><option value="ইউনিয়ন">ইউনিয়ন</option><option value="পৌরসভা">পৌরসভা</option><option value="সিটি কর্পোরেশন">সিটি কর্পোরেশন</option></select></div>
           <div><label for="chkAreaName">ইউনিয়ন / এলাকা</label><select id="chkAreaName" disabled><option value="">এলাকা</option></select><input id="chkManualArea" type="text" placeholder="এলাকার নাম" hidden></div>
-          <div><label for="chkWard">ওয়ার্ড</label><input id="chkWard" type="text" placeholder="যেমন: ৪ নং"></div>
+          <div><label for="chkWard">ওয়ার্ড বা গ্রাম *</label><select id="chkWardDropdown"><option value="">ওয়ার্ড বা গ্রাম নির্বাচন করুন</option></select><input id="chkWard" type="text" placeholder="যেমন: ৪ নং ওয়ার্ড / গ্রাম" style="margin-top:6px"></div>
+        </div>
+        <div class="gps-distance-bar" id="chkGpsDistanceBar">
+          <button type="button" class="btn-outline-sm" id="chkUseGpsBtn">📍 GPS লোকেশন দিয়ে দূরত্ব মাপুন</button>
+          <span class="hint-text" id="chkGpsDistanceText">দূরত্ব: ওয়ার্ড/গ্রাম বা GPS থেকে হিসাব হবে</span>
         </div>
         <label for="chkDetails">বিস্তারিত ঠিকানা *</label>
         <textarea id="chkDetails" rows="2" placeholder="গ্রাম / মহল্লা, বাড়ি নং, রোড"></textarea>
@@ -911,7 +957,7 @@
     <small>© ২০২৬ টাটকা বাজার | খুলনা বিভাগ | সর্বস্বত্ব সংরক্ষিত</small>
   </footer>
 
-    <script src="locations.js"></script>
+  <script src="locations.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
