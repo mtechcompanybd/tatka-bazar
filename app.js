@@ -53,11 +53,21 @@ const WARD_VILLAGE_DISTANCES = {
   "৭ নং ওয়ার্ড": 7.5,
   "৮ নং ওয়ার্ড": 9.0,
   "৯ নং ওয়ার্ড": 11.0,
-  "কায়েমখোলা": 3.5,
   "মজিদপুর": 5.2,
-  "সাগরদাঁড়ি": 14.5,
-  "গৌরীঘোনা": 8.0,
-  "সুফলাকাঠী": 6.8,
+  "কায়েমখোলা": 3.5,
+  "বাকাবর্শী": 4.2,
+  "চাঁদড়া": 6.5,
+  "সুফলাকাটি": 6.8,
+  "রামপুর": 7.4,
+  "নারায়ণপুর": 8.2,
+  "সাগরদাঁড়ী": 14.5,
+  "শেখপুরা": 13.8,
+  "ত্রিমোহিনী": 9.2,
+  "গৌরিঘোনা": 8.0,
+  "পাজিয়া": 5.8,
+  "বিদ্যানন্দকাটি": 7.0,
+  "মঙ্গলকোট": 8.6,
+  "সাতবাড়িয়া": 6.4,
   "হাসানপুর": 10.5
 };
 
@@ -110,6 +120,8 @@ const DEFAULT_SETTINGS = {
   bankInfo: "যোগাযোগের পর ব্যাংক অ্যাকাউন্ট নম্বর দেওয়া হবে",
   welcomeBonus: 0,
   cashbackPct: 0,
+  checkoutPreviewDiscountType: "none",
+  checkoutPreviewDiscountValue: 0,
   tickerActive: true,
   tickerText: "খুলনা বিভাগের প্রতিটি উপজেলা ও কাঁচাবাজারে বাজার প্রতিনিধি ও ডেলিভারি রাইডার নিয়োগ চলছে! আবেদন করতে এখানে ক্লিক করুন।"
 };
@@ -183,26 +195,22 @@ let currentCheckoutDistanceKm = Number(activeLocation.distanceKm ?? 1.0);
 /* ========== ৪. দাম, দূরত্ব (০-২০ কিমি) ও ওজন (০-১০০ কেজি, +২০% প্রতি ৫ কেজিতে) ========== */
 function getItemById(id) { return products.find(x => x.id === Number(id)); }
 
-// ৫% বা ৮% কৃত্রিম হার নেই; বাজার/এলাকার নির্ধারিত দামই প্রযোজ্য
 function priceForArea(it) {
   if (!it) return 0;
   return Number(it.price) || 0;
 }
 
-// ০-২০ কিমি ৬টি জোনের বেস ভাড়া (০-৫ কেজি পর্যন্ত)
 function getZoneBaseFare(distanceKm) {
   const d = Number(distanceKm);
-  if (d < 0 || d > 20) return -1; // ২০ কিমির বাইরে আলোচনা সাপেক্ষে
-  if (d <= 1) return 10;     // ০ – ১ কিমি: ১০ টাকা
-  if (d <= 4) return 15;     // ১.১ – ৪ কিমি: ১৫ টাকা
-  if (d <= 8) return 22;     // ৪.১ – ৮ কিমি: ২২ টাকা
-  if (d <= 12) return 30;    // ৮.১ – ১২ কিমি: ৩০ টাকা
-  if (d <= 16) return 40;    // ১২.১ – ১৬ কিমি: ৪০ টাকা
-  return 50;                 // ১৬.১ – ২০ কিমি: ৫০ টাকা
+  if (d < 0 || d > 20) return -1;
+  if (d <= 1) return 10;
+  if (d <= 4) return 15;
+  if (d <= 8) return 22;
+  if (d <= 12) return 30;
+  if (d <= 16) return 40;
+  return 50;
 }
 
-// প্যাকেজিংসহ মোট ওজন (০-১০০ কেজি) ও দূরত্ব অনুযায়ী পরিবহন চার্জ
-// প্রথম ০-৫ কেজি = ১০০% বেস ভাড়া; ৫ কেজির পর প্রতি অতিরিক্ত ৫ কেজিতে +২০%
 function calculateTransportFare(weightKg, distanceKm = 1.0) {
   const w = Number(weightKg) || 0;
   const d = Number(distanceKm);
@@ -354,45 +362,98 @@ function getAreasFor(upazila, areaType) {
   for (const k of Object.keys(uObj)) if (normBn(k) === want) return uObj[k] || [];
   return [];
 }
-function wireLocation({ divId, distId, upaId, typeId, areaId, manualId, preset, onTypeChange }) {
+
+function refreshWardVillageDropdown(ddId, areaName, upazilaName, presetVal = "") {
+  const sel = getEl(ddId);
+  if (!sel) return;
+  const info = typeof getWardAndVillagesForArea === "function"
+    ? getWardAndVillagesForArea(areaName, upazilaName)
+    : { wards: Object.keys(WARD_VILLAGE_DISTANCES).filter(k => k.includes("ওয়ার্ড")), villages: [] };
+
+  sel.innerHTML = "";
+  const ph = document.createElement("option");
+  ph.value = "";
+  ph.textContent = "ওয়ার্ড নম্বর বা গ্রাম নির্বাচন করুন";
+  sel.appendChild(ph);
+
+  const wardGrp = document.createElement("optgroup");
+  wardGrp.label = "ওয়ার্ড নম্বর";
+  (info.wards || []).forEach(w => {
+    const op = document.createElement("option");
+    op.value = w;
+    op.textContent = w;
+    wardGrp.appendChild(op);
+  });
+  sel.appendChild(wardGrp);
+
+  if (info.villages && info.villages.length) {
+    const vilGrp = document.createElement("optgroup");
+    vilGrp.label = `${areaName || "এলাকার"} গ্রাম / মহল্লা`;
+    info.villages.forEach(v => {
+      const op = document.createElement("option");
+      op.value = v;
+      op.textContent = v;
+      vilGrp.appendChild(op);
+    });
+    sel.appendChild(vilGrp);
+  }
+
+  if (presetVal) {
+    const exists = Array.from(sel.options).some(o => o.value === presetVal);
+    if (!exists) {
+      const customOp = document.createElement("option");
+      customOp.value = presetVal;
+      customOp.textContent = presetVal;
+      sel.appendChild(customOp);
+    }
+    sel.value = presetVal;
+  }
+}
+
+function wireLocation({ divId, distId, upaId, typeId, areaId, manualId, wardDdId, wardInputId, preset, onTypeChange }) {
   const divEl = getEl(divId), distEl = getEl(distId), upaEl = getEl(upaId), typeEl = typeId ? getEl(typeId) : null, areaEl = areaId ? getEl(areaId) : null, manEl = manualId ? getEl(manualId) : null;
   const dists = typeof locationData !== "undefined" ? Object.keys(locationData) : [];
   if (distEl) fillSelect(distEl, dists, "জেলা নির্বাচন করুন");
+
+  function syncWardList(currentWard = "") {
+    if (!wardDdId) return;
+    const areaVal = (areaEl && areaEl.value) || (manEl && manEl.value) || "";
+    const upaVal = (upaEl && upaEl.value) || "";
+    refreshWardVillageDropdown(wardDdId, areaVal, upaVal, currentWard);
+  }
+
   function refUpa(u = "") {
     if (!distEl || !upaEl) return;
     const l = (typeof locationData !== "undefined" && locationData[distEl.value]) || [];
     fillSelect(upaEl, l, l.length ? "উপজেলা নির্বাচন করুন" : "আগে জেলা নির্বাচন করুন");
     if (u && l.includes(u)) upaEl.value = u;
+    syncWardList(wardInputId ? getEl(wardInputId)?.value || "" : "");
   }
-  function refArea(a = "") {
+  function refArea(a = "", wardPreset = "") {
     if (!upaEl || !typeEl || !areaEl) return;
     const l = getAreasFor(upaEl.value, typeEl.value);
     fillSelect(areaEl, l, l.length ? "এলাকা নির্বাচন করুন" : "তালিকায় নেই - নিচে লিখুন");
     if (manEl) { manEl.hidden = l.length > 0; if (l.length > 0) manEl.value = ""; }
     if (a && l.includes(a)) areaEl.value = a;
     else if (a && l.length === 0 && manEl) { manEl.hidden = false; manEl.value = a; }
+    syncWardList(wardPreset);
   }
   if (divEl) divEl.addEventListener("change", () => { fillSelect(distEl, divEl.value === "খুলনা" ? dists : [], "জেলা নির্বাচন করুন"); refUpa(); refArea(); });
   if (distEl) distEl.addEventListener("change", () => { refUpa(); refArea(); });
   if (upaEl) upaEl.addEventListener("change", () => refArea());
   if (typeEl) typeEl.addEventListener("change", () => { refArea(); if (onTypeChange) onTypeChange(typeEl.value); });
+  if (areaEl) areaEl.addEventListener("change", () => { if (wardInputId && getEl(wardInputId)) getEl(wardInputId).value = ""; syncWardList(""); });
+  if (manEl) manEl.addEventListener("input", () => syncWardList(wardInputId ? getEl(wardInputId)?.value || "" : ""));
+
   function setPreset(p) {
     if (!p) return;
     if (divEl && p.division) divEl.value = p.division;
     if (distEl && p.district) { distEl.value = p.district; refUpa(p.upazila); }
     if (typeEl && p.areaType) typeEl.value = p.areaType;
-    refArea(p.areaName);
+    refArea(p.areaName, p.ward || "");
   }
   if (preset) setPreset(preset);
-  return { setPreset };
-}
-
-function populateWardDropdowns() {
-  const keys = Object.keys(WARD_VILLAGE_DISTANCES);
-  ["chkWardDropdown", "custWardDropdown", "regWardDropdown"].forEach(id => {
-    const sel = getEl(id);
-    if (sel) fillSelect(sel, keys, "ওয়ার্ড বা গ্রাম নির্বাচন করুন");
-  });
+  return { setPreset, syncWardList };
 }
 
 function bindWardAndGpsControls(ddId, inputId, btnId, txtId, onDistUpdated) {
@@ -401,7 +462,7 @@ function bindWardAndGpsControls(ddId, inputId, btnId, txtId, onDistUpdated) {
     dd.addEventListener("change", () => {
       if (dd.value) {
         inp.value = dd.value;
-        const d = WARD_VILLAGE_DISTANCES[dd.value] ?? 1.0;
+        const d = WARD_VILLAGE_DISTANCES[dd.value] ?? 2.5;
         if (txt) txt.textContent = `দূরত্ব (${dd.value}): ${distBn(d)} (জিরো পয়েন্ট থেকে)`;
         if (onDistUpdated) onDistUpdated(d);
       }
@@ -591,9 +652,21 @@ function updateCartUI() {
   if (getEl("calcWeightLabel")) getEl("calcWeightLabel").textContent = weightBn(t.weightKg);
   if (getEl("calcDeliveryText")) getEl("calcDeliveryText").textContent = t.negotiable ? "আলোচনা সাপেক্ষে" : `${money(t.deliveryCharge)} (${toBnDigits(t.multiplierPct)}%)`;
   if (getEl("calcServiceText")) getEl("calcServiceText").textContent = t.negotiable ? "আলোচনা সাপেক্ষে" : money(t.serviceCharge);
-  if (getEl("calcAdminDiscountRow")) getEl("calcAdminDiscountRow").hidden = true;
+
+  const previewDraft = {
+    adminDiscountType: settings.checkoutPreviewDiscountType || "none",
+    adminDiscountValue: settings.checkoutPreviewDiscountValue || 0
+  };
+  const discAmt = computeAdminDiscount(previewDraft, t.grandTotal);
+  if (getEl("calcAdminDiscountRow")) {
+    getEl("calcAdminDiscountRow").hidden = discAmt <= 0;
+    if (discAmt > 0 && getEl("calcAdminDiscountText")) {
+      getEl("calcAdminDiscountText").textContent = `-${money(discAmt)} (অ্যাডমিন অনুমোদিত)`;
+    }
+  }
   if (getEl("calcGrandTotalText")) {
-    getEl("calcGrandTotalText").textContent = t.negotiable ? `${money(t.subtotal)} + চার্জ (আলোচনা সাপেক্ষে)` : money(t.grandTotal);
+    const netPreview = Math.max(0, t.grandTotal - discAmt);
+    getEl("calcGrandTotalText").textContent = t.negotiable ? `${money(t.subtotal)} + চার্জ (আলোচনা সাপেক্ষে)` : money(netPreview);
   }
 }
 
@@ -604,9 +677,9 @@ function updateLocationBadges() {
 }
 
 const quickLocCtrl = wireLocation({ divId: "locDiv", distId: "locDist", upaId: "locUpa", typeId: "locAreaType", areaId: "locAreaName", manualId: "locManualArea", preset: activeLocation });
-const chkLocCtrl = wireLocation({ divId: "chkDiv", distId: "chkDist", upaId: "chkUpa", typeId: "chkAreaType", areaId: "chkAreaName", manualId: "chkManualArea", preset: activeLocation, onTypeChange: () => updateCartUI() });
-const custLocCtrl = wireLocation({ divId: "custDiv", distId: "custDist", upaId: "custUpa", typeId: "custAreaType", areaId: "custAreaName", manualId: "custManualArea", preset: activeLocation });
-const regLocCtrl = wireLocation({ divId: "regDiv", distId: "regDist", upaId: "regUpa", typeId: "regAreaType", areaId: "regAreaName", manualId: "regManualArea", preset: DB.getCustomer()?.address || activeLocation });
+const chkLocCtrl = wireLocation({ divId: "chkDiv", distId: "chkDist", upaId: "chkUpa", typeId: "chkAreaType", areaId: "chkAreaName", manualId: "chkManualArea", wardDdId: "chkWardDropdown", wardInputId: "chkWard", preset: activeLocation, onTypeChange: () => updateCartUI() });
+const custLocCtrl = wireLocation({ divId: "custDiv", distId: "custDist", upaId: "custUpa", typeId: "custAreaType", areaId: "custAreaName", manualId: "custManualArea", wardDdId: "custWardDropdown", wardInputId: "custWard", preset: activeLocation });
+const regLocCtrl = wireLocation({ divId: "regDiv", distId: "regDist", upaId: "regUpa", typeId: "regAreaType", areaId: "regAreaName", manualId: "regManualArea", wardDdId: "regWardDropdown", wardInputId: "regWard", preset: DB.getCustomer()?.address || activeLocation });
 wireLocation({ divId: "dlPickupDiv", distId: "dlPickupDist", upaId: "dlPickupUpa", preset: { division: "খুলনা", district: activeLocation.district, upazila: activeLocation.upazila } });
 wireLocation({ divId: "dlDestDiv", distId: "dlDestDist", upaId: "dlDestUpa", preset: { division: "খুলনা", district: activeLocation.district } });
 wireLocation({ distId: "repRegDist", upaId: "repRegUpa" });
@@ -614,7 +687,6 @@ wireLocation({ distId: "admRepDist", upaId: "admRepUpa" });
 wireLocation({ distId: "bizDist", upaId: "bizUpa" });
 wireLocation({ distId: "jobAppDist", upaId: "jobAppUpa" });
 
-populateWardDropdowns();
 bindWardAndGpsControls("chkWardDropdown", "chkWard", "chkUseGpsBtn", "chkGpsDistanceText", km => {
   currentCheckoutDistanceKm = km;
   updateLocationBadges();
