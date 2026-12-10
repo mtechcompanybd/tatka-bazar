@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>টাটকা বাজার | Tatka Bazar - A Brand of M-Tech</title>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=17">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -588,7 +588,7 @@
 </div>
 </div>
 <div class="adm-panel" id="admPanelAccounts">
-<div id="accountsStatsGrid" class="stats-grid">
+<div id="adminAccountsStatsGrid" class="stats-grid">
 </div>
 <div class="sub-panel">
 <h3>ওয়ালেট বোনাস দিন</h3>
@@ -599,49 +599,8 @@
 <div id="adminTopupList" class="stack-list">
 </div>
 <div class="sub-panel">
-<h3>লেজার</h3>
-<div class="form-grid-4">
-<select id="accType">
-<option>আয়</option>
-<option>ব্যয়</option>
-</select>
-<select id="accKhat">
-<option value="">— খাত বাছুন —</option>
-<optgroup label="আয় — খাত">
-<option>পণ্য বিক্রয় লাভ (বিক্রয় − ক্রয়)</option>
-<option>সার্ভিস চার্জ</option>
-<option>পরিবহন চার্জ</option>
-<option>কর্মীর জরিমানা</option>
-<option>অন্যান্য আয়</option>
-</optgroup>
-<optgroup label="ব্যয় — খাত">
-<option>অফিস কেনাকাটা — চেয়ার / টেবিল / খাতা / কলম</option>
-<option>বেতন</option>
-<option>টি.এ (TA)</option>
-<option>ডি.এ (DA)</option>
-<option>বোনাস</option>
-<option>ইনসেনটিভ</option>
-<option>আপ্যায়ন খরচ</option>
-<option>বিদ্যুৎ বিল</option>
-<option>ইন্টারনেট বিল</option>
-<option>অফিস ভাড়া</option>
-<option>গোডাউন ভাড়া</option>
-<option>যানবাহন ক্রয়</option>
-<option>যানবাহন মেরামত</option>
-<option>অফিস মেরামত / সংস্কার</option>
-<option>ভ্যাট / ট্যাক্স</option>
-<option>অন্যান্য ব্যয়</option>
-</optgroup>
-</select>
-<input id="accSourceInput" placeholder="উৎস">
-<input id="accAmount" type="number" placeholder="টাকা">
-<input type="date" id="accDate">
-</div>
-<input id="accNote" placeholder="বিবরণ">
-<div class="form-grid-3" id="accStaffFields" hidden><input id="accStaffName" placeholder="কর্মীর নাম"><input id="accStaffId" placeholder="স্টাফ আইডি (যেমন: EMP-101)"><input id="accStaffPost" placeholder="পদ (যেমন: হিসাবরক্ষক)"></div><p class="muted-text" id="accStaffHint" hidden>বেতন / টি.এ / ডি.এ / বোনাস / ইনসেনটিভ — কর্মীর নাম + স্টাফ আইডি + পদ দিতে হবে (HR এর তথ্য অনুযায়ী)।</p>
-<button class="btn-primary-sm" id="accSaveBtn">লেজারে যোগ</button>
-<p id="accMsg">
-</p>
+<h3>লেজার (দেখা যাবে)</h3>
+<p class="muted-text">👀 Accounts লিখবে — Admin শুধু দেখবে। লেখার ফর্ম Accounts এর নিজের ঘরে। নিচে ফিল্টার দিয়ে লেজার দেখুন।</p>
 <div class="form-grid-2">
 <input type="date" id="accFilterDate">
 <select id="accFilterType">
@@ -701,7 +660,7 @@
 </div>
 </div>
 
-<div class="adm-panel" id="admPanelRepPay"><h3>💸 প্রতিনিধিকে পার অর্ডার টাকা দেওয়া</h3><p class="muted-text">তারিখ অনুযায়ী, পার অর্ডার প্রতি কোন প্রতিনিধিকে কত টাকা দিলেন — এখানেই লিখুন।</p><div class="form-grid-3"><select id="repPayOrder"></select><select id="repPayRep"></select><input id="repPayAmount" type="number" placeholder="টাকা"><input id="repPayMarket" placeholder="মার্কেট (প্রতিনিধির মার্কেট থেকে আসবে)"></div><div class="form-grid-2"><input type="date" id="repPayDate"><input id="repPayNote" placeholder="নোট (যেমন: বাজার বাবদ)"></div><button class="btn-primary-sm" id="repPaySaveBtn">টাকা দেওয়া সেভ</button><p id="repPayMsg" class="form-message"></p><div id="repPayList" class="stack-list"></div></div>
+<div class="adm-panel" id="admPanelRepPay"><h3>💸 প্রতিনিধিকে পার অর্ডার টাকা দেওয়া (দেখা যাবে)</h3><p class="muted-text">👀 Accounts দিবে — Admin শুধু দেখবে। দেওয়ার ফর্ম Accounts এর নিজের ঘরে।</p><div id="repPayList" class="stack-list"></div></div>
 <div class="adm-panel" id="admPanelBank"><h3>🏦 কোম্পানির ব্যাংক একাউন্ট (একাধিক)</h3><p class="muted-text">একাধিক ব্যাংক যোগ করতে পারবেন। পেমেন্টের সময় গ্রাহক এই ব্যাংকগুলো দেখবে।</p><div class="form-grid-3"><input id="bankName" placeholder="ব্যাংকের নাম"><input id="bankAccNo" placeholder="একাউন্ট নম্বর"><input id="bankBranch" placeholder="শাখা"></div><input id="bankHolder" placeholder="একাউন্টধারীর নাম"><button class="btn-primary-sm" id="bankAddBtn">ব্যাংক যোগ</button><p id="bankMsg" class="form-message"></p><div id="bankList" class="stack-list"></div></div>
 <div class="adm-panel" id="admPanelCustomers"><h3>👥 নিবন্ধিত গ্রাহক + ওয়ালেট ব্যালেন্স</h3><div id="adminCustomersList" class="stack-list"></div></div>
 <div class="adm-panel" id="admPanelPages"><h3>📄 পেজ এডিট — About / সেবা / যেভাবে কাজ করে / Contact / পরিচয় / লক্ষ্য</h3><div class="form-grid-2"><select id="sitePageKey"><option value="about">About us</option><option value="services">সেবা সমূহ</option><option value="how">যেভাবে কাজ করে</option><option value="contact">Contact us</option><option value="identity">আমাদের পরিচয়</option><option value="vision">লক্ষ্য ও ভবিষ্যৎ পরিকল্পনা</option></select><input id="sitePageTitle" placeholder="শিরোনাম"></div><textarea id="sitePageBody" placeholder="এই পেজের লেখা..." rows="4"></textarea><button class="btn-primary-sm" id="sitePageSaveBtn">পেজ সেভ</button><p id="sitePageMsg" class="form-message"></p><div id="sitePageList" class="stack-list"></div></div>
@@ -712,18 +671,62 @@
 <div id="accountsWorkspace" hidden>
 <button class="btn-danger-sm" id="accountsLogoutBtn">লগআউট</button>
 <div class="sub-panel"><h3>🔐 নিজের পাসওয়ার্ড বদলান (Accounts)</h3><div class="form-grid-2"><input id="accountsNewUser" placeholder="নতুন ইউজার"><input id="accountsNewPass" type="password" placeholder="নতুন পাসওয়ার্ড"></div><button class="btn-primary-sm" id="accountsChangePassBtn">পাসওয়ার্ড সেভ</button><p id="accountsPassMsg" class="form-message"></p></div>
-<div class="form-grid-3"><input type="date" id="accStatsFrom"><input type="date" id="accStatsTo"><button class="btn-primary-sm" id="accStatsFilterBtn">দিন / মাস দেখুন</button></div><p class="muted-text">তারিখ না দিলে সব দিনের হিসাব দেখাবে। চূড়ান্ত = শুধু “ডেলিভারি সম্পন্ন” অর্ডার। বাতিল / ঝুলে থাকা অর্ডার হিসাবে আসবে না।</p>
+<div class="adm-panel show"><h3>✍️ আয় / ব্যয় লিখুন — Accounts লিখবে</h3><p class="muted-text">খাত বাছুন → টাকা + তারিখ + বিবরণ দিন → “লেজারে যোগ” চাপুন। বেতন / টি.এ / ডি.এ / বোনাস / ইনসেনটিভ হলে কর্মীর নাম + স্টাফ আইডি + পদ দিতে হবে। লিখলেই নিচে কার্ড + রিপোর্ট সাথে সাথে বদলাবে।</p>
+<div class="form-grid-4">
+<select id="accType">
+<option>আয়</option>
+<option>ব্যয়</option>
+</select>
+<select id="accKhat">
+<option value="">— খাত বাছুন —</option>
+<optgroup label="আয় — খাত">
+<option>পণ্য বিক্রয় লাভ (বিক্রয় − ক্রয়)</option>
+<option>সার্ভিস চার্জ</option>
+<option>পরিবহন চার্জ</option>
+<option>কর্মীর জরিমানা</option>
+<option>অন্যান্য আয়</option>
+</optgroup>
+<optgroup label="ব্যয় — খাত">
+<option>অফিস কেনাকাটা — চেয়ার / টেবিল / খাতা / কলম</option>
+<option>বেতন</option>
+<option>টি.এ (TA)</option>
+<option>ডি.এ (DA)</option>
+<option>বোনাস</option>
+<option>ইনসেনটিভ</option>
+<option>আপ্যায়ন খরচ</option>
+<option>বিদ্যুৎ বিল</option>
+<option>ইন্টারনেট বিল</option>
+<option>অফিস ভাড়া</option>
+<option>গোডাউন ভাড়া</option>
+<option>যানবাহন ক্রয়</option>
+<option>যানবাহন মেরামত</option>
+<option>অফিস মেরামত / সংস্কার</option>
+<option>ভ্যাট / ট্যাক্স</option>
+<option>অন্যান্য ব্যয়</option>
+</optgroup>
+</select>
+<input id="accSourceInput" placeholder="উৎস">
+<input id="accAmount" type="number" placeholder="টাকা">
+<input type="date" id="accDate">
+</div>
+<input id="accNote" placeholder="বিবরণ">
+<div class="form-grid-3" id="accStaffFields" hidden><input id="accStaffName" placeholder="কর্মীর নাম"><input id="accStaffId" placeholder="স্টাফ আইডি (যেমন: EMP-101)"><input id="accStaffPost" placeholder="পদ (যেমন: হিসাবরক্ষক)"></div><p class="muted-text" id="accStaffHint" hidden>বেতন / টি.এ / ডি.এ / বোনাস / ইনসেনটিভ — কর্মীর নাম + স্টাফ আইডি + পদ দিতে হবে (HR এর তথ্য অনুযায়ী)।</p>
+<button class="btn-primary-sm" id="accSaveBtn">লেজারে যোগ</button>
+<p id="accMsg">
+</p></div>
+<div class="adm-panel show"><h3>💸 প্রতিনিধিকে পার অর্ডার টাকা দেওয়া — Accounts দিবে</h3><p class="muted-text">অর্ডার বাছুন → প্রতিনিধি বাছুন (মার্কেট অটো আসবে) → টাকা + তারিখ দিন → সেভ। এইটা ব্যয় না, গ্রাহকের টাকা হাত বদল।</p><div class="form-grid-3"><select id="repPayOrder"></select><select id="repPayRep"></select><input id="repPayAmount" type="number" placeholder="টাকা"><input id="repPayMarket" placeholder="মার্কেট (প্রতিনিধির মার্কেট থেকে আসবে)"></div><div class="form-grid-2"><input type="date" id="repPayDate"><input id="repPayNote" placeholder="নোট (যেমন: বাজার বাবদ)"></div><button class="btn-primary-sm" id="repPaySaveBtn">টাকা দেওয়া সেভ</button><p id="repPayMsg" class="form-message"></p></div>
+<div class="form-grid-3"><input type="date" id="accStatsFrom"><input type="date" id="accStatsTo"><button class="btn-primary-sm" id="accStatsFilterBtn">দিন / মাস দেখুন</button></div><p class="muted-text">তারিখ না দিলে সব দিনের হিসাব দেখাবে। চূড়ান্ত = শুধু “ডেলিভারি সম্পন্ন” অর্ডার। “অনুমোদনের অপেক্ষায়” / ঝুলে থাকা অর্ডার লাভে ধরা হয় না — ডেলিভারি হইলে তখন আসবে।</p>
 <div id="accountsStatsGrid" class="stats-grid"></div>
 <div class="adm-panel show"><h3>🏦 কোম্পানির পেমেন্ট তথ্য (যাচাই করা)</h3><p><b>bKash (Merchant):</b> 01911786336 (Merchant) &nbsp;|&nbsp; <b>Nagad:</b> 01911786336 &nbsp;|&nbsp; <b>Rocket:</b> 019117863367 (Check Digit 7)</p><p><b>Bank:</b> Dutch-Bangla Bank PLC &nbsp;|&nbsp; <b>হিসাবের নাম:</b> Moral Tiles City &nbsp;|&nbsp; <b>হিসাব নং:</b> 1801100373127 &nbsp;|&nbsp; <b>শাখা:</b> Satkhira</p><p class="muted-text">গ্রাহক এই নম্বর / অ্যাকাউন্টে টাকা পাঠাবে। TrxID বা ব্যাংক জমার তথ্য ছাড়া পেমেন্ট যাচাই হবে না।</p></div>
-<div class="adm-panel show"><h3>📊 দিন / মাসের সারাংশ — চূড়ান্ত অর্ডার / ডেলিভারি / মোট বিক্রয়</h3><p class="muted-text">উপরের স্ট্যাট কার্ডে দেখুন — শুধু চূড়ান্ত (বাতিল নয়) অর্ডার ধরা হয়।</p></div>
+<div class="adm-panel show"><h3>📊 দিন / মাসের সারাংশ — চূড়ান্ত অর্ডার / ডেলিভারি / মোট বিক্রয়</h3><p class="muted-text">উপরের স্ট্যাট কার্ডে দেখুন — শুধু “ডেলিভারি সম্পন্ন” অর্ডার ধরা হয়।</p></div>
 <div class="adm-panel show"><h3>👛 ওয়ালেট লেজার — জমা / খরচ + রশিদ (TrxID / ব্যাংক জমা)</h3><p class="muted-text">ওয়ালেটে টাকা ঢুকলে “জমা”, অর্ডারে কাটলে “খরচ”। প্রতিটার সাথে TrxID বা ব্যাংক জমার তথ্য + তারিখ থাকবে।</p><div class="form-grid-3"><input type="date" id="walletLedgerDate"><input id="walletLedgerTrx" placeholder="TrxID / ব্যাংক রেফারেন্স দিয়ে খুঁজুন"><button class="btn-primary-sm" id="walletLedgerFilterBtn">ফিল্টার</button></div><div id="walletLedgerList" class="stack-list"></div></div>
-<div class="adm-panel show"><h3>💰 আয় — ৪ ভাগে (পণ্য লাভ + সার্ভিস + পরিবহন + অন্যান্য)</h3><p class="muted-text">পণ্য বিক্রয় লাভ = বিক্রয়মূল্য − ক্রয়মূল্য। সার্ভিস ও পরিবহন চার্জ আলাদা। অন্যান্য আয় খাত অনুযায়ী লেজারে লিখতে হবে।</p><div id="accIncomeBreakdown" class="stack-list"></div></div>
-<div class="adm-panel show"><h3>🧾 ব্যয় — খাত অনুযায়ী (লেজারে লিখুন)</h3><p class="muted-text">অফিস কেনাকাটা / বেতন / ভাড়া / বিল / মেরামত / ভ্যাট — প্রতিটা লেজারে খাত অনুযায়ী লিখতে হবে। নিচের হিসাব / লেজার বক্সে লিখুন।</p><div id="accLedgerList2" class="stack-list"></div></div>
+<div class="adm-panel show"><h3>💰 আয় — ৪ ভাগে (পণ্য লাভ + সার্ভিস + পরিবহন + অন্যান্য)</h3><p class="muted-text">পণ্য বিক্রয় লাভ = বিক্রয়মূল্য − ক্রয়মূল্য। সার্ভিস ও পরিবহন চার্জ আলাদা। অন্যান্য আয় খাত অনুযায়ী উপরের ফর্মে লিখুন।</p><div id="accIncomeBreakdown" class="stack-list"></div></div>
+<div class="adm-panel show"><h3>🧾 ব্যয় — খাত অনুযায়ী (লেজারে লিখুন)</h3><p class="muted-text">অফিস কেনাকাটা / বেতন / ভাড়া / বিল / মেরামত / ভ্যাট — প্রতিটা লেজারে খাত অনুযায়ী লিখতে হবে। উপরের ফর্মে লিখুন।</p><div id="accLedgerList2" class="stack-list"></div></div>
 <div class="adm-panel show"><h3>💸 প্রতিনিধির হাতে গ্রাহকের টাকা — Accounts → Admin → প্রতিনিধি (ব্যয় না)</h3><p class="muted-text">এইটা ব্যয় না, গ্রাহকের টাকা হাত বদল। কাকে কত দিছি, কত দিয়ে বাজার করছে, কত ফেরত দিছে — নিচে দেখুন।</p><div id="accRepPayList" class="stack-list"></div></div>
 <div class="adm-panel show"><h3>👥 বেতন / টি.এ / ডি.এ / বোনাস / ইনসেনটিভ — নাম + স্টাফ আইডি + পদ অনুযায়ী (HR থেকে, শুধু দেখা যাবে)</h3><p class="muted-text">HR এ বেতন দিলে এইখানে নাম + আইডি + পদসহ দেখাবে। Accounts বদলাতে পারবে না।</p><div id="accPayrollList" class="stack-list"></div></div>
 <div class="adm-panel show"><h3>🏦 ব্যাংক একাউন্ট (দেখা যাবে)</h3><div id="accBankList" class="stack-list"></div></div>
 <div class="adm-panel show"><h3>📊 সেলস রিপোর্ট — দিন অনুযায়ী মোট বিক্রয়</h3><div id="accSalesReport" class="stack-list"></div></div>
-<div class="adm-panel show"><h3>📊 চূড়ান্ত রিপোর্ট — মোট আয় − মোট ব্যয় = লাভ / ক্ষতি + প্রিন্ট</h3><p class="muted-text">তারিখ বাছুন → মোট আয় (পণ্য লাভ + সার্ভিস + পরিবহন + অন্যান্য) − মোট ব্যয় = কোম্পানির লাভ।</p><div class="form-grid-3"><input type="date" id="accReportDate"><input type="date" id="accReportDateTo"><button class="btn-primary-sm" id="accReportBtn">রিপোর্ট দেখুন</button></div><div id="accFinalReport"></div><button class="btn-outline-sm" onclick="window.print()">🖨️ প্রিন্ট</button></div>
+<div class="adm-panel show"><h3>📊 চূড়ান্ত রিপোর্ট — মোট আয় − মোট ব্যয় = লাভ / ক্ষতি + প্রিন্ট</h3><p class="muted-text">শুধু “ডেলিভারি সম্পন্ন” অর্ডার ধরা হয়। তারিখ বাছুন → মোট আয় (পণ্য লাভ + সার্ভিস + পরিবহন + জরিমানা + অন্যান্য) − মোট ব্যয় = কোম্পানির লাভ।</p><div class="form-grid-3"><input type="date" id="accReportDate"><input type="date" id="accReportDateTo"><button class="btn-primary-sm" id="accReportBtn">রিপোর্ট দেখুন</button></div><div id="accFinalReport"></div><button class="btn-outline-sm" onclick="window.print()">🖨️ প্রিন্ট</button></div>
 
 </div></div>
 <div id="hrPortalBox" hidden>
@@ -1102,9 +1105,10 @@
 </div>
 <p>খুলনা বিভাগ • BBS লোকেশন • স্বচ্ছ হিসাব</p>
 </footer>
-<script src="locations.js?v=14">
+<script src="locations.js?v=17">
 </script>
-<script type="module" src="app.js?v=14">
+<script type="module" src="app.js?v=17">
 </script>
 </body>
 </html>
+
