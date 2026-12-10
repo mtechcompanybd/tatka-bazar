@@ -1,6 +1,6 @@
-/* Tatka Bazar sw.js | v14 — Accounts পূর্ণ (ওয়ালেট লেজার + পেমেন্ট তথ্য + চূড়ান্ত রিপোর্ট) */
-/* কাজ: পুরানো ক্যাশ মুছে নতুন ফাইল দেখানো। index + app বদলালেই এই ফাইলের v14 বদলাতে হবে। */
-const CACHE_NAME = 'tatka-bazar-v14';
+/* Tatka Bazar sw.js | v17 — Accounts পূর্ণ (ওয়ালেট লেজার + পেমেন্ট তথ্য + চূড়ান্ত রিপোর্ট) */
+/* কাজ: পুরানো ক্যাশ মুছে নতুন ফাইল দেখানো। index + app বদলালেই এই ফাইলের v17 বদলাতে হবে। */
+const CACHE_NAME = 'tatka-bazar-v17';
 const FILES_TO_CACHE = [
   './',
   './index.html',
