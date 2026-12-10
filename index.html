@@ -20,7 +20,7 @@
 <div class="header-inner single-header">
 <div class="brand" id="brandHomeBtn">
 <div class="brand-logo-wrap">
-<div class="brand-logo">তা</div>
+<img src="logo.svg" alt="টাটকা বাজার" class="brand-logo-img" onerror="this.outerHTML='<div class=\'brand-logo\'>তা</div>'">
 </div>
 <div class="brand-text">
 <strong>টাটকা বাজার</strong>
@@ -397,8 +397,9 @@
 </div>
 <div class="portal-tabs">
 <button class="ptab active" id="portalTabRep">🛒 বাজার প্রতিনিধি</button>
-<button class="ptab" id="portalTabOffice">🏢 অফিস ও হিসাব</button>
-<button class="ptab" id="portalTabHR">👥 HR</button>
+<button class="ptab" id="portalTabAdmin">👑 Admin</button>
+<button class="ptab" id="portalTabAccounts">💰 Accounts</button>
+<button class="ptab" id="portalTabHR">👥 HR Department</button>
 </div>
 <div id="repPortalBox">
 <div id="repAuthBox">
@@ -466,15 +467,17 @@
 </div>
 </div>
 <div id="officePortalBox" hidden>
-<p class="muted-text">অফিস ও হিসাব: অ্যাডমিন + অ্যাকাউন্টস + সেটিংস। অ্যাডমিন পিন দিয়ে ঢুকুন।</p>
+<p class="muted-text">👑 Admin ঘর — শুধু Admin এর কাজ। Accounts / HR এর কাজ এখানে দেখাবে না।</p>
 <div id="adminAuthBox">
-<input id="adminPinInput" type="password" placeholder="অ্যাডমিন পিন (ডিফল্ট 1234)">
+<input id="adminUserInput" placeholder="Admin ইউজার (ডিফল্ট admin)">
+<input id="adminPassInput" type="password" placeholder="Admin পাসওয়ার্ড (ডিফল্ট 1234)">
 <button class="btn-primary-lg" id="adminLoginBtn">অফিসে ঢুকুন</button>
 <p id="adminLoginMsg" class="form-message">
 </p>
 </div>
 <div id="adminWorkspace" hidden>
 <button class="btn-danger-sm" id="adminLogoutBtn">লগআউট</button>
+<div class="sub-panel"><h3>🔐 নিজের পাসওয়ার্ড বদলান (Admin)</h3><div class="form-grid-2"><input id="adminNewUser" placeholder="নতুন ইউজার"><input id="adminNewPass" type="password" placeholder="নতুন পাসওয়ার্ড"></div><button class="btn-primary-sm" id="adminChangePassBtn">পাসওয়ার্ড সেভ</button><p id="adminPassMsg" class="form-message"></p></div>
 <div id="adminStatsGrid" class="stats-grid">
 </div>
 <div class="admin-subtabs">
@@ -485,6 +488,10 @@
 <button class="asub" id="admTabBiz">ব্যবসায়ী</button>
 <button class="asub" id="admTabAccounts">হিসাব</button>
 <button class="asub" id="admTabComplaints">অভিযোগ</button>
+<button class="asub" id="admTabRepPay">প্রতিনিধিকে টাকা</button>
+<button class="asub" id="admTabBank">ব্যাংক একাউন্ট</button>
+<button class="asub" id="admTabCustomers">গ্রাহক + ওয়ালেট</button>
+<button class="asub" id="admTabPages">পেজ এডিট</button>
 <button class="asub" id="admTabSettings">সেটিংস</button>
 </div>
 <div class="adm-panel show" id="admPanelOrders">
@@ -664,7 +671,30 @@
 </div>
 </div>
 </div>
+
+<div class="adm-panel" id="admPanelRepPay"><h3>💸 প্রতিনিধিকে পার অর্ডার টাকা দেওয়া</h3><p class="muted-text">তারিখ অনুযায়ী, পার অর্ডার প্রতি কোন প্রতিনিধিকে কত টাকা দিলেন — এখানেই লিখুন।</p><div class="form-grid-3"><select id="repPayOrder"></select><select id="repPayRep"></select><input id="repPayAmount" type="number" placeholder="টাকা"></div><div class="form-grid-2"><input type="date" id="repPayDate"><input id="repPayNote" placeholder="নোট (যেমন: বাজার বাবদ)"></div><button class="btn-primary-sm" id="repPaySaveBtn">টাকা দেওয়া সেভ</button><p id="repPayMsg" class="form-message"></p><div id="repPayList" class="stack-list"></div></div>
+<div class="adm-panel" id="admPanelBank"><h3>🏦 কোম্পানির ব্যাংক একাউন্ট (একাধিক)</h3><p class="muted-text">একাধিক ব্যাংক যোগ করতে পারবেন। পেমেন্টের সময় গ্রাহক এই ব্যাংকগুলো দেখবে।</p><div class="form-grid-3"><input id="bankName" placeholder="ব্যাংকের নাম"><input id="bankAccNo" placeholder="একাউন্ট নম্বর"><input id="bankBranch" placeholder="শাখা"></div><input id="bankHolder" placeholder="একাউন্টধারীর নাম"><button class="btn-primary-sm" id="bankAddBtn">ব্যাংক যোগ</button><p id="bankMsg" class="form-message"></p><div id="bankList" class="stack-list"></div></div>
+<div class="adm-panel" id="admPanelCustomers"><h3>👥 নিবন্ধিত গ্রাহক + ওয়ালেট ব্যালেন্স</h3><div id="adminCustomersList" class="stack-list"></div></div>
+<div class="adm-panel" id="admPanelPages"><h3>📄 পেজ এডিট — About / সেবা / যেভাবে কাজ করে / Contact / পরিচয় / লক্ষ্য</h3><div class="form-grid-2"><select id="sitePageKey"><option value="about">About us</option><option value="services">সেবা সমূহ</option><option value="how">যেভাবে কাজ করে</option><option value="contact">Contact us</option><option value="identity">আমাদের পরিচয়</option><option value="vision">লক্ষ্য ও ভবিষ্যৎ পরিকল্পনা</option></select><input id="sitePageTitle" placeholder="শিরোনাম"></div><textarea id="sitePageBody" placeholder="এই পেজের লেখা..." rows="4"></textarea><button class="btn-primary-sm" id="sitePageSaveBtn">পেজ সেভ</button><p id="sitePageMsg" class="form-message"></p><div id="sitePageList" class="stack-list"></div></div>
+
+<div id="accountsPortalBox" hidden>
+<p class="muted-text">💰 Accounts ঘর — শুধু Accounts এর কাজ। পণ্য / প্রতিনিধি / HR এখানে দেখাবে না।</p>
+<div id="accountsAuthBox"><input id="accountsUserInput" placeholder="Accounts ইউজার (ডিফল্ট accounts)"><input id="accountsPassInput" type="password" placeholder="Accounts পাসওয়ার্ড (ডিফল্ট 1234)"><button class="btn-primary-lg" id="accountsLoginBtn">Accounts এ ঢুকুন</button><p id="accountsLoginMsg" class="form-message"></p></div>
+<div id="accountsWorkspace" hidden>
+<button class="btn-danger-sm" id="accountsLogoutBtn">লগআউট</button>
+<div class="sub-panel"><h3>🔐 নিজের পাসওয়ার্ড বদলান (Accounts)</h3><div class="form-grid-2"><input id="accountsNewUser" placeholder="নতুন ইউজার"><input id="accountsNewPass" type="password" placeholder="নতুন পাসওয়ার্ড"></div><button class="btn-primary-sm" id="accountsChangePassBtn">পাসওয়ার্ড সেভ</button><p id="accountsPassMsg" class="form-message"></p></div>
+<div id="accountsStatsGrid" class="stats-grid"></div>
+<div class="sub-panel"><h3>🧾 হিসাব / লেজার</h3><div id="accLedgerList2" class="stack-list"></div></div>
+<div class="sub-panel"><h3>💸 প্রতিনিধিকে দেওয়া টাকা (দেখা যাবে, বদলানো যাবে না)</h3><div id="accRepPayList" class="stack-list"></div></div>
+<div class="sub-panel"><h3>🏦 ব্যাংক একাউন্ট (দেখা যাবে)</h3><div id="accBankList" class="stack-list"></div></div>
+<div class="sub-panel"><h3>📊 সেলস রিপোর্ট</h3><div id="accSalesReport" class="stack-list"></div></div>
+</div></div>
 <div id="hrPortalBox" hidden>
+<p class="muted-text">👥 HR Department ঘর — শুধু HR এর কাজ। পিন ছাড়া বেতন দেখা যাবে না।</p>
+<div id="hrAuthBox"><input id="hrUserInput" placeholder="HR ইউজার (ডিফল্ট hr)"><input id="hrPassInput" type="password" placeholder="HR পাসওয়ার্ড (ডিফল্ট 1234)"><button class="btn-primary-lg" id="hrLoginBtn">HR এ ঢুকুন</button><p id="hrLoginMsg" class="form-message"></p></div>
+<div id="hrWorkspace" hidden><button class="btn-danger-sm" id="hrLogoutBtn">লগআউট</button>
+<div class="sub-panel"><h3>🔐 নিজের পাসওয়ার্ড বদলান (HR)</h3><div class="form-grid-2"><input id="hrNewUser" placeholder="নতুন ইউজার"><input id="hrNewPass" type="password" placeholder="নতুন পাসওয়ার্ড"></div><button class="btn-primary-sm" id="hrChangePassBtn">পাসওয়ার্ড সেভ</button><p id="hrPassMsg" class="form-message"></p></div>
+<div class="sub-panel"><h3>🗓️ ছুটি ও ইনসেনটিভ</h3><p class="muted-text">ছুটি: মাসে ১ দিন, সর্বোচ্চ জমা ১২ দিন, না নিলে টাকা। ইনসেনটিভ: লাভের ৫% — মোট বিক্রয় + ডেলিভারি + নতুন কাস্টমার অনুযায়ী, পরের মাসে আলাদাভাবে।</p><div class="form-grid-3"><select id="leaveEmp"></select><input type="date" id="leaveDate"><select id="leaveType"><option>ছুটি নিলো</option><option>ছুটি জমা</option></select></div><button class="btn-primary-sm" id="leaveSaveBtn">ছুটি সেভ</button><p id="leaveMsg" class="form-message"></p><div id="leaveList" class="stack-list"></div><h4>ইনসেনটিভ হিসাব</h4><div class="form-grid-3"><select id="incEmp"></select><input type="month" id="incMonth"><input id="incProfit" type="number" placeholder="ঐ মাসে ঐ কর্মীর লাভ"></div><button class="btn-primary-sm" id="incCalcBtn">৫% হিসাব করুন</button><p id="incMsg" class="form-message"></p><div id="incList" class="stack-list"></div></div>
 <p class="muted-text">HR: কর্মী, হাজিরা, বেতন, ছুটি ও ইনসেনটিভ। ছুটি: মাসে ১ দিন, সর্বোচ্চ জমা ১২ দিন, না নিলে টাকা। ইনসেনটিভ: মোট বিক্রয় + ডেলিভারি + নতুন কাস্টমার অনুযায়ী লাভের ৫%।</p>
 <div id="hrStatsGrid" class="stats-grid">
 </div>
@@ -762,6 +792,7 @@
 </div>
 <h3>বেতন ইতিহাস</h3>
 <div id="hrPayrollHistory" class="stack-list">
+</div>
 </div>
 </div>
 </div>
