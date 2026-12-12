@@ -787,3 +787,80 @@ setInterval(renderApprovalQueues, 3000);
   document.addEventListener("DOMContentLoaded", function(){ setTimeout(lockReset, 800); });
   setInterval(lockReset, 2000);
 })();
+/* ===== Tatka Bazar - CEO APPROVAL BUTTON v27 ===== */
+/* সমস্যা: #5 Maria-র ছুটিতে এখন "Admin যাচাই করেছে - CEO অনুমোদন বাকি" লেখা, */
+/* কিন্তু পাশে এখনো "Admin যাচাই" বাটন। আবার ওটায় চাপলে ভুল হবে। এখানে CEO-র বাটন লাগবে। */
+/* এই ব্লকটা app.js-এর একদম শেষে Paste করো। */
+(function(){
+  function setCeoApproved(card){
+    // card থেকে কর্মী + তারিখ চিনে tb_hr_approvals_v3-তে খুঁজো
+    const txt = card.textContent || "";
+    const nameM = txt.match(/Maria Sultana|([A-Za-z\u0980-\u09FF ]+?)\s*\(EMP-/);
+    const empName = nameM ? nameM[0].replace(/\s*\(EMP-.*$/,"").trim() : "";
+    const dateM = txt.match(/202\d-\d\d-\d\d/);
+    const dateStr = dateM ? dateM[0] : "";
+    let saved = false;
+    try{
+      const keys = ["tb_hr_approvals_v3","tb_hr_approvals","tb_approvals_v3"];
+      keys.forEach(function(key){
+        try{
+          const arr = JSON.parse(localStorage.getItem(key) || "[]");
+          if(!Array.isArray(arr)) return;
+          let changed = false;
+          arr.forEach(function(o){
+            if(!o || typeof o !== "object") return;
+            const oTxt = JSON.stringify(o);
+            const matchName = !empName || oTxt.indexOf(empName) !== -1 || (o.empName && String(o.empName).indexOf(empName) !== -1);
+            const matchDate = !dateStr || oTxt.indexOf(dateStr) !== -1;
+            const isCeoPending = /CEO অনুমোদন বাকি/.test(oTxt);
+            if(matchName && matchDate && isCeoPending){
+              if("status" in o) o.status = "CEO অনুমোদন করেছে - Accounts পেমেন্ট বাকি";
+              if("stage" in o) o.stage = "CEO অনুমোদন করেছে - Accounts পেমেন্ট বাকি";
+              if("state" in o) o.state = "CEO অনুমোদন করেছে - Accounts পেমেন্ট বাকি";
+              o.ceoApproved = true; o.ceoApprovedAt = new Date().toISOString().slice(0,10);
+              o._ceoNote = "CEO অনুমোদন করেছে - Accounts পেমেন্ট বাকি";
+              changed = true;
+            }
+          });
+          if(changed){ localStorage.setItem(key, JSON.stringify(arr)); try{ if(typeof DB !== "undefined" && DB.set) DB.set(key, arr); }catch(e){} saved = true; }
+        }catch(e){}
+      });
+    }catch(e){}
+    return saved;
+  }
+  function patchApprovalCards(){
+    const panel = document.getElementById("admPanelApproval");
+    if(!panel) return;
+    panel.querySelectorAll(".item-row-card").forEach(function(card){
+      const txt = card.textContent || "";
+      const isCeoPending = /CEO অনুমোদন বাকি/.test(txt);
+      if(!isCeoPending) return;
+      // Admin বাটন লুকাও - আবার যাচাই যাতে না হয়
+      card.querySelectorAll("button").forEach(function(b){
+        if(/Admin যাচাই/.test(b.textContent||"")) b.style.display = "none";
+      });
+      if(card.querySelector("[data-ceo-approve]")) return;
+      const btnRow = card.querySelector(".btn-row") || card;
+      const btn = document.createElement("button");
+      btn.className = "btn-primary-sm"; btn.setAttribute("data-ceo-approve","1");
+      btn.textContent = "👑 CEO অনুমোদন (সুমাইয়া)";
+      btn.style.background = "#7c3aed";
+      btn.onclick = function(){
+        if(!confirm("CEO (সুমাইয়া) হিসেবে এই ছুটি অনুমোদন করবেন?")) return;
+        setCeoApproved(card);
+        alert("👑 CEO অনুমোদন হয়ে গেছে। এখন Accounts পেমেন্ট বাকি।");
+        // পেজ রিফ্রেশ না করে লেখাটা আপডেট করো
+        try{
+          const p = card.querySelector("p"); if(p) p.textContent = p.textContent.replace(/CEO অনুমোদন বাকি/g, "CEO অনুমোদন করেছে - Accounts পেমেন্ট বাকি");
+        }catch(e){}
+        btn.style.display = "none";
+      };
+      btnRow.appendChild(btn);
+    });
+  }
+  document.addEventListener("click", function(ev){
+    if(ev.target && ev.target.id === "admTabApproval") setTimeout(patchApprovalCards, 600);
+  });
+  setInterval(patchApprovalCards, 1500);
+  document.addEventListener("DOMContentLoaded", function(){ setTimeout(patchApprovalCards, 1000); });
+})();
