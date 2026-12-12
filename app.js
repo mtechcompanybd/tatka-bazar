@@ -565,3 +565,121 @@ setInterval(renderApprovalQueues, 3000);
   document.addEventListener("DOMContentLoaded", function(){ fillEmptySelects(); setInterval(fillEmptySelects, 1500); });
   setInterval(fillEmptySelects, 1500);
 })();
+/* ===== Tatka Bazar - ADMIN APPROVAL TAB v25 ===== */
+/* সমস্যা: HR থেকে ছুটি "Admin যাচাই বাকি" হয়ে যায়, কিন্তু Admin-এ যাচাই করার কোনো ঘর / বাটনই নাই। */
+/* এই ব্লকটা app.js-এর একদম শেষে Paste করো। এটা Admin-এ নতুন "✅ অনুমোদন" ট্যাব বানাবে। */
+/* ⚠️ সেটিংসের লাল "সব ডেটা রিসেট" বাটনে চাপ দিও না - ওটা সব ডেটা মুছে ফেলবে। */
+(function(){
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  // সব localStorage থেকে অনুমোদনের আইটেম খুঁজো
+  function collectApprovals(){
+    const items = [];
+    for(let i=0;i<localStorage.length;i++){
+      const key = localStorage.key(i);
+      if(!key) continue;
+      try{
+        const val = JSON.parse(localStorage.getItem(key));
+        if(!Array.isArray(val)) continue;
+        val.forEach(function(o, idx){
+          if(!o || typeof o !== "object") return;
+          const txt = JSON.stringify(o);
+          if(/যাচাই|অনুমোদন|approv|leave|ছুটি|incentive|ইনসেনটিভ|withdraw|salary|বেতন/i.test(txt)){
+            items.push({ key: key, idx: idx, obj: o });
+          }
+        });
+      }catch(e){}
+    }
+    // HR পেজে দেখানো লিস্ট থেকেও নাও (DOM fallback) - যদি storage-এ না থাকে
+    if(!items.length){
+      document.querySelectorAll("*").forEach(function(el){
+        if(el.children.length) return;
+        const t = (el.textContent||"");
+        if(/Admin যাচাই বাকি/.test(t) && /ছুটি|বেতন|ইনসেনটিভ|Owner/.test(t)){
+          items.push({ key: "DOM", idx: items.length, obj: { title: t.trim().slice(0,200), status: "HR পাঠিয়েছে - Admin যাচাই বাকি" } });
+        }
+      });
+    }
+    return items;
+  }
+  function isPendingAdmin(o){
+    const txt = JSON.stringify(o);
+    return /Admin যাচাই বাকি|admin_pending|pending_admin|HR পাঠিয়েছে/.test(txt) && !/CEO অনুমোদন বাকি|Admin যাচাই করেছে/.test(txt);
+  }
+  function setStage(item, newStatus){
+    if(item.key === "DOM"){ alert("এই আইটেমটা পুরানো ভাবে সেভ হয়েছিল। নতুন ছুটি পাঠালে এখান থেকে যাচাই করা যাবে।"); return; }
+    try{
+      const arr = JSON.parse(localStorage.getItem(item.key)) || [];
+      const o = arr[item.idx]; if(!o) return;
+      // স্ট্যাটাস ফিল্ডগুলো আপডেট করো (লাইভ কোড যেই নামে রাখুক)
+      if("status" in o) o.status = newStatus;
+      if("stage" in o) o.stage = newStatus;
+      if("state" in o) o.state = newStatus;
+      o.adminVerified = true; o.adminVerifiedAt = new Date().toISOString().slice(0,10);
+      o._adminNote = "Admin যাচাই করেছে - CEO অনুমোদন বাকি";
+      arr[item.idx] = o;
+      localStorage.setItem(item.key, JSON.stringify(arr));
+      try{ if(typeof DB !== "undefined" && DB.set) DB.set(item.key, arr); }catch(e){}
+    }catch(e){}
+  }
+  function renderApprovalPanel(){
+    const box = document.getElementById("admPanelApproval");
+    if(!box) return;
+    const all = collectApprovals();
+    const pending = all.filter(function(it){ return isPendingAdmin(it.obj); });
+    const done = all.filter(function(it){ return !isPendingAdmin(it.obj); });
+    let html = '<h3>✅ অনুমোদন — Admin যাচাই</h3>';
+    html += '<p class="muted-text">HR পাঠিয়েছে → Admin যাচাই → CEO অনুমোদন → Accounts পেমেন্ট</p>';
+    if(!pending.length){
+      html += '<p class="muted-text">Admin যাচাই বাকি এমন কিছু নেই। (HR থেকে নতুন ছুটি / বেতন / ইনসেনটিভ পাঠালে এখানে আসবে)</p>';
+    } else {
+      html += pending.map(function(it, i){
+        const o = it.obj;
+        const title = o.title || o.type || o.kind || "অনুমোদন";
+        const emp = o.empName || o.employee || o.name || "";
+        const date = o.date || o.leaveDate || o.createdAt || "";
+        return '<div class="item-row-card" data-appr="'+i+'"><p><b>'+esc(title)+'</b> — '+esc(emp)+'</p><p>'+esc(date)+' • '+(o.note||o.reason||o.detail||"")+'</p><p class="muted-text">'+esc(JSON.stringify(o).slice(0,160))+'</p><div class="btn-row"><button class="btn-primary-sm" data-verify="'+i+'">✅ Admin যাচাই</button><button class="btn-danger-sm" data-reject="'+i+'">❌ বাতিল</button></div></div>';
+      }).join("");
+    }
+    if(done.length) html += '<h4>আগেরগুলো</h4><p class="muted-text">'+done.length+'টি আইটেম (যাচাই হয়ে গেছে / অন্য ধাপে আছে)</p>';
+    box.innerHTML = html;
+    box.querySelectorAll("[data-verify]").forEach(function(btn){
+      btn.onclick = function(){ const it = pending[Number(btn.dataset.verify)]; setStage(it, "Admin যাচাই করেছে - CEO অনুমোদন বাকি"); alert("✅ Admin যাচাই হয়ে গেছে। এখন CEO অনুমোদন বাকি।"); renderApprovalPanel(); };
+    });
+    box.querySelectorAll("[data-reject]").forEach(function(btn){
+      btn.onclick = function(){ if(!confirm("বাতিল করবেন?")) return; const it = pending[Number(btn.dataset.reject)]; setStage(it, "Admin বাতিল করেছে"); renderApprovalPanel(); };
+    });
+  }
+  function buildTab(){
+    // Admin-এর ট্যাবের লাইন খুঁজো (অর্ডার / পার্সেল / ... / সেটিংস যেখানে আছে)
+    const settingsTab = document.getElementById("admTabSettings");
+    if(!settingsTab) return false;
+    if(document.getElementById("admTabApproval")) { renderApprovalPanel(); return true; }
+    // নতুন ট্যাব বাটন
+    const btn = document.createElement("button");
+    btn.className = "asub"; btn.id = "admTabApproval"; btn.textContent = "✅ অনুমোদন";
+    settingsTab.parentNode.insertBefore(btn, settingsTab.nextSibling);
+    // নতুন প্যানেল
+    const settingsPanel = document.getElementById("admPanelSettings");
+    const panel = document.createElement("div");
+    panel.className = "adm-panel"; panel.id = "admPanelApproval";
+    if(settingsPanel && settingsPanel.parentNode) settingsPanel.parentNode.insertBefore(panel, settingsPanel.nextSibling);
+    else document.body.appendChild(panel);
+    // ক্লিক করলে এই প্যানেল দেখাও, বাকিগুলো লুকাও
+    btn.addEventListener("click", function(){
+      document.querySelectorAll(".asub").forEach(function(b){ b.classList.toggle("active", b===btn); });
+      document.querySelectorAll(".adm-panel").forEach(function(p){ p.classList.toggle("show", p===panel); });
+      renderApprovalPanel();
+    });
+    // পুরানো ট্যাবগুলো চাপলে অনুমোদন প্যানেল লুকাও
+    document.querySelectorAll(".asub").forEach(function(b){
+      if(b===btn) return;
+      b.addEventListener("click", function(){ panel.classList.remove("show"); });
+    });
+    renderApprovalPanel();
+    return true;
+  }
+  document.addEventListener("DOMContentLoaded", function(){ setTimeout(buildTab, 800); setTimeout(buildTab, 2500); });
+  setTimeout(buildTab, 1000); setTimeout(buildTab, 3000);
+  // Admin লগইন হলেই ট্যাবটা বানাও
+  document.addEventListener("click", function(ev){ if(ev.target && ev.target.id==="adminLoginBtn") setTimeout(buildTab, 1000); });
+})();
