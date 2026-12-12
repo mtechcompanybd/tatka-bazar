@@ -1177,3 +1177,28 @@ setInterval(renderApprovalQueues, 3000);
     if(btn && btn.onclick) btn.onclick = null;
   }, 1000);
 })();
+/* ===== Tatka Bazar - CEO PIN ONLY 9999 v41 ===== */
+/* এখন থেকে CEO-তে শুধু 9999 চলবে, 1234 চলবে না। */
+/* কারণ: v39-এর নিয়ম হলো 9999 অথবা সেভ করা PIN — দুইটাই চলে। v40 সেভ করা PIN-টাকে 1234 করে দিয়েছিল। */
+/* এই v41 সেভ করা PIN-টাকে 9999 করে দিবে, আর 9999-এ আটকে রাখবে। ফলে 1234 দিলে আর ঢুকবে না। */
+/* 1234 থাকবে শুধু Admin / প্রতিনিধির জন্য — CEO-র জন্য শুধু 9999। */
+/* এই ব্লকটা app.js-এর একদম শেষে, v39 / v40-এর পরে Paste করো। */
+/* (v40 Paste না করে থাকলে তাও সমস্যা নাই — v41 একাই কাজ করবে।) */
+(function(){
+  function lockTo9999(){
+    try{
+      if(String(localStorage.getItem("tb_ceo_pin") || "") !== "9999"){
+        localStorage.setItem("tb_ceo_pin", "9999");
+      }
+    }catch(e){}
+    try{
+      var input = document.getElementById("ceoPinInput");
+      if(input) input.placeholder = "CEO PIN (9999)";
+    }catch(e){}
+  }
+  lockTo9999();
+  setTimeout(lockTo9999, 1000);
+  setTimeout(lockTo9999, 3000);
+  /* কেউ আবার সেভ করা PIN বদলে দিলে ১ সেকেন্ড পরপর 9999-এ ফিরিয়ে আনো */
+  setInterval(lockTo9999, 1000);
+})();
