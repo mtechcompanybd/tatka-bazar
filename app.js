@@ -442,3 +442,73 @@ setInterval(renderApprovalQueues, 3000);
   setTimeout(wire4Tabs, 1000);
   setTimeout(wire4Tabs, 3000);
 })();
+/* ===== Tatka Bazar - HR TAB FIX v23 ===== */
+/* সমস্যা: HR চাপলে খালি পেজ আসে। কারণ v22-এর ফিক্স HR প্যানেল খুঁজতে গিয়ে ভুল div লুকিয়ে ফেলছে। */
+/* এই ব্লকটা app.js-এর একদম শেষে Paste করো। এটা HR বাটনের পুরানো তার খুলে নতুন করে লাগাবে। */
+(function(){
+  function unhideChain(elm){
+    let n = elm;
+    while(n && n !== document.body){
+      if(n.hidden) n.hidden = false;
+      if(n.style && n.style.display === "none") n.style.display = "";
+      n = n.parentElement;
+    }
+  }
+  function findHRButton(){
+    const btns = Array.from(document.querySelectorAll("button"));
+    // অফিস পোর্টালের ভিতরের HR বাটনটাই নিবো, অন্য HR লেখা বাটন না
+    return btns.find(b => (b.textContent||"").trim() === "HR");
+  }
+  function findHRPanel(){
+    // 1) পরিচিত ID দিয়ে
+    const ids = ["hrPortalBox","hrPanel","panelHR","hrTabContent","hrSection","hrBox","hrPortal"];
+    for(const id of ids){
+      const e = document.getElementById(id);
+      if(e) return e;
+    }
+    // 2) HR-এর ভিতরের আসল জিনিস দিয়ে: কর্মী লিস্ট / কর্মী সেভ বাটন যেই div-এ আছে
+    const anchor = document.getElementById("hrEmployeeList") || document.getElementById("hrSaveBtn") || document.getElementById("hrStatsGrid");
+    if(anchor){
+      // anchor থেকে উপরে উঠে প্রথম বড় section/div যেটা লুকানো থাকতে পারে
+      let n = anchor;
+      for(let i=0;i<6 && n.parentElement;i++){ n = n.parentElement; if(n.tagName==="SECTION" || n.id) break; }
+      return n;
+    }
+    return null;
+  }
+  function fixHR(){
+    const btn = findHRButton();
+    if(!btn) return false;
+    // পুরানো listener মুছে ফেলো: বাটনটা clone করে বদলে দাও (পুরানো v22-এর তার কেটে যাবে)
+    if(!btn.dataset.tbHr23){
+      const fresh = btn.cloneNode(true);
+      fresh.dataset.tbHr23 = "1";
+      // clone করলে পুরানো dataset.tb4wired মুছে যায়, তাই নতুন তার পরিষ্কার
+      btn.parentNode.replaceChild(fresh, btn);
+      fresh.addEventListener("click", function(ev){
+        ev.preventDefault(); ev.stopPropagation();
+        // অন্য ৩টা ঘর লুকাও
+        ["repPortalBox","officePortalBox"].forEach(function(id){
+          const e = document.getElementById(id); if(e) e.hidden = true;
+        });
+        // HR ঘরটা + তার উপরের সব লুকানো div খুলে দাও
+        const panel = findHRPanel();
+        if(panel) unhideChain(panel);
+        const hrBox = document.getElementById("hrPortalBox");
+        if(hrBox) hrBox.hidden = false;
+        // HR-এর ডেটা আবার আঁকো
+        try{ if(typeof renderAdminHR === "function") renderAdminHR(); }catch(e){}
+        try{ if(typeof renderApprovalQueues === "function") renderApprovalQueues(); }catch(e){}
+        // চোখের সামনে আনো
+        setTimeout(function(){
+          const target = panel || hrBox || document.getElementById("hrEmployeeList");
+          if(target && target.scrollIntoView) target.scrollIntoView({behavior:"smooth", block:"start"});
+        }, 80);
+      });
+    }
+    return true;
+  }
+  document.addEventListener("DOMContentLoaded", function(){ fixHR(); setTimeout(fixHR, 1500); setTimeout(fixHR, 3000); });
+  setTimeout(fixHR, 1000);
+  setTimeout(fixHR, 3000);
+})();
