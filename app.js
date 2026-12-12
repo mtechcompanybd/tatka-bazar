@@ -360,3 +360,85 @@ onClick("hrAdjSaveBtn", () => {
 });
 renderApprovalQueues();
 setInterval(renderApprovalQueues, 3000);
+/* ===== Tatka Bazar - 4-TAB FIX v22 : প্রতিনিধি / Admin / Accounts / HR ===== */
+/* কারণ: লাইভ index.html-এ ৪টা ট্যাব (নতুন UI), কিন্তু app.js-এ এখনো পুরানো ৩-ট্যাবের কোড। */
+/* তাই Accounts + HR বাটনে কোনো wire নাই - চাপলে কিছু হয় না। এই ব্লকটা app.js-এর একদম শেষে Paste করো। */
+(function(){
+  function el(id){ return document.getElementById(id); }
+  function hide(elm){ if(elm) elm.hidden = true; }
+  function show(elm){ if(elm) elm.hidden = false; }
+  function byText(tag, txt){
+    return Array.from(document.querySelectorAll(tag)).find(e => (e.textContent||"").trim() === txt);
+  }
+  function findPanelByHeading(txt){
+    // যে div-এর ভিতরে এই লেখা আছে, তার সবচেয়ে কাছের বড় section/div
+    const all = Array.from(document.querySelectorAll("div,section"));
+    for(const d of all){
+      const h = d.querySelector("h1,h2,h3,h4");
+      if(h && (h.textContent||"").trim().indexOf(txt) >= 0) return d;
+    }
+    return null;
+  }
+  function wire4Tabs(){
+    // 1) অফিস পোর্টালের ৪টা বাটন খুঁজো - ID না মিললেও Text দিয়ে পাবো
+    const tabs = {};
+    ["প্রতিনিধি","Admin","Accounts","HR"].forEach(function(name){
+      let b = el("tab"+name) || el("officeTab"+name) || el("portalTab"+name) || byText("button", name);
+      if(b) tabs[name] = b;
+    });
+    if(!tabs["Accounts"] && !tabs["HR"]) return false;
+    // 2) প্যানেল খুঁজো - নতুন ID থাকলে সেটা, না থাকলে পুরানো ID / heading দিয়ে
+    const panels = {
+      "প্রতিনিধি": el("repPortalBox") || el("repPanel") || el("panelRep") || findPanelByHeading("নিজের হাজিরা"),
+      "Admin": el("adminPanel") || el("panelAdmin") || el("adminPortalBox") || el("officePortalBox") || findPanelByHeading("Admin লগইন"),
+      "Accounts": el("accountsPanel") || el("panelAccounts") || el("accountsPortalBox") || el("admPanelAccounts") || findPanelByHeading("Accounts"),
+      "HR": el("hrPortalBox") || el("hrPanel") || el("panelHR") || findPanelByHeading("HR")
+    };
+    function showTab(name){
+      Object.keys(panels).forEach(function(k){
+        const p = panels[k];
+        if(!p) return;
+        // Admin/Accounts দুইটাই officePortalBox-এর ভিতরে থাকলে, ভিতরের sub-panel দিয়ে বদলাও
+        if(k === name) show(p); else if(panels[k] !== panels[name]) hide(p);
+      });
+      // পুরানো HR box থাকলে সেটাও সামলাও
+      const hrBox = el("hrPortalBox");
+      if(hrBox) hrBox.hidden = (name !== "HR");
+      const repBox = el("repPortalBox");
+      if(repBox) repBox.hidden = (name !== "প্রতিনিধি");
+      const offBox = el("officePortalBox");
+      if(offBox) offBox.hidden = (name !== "Admin" && name !== "Accounts");
+      // Accounts চাপলে: Admin workspace-এর ভিতরে হিসাব ট্যাবটা খুলে দাও (পুরানো UI-তে হিসাব ওখানেই)
+      if(name === "Accounts"){
+        try{
+          const accTab = el("admTabAccounts");
+          if(accTab && !adminLoggedIn){
+            // Admin লগইন না থাকলে লগইন বক্স দেখাবে, ট্যাব চাপলে কাজ হবে না - তাই আগে লগইন করতে বলো
+            const msg = el("adminLoginMsg");
+            if(msg) msg.textContent = "আগে Admin PIN দিয়ে লগইন করুন, তারপর হিসাব দেখতে পারবেন।";
+          }
+          if(accTab && adminLoggedIn) accTab.click();
+        }catch(e){}
+      }
+      if(name === "HR"){ try{ if(typeof renderAdminHR === "function") renderAdminHR(); }catch(e){} }
+      if(name === "Accounts"){ try{ if(typeof renderAdminAccounts === "function") renderAdminAccounts(); }catch(e){} }
+      // বাটনের active রঙ
+      Object.keys(tabs).forEach(function(k){ if(tabs[k]) tabs[k].classList.toggle("active", k === name); });
+      // প্যানেলটা চোখের সামনে আনো
+      const target = panels[name];
+      if(target && target.scrollIntoView) setTimeout(function(){ target.scrollIntoView({behavior:"smooth", block:"start"}); }, 50);
+    }
+    Object.keys(tabs).forEach(function(name){
+      const b = tabs[name];
+      if(b && !b.dataset.tb4wired){
+        b.dataset.tb4wired = "1";
+        b.addEventListener("click", function(ev){ ev.preventDefault(); showTab(name); });
+      }
+    });
+    return true;
+  }
+  // পেজ লোডের পর + ৩ সেকেন্ড পরেও চেষ্টা করো (Firebase / render দেরি হলে)
+  document.addEventListener("DOMContentLoaded", function(){ wire4Tabs(); setTimeout(wire4Tabs, 1500); setTimeout(wire4Tabs, 3000); });
+  setTimeout(wire4Tabs, 1000);
+  setTimeout(wire4Tabs, 3000);
+})();
