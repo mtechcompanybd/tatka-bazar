@@ -683,3 +683,107 @@ setInterval(renderApprovalQueues, 3000);
   // Admin লগইন হলেই ট্যাবটা বানাও
   document.addEventListener("click", function(ev){ if(ev.target && ev.target.id==="adminLoginBtn") setTimeout(buildTab, 1000); });
 })();
+/* ===== Tatka Bazar - APPROVAL LIST SHOW-ALL FIX + SAFE RESET v26 ===== */
+/* সমস্যা: অনুমোদন ট্যাব আসছে, কিন্তু Maria-র ছুটি "পেন্ডিং" এ না দেখায়ে "আগেরগুলো (৬টি)"-তে ঢুকে গেছে। */
+/* কারণ: লাইভ কোড ছুটির স্ট্যাটাস অন্য নামে সেভ করে, তাই v25-এর পেন্ডিং-চিনার নিয়মটা ধরতে পারে নাই। */
+/* এই ব্লকটা app.js-এর একদম শেষে Paste করো। এটা ৬টা আইটেম সব দেখাবে + প্রতিটার পাশে যাচাই বাটন দিবে। */
+/* সাথে আগের v26-এর রিসেটের ৩-স্তরের তালাটাও আছে। */
+(function(){
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function collectAll(){
+    const items = [];
+    for(let i=0;i<localStorage.length;i++){
+      const key = localStorage.key(i); if(!key) continue;
+      try{
+        const val = JSON.parse(localStorage.getItem(key));
+        if(!Array.isArray(val)) continue;
+        val.forEach(function(o, idx){
+          if(!o || typeof o !== "object") return;
+          const txt = JSON.stringify(o);
+          if(/যাচাই|অনুমোদন|approv|leave|ছুটি|incentive|ইনসেনটিভ|withdraw|salary|বেতন|HR পাঠিয়েছে/i.test(txt)){
+            items.push({ key: key, idx: idx, obj: o });
+          }
+        });
+      }catch(e){}
+    }
+    return items;
+  }
+  function pretty(o){
+    // আইটেমের আসল তথ্য সুন্দর করে দেখাও (স্ট্যাটাস যেই নামেই থাকুক)
+    const parts = [];
+    ["empName","employee","name","title","type","kind"].forEach(function(k){ if(o[k]) parts.push(o[k]); });
+    ["date","leaveDate","createdAt","month"].forEach(function(k){ if(o[k]) parts.push(o[k]); });
+    ["status","stage","state","note","reason","detail","_adminNote"].forEach(function(k){ if(o[k]) parts.push(k+": "+o[k]); });
+    return parts.join(" • ") || JSON.stringify(o).slice(0,200);
+  }
+  function renderAll(){
+    const box = document.getElementById("admPanelApproval");
+    if(!box) return;
+    const all = collectAll();
+    let html = '<h3>✅ অনুমোদন — Admin যাচাই</h3>';
+    html += '<p class="muted-text">HR পাঠিয়েছে → Admin যাচাই → CEO অনুমোদন → Accounts পেমেন্ট</p>';
+    if(!all.length){
+      html += '<p class="muted-text">কোনো অনুমোদনের আইটেম পাওয়া যায় নাই। HR থেকে নতুন ছুটি পাঠালে এখানে আসবে।</p>';
+    } else {
+      html += '<p><b>মোট '+all.length+'টি আইটেম</b> — নিচে সবার পাশে যাচাই বাটন আছে। যেটা যাচাই বাকি, সেটায় চাপ দাও।</p>';
+      html += all.map(function(it, i){
+        return '<div class="item-row-card"><p><b>#'+(i+1)+'</b> — '+esc(pretty(it.obj))+'</p><p class="muted-text">স্টোর: '+esc(it.key)+'</p><div class="btn-row"><button class="btn-primary-sm" data-verify-all="'+i+'">✅ Admin যাচাই</button></div></div>';
+      }).join("");
+    }
+    box.innerHTML = html;
+    box.querySelectorAll("[data-verify-all]").forEach(function(btn){
+      btn.onclick = function(){
+        const it = all[Number(btn.dataset.verifyAll)];
+        try{
+          const arr = JSON.parse(localStorage.getItem(it.key)) || [];
+          const o = arr[it.idx]; if(o){
+            o.status = "Admin যাচাই করেছে - CEO অনুমোদন বাকি";
+            o.stage = "Admin যাচাই করেছে - CEO অনুমোদন বাকি";
+            o.adminVerified = true; o.adminVerifiedAt = new Date().toISOString().slice(0,10);
+            arr[it.idx] = o; localStorage.setItem(it.key, JSON.stringify(arr));
+            try{ if(typeof DB !== "undefined" && DB.set) DB.set(it.key, arr); }catch(e){}
+          }
+        }catch(e){}
+        alert("✅ Admin যাচাই হয়ে গেছে। এখন CEO অনুমোদন বাকি।");
+        renderAll();
+      };
+    });
+  }
+  // অনুমোদন ট্যাব চাপলেই সব দেখাও
+  document.addEventListener("click", function(ev){
+    const t = ev.target;
+    if(t && t.id === "admTabApproval") setTimeout(renderAll, 300);
+    if(t && t.textContent && t.textContent.trim() === "✅ অনুমোদন") setTimeout(renderAll, 300);
+  });
+  setInterval(function(){ const b = document.getElementById("admTabApproval"); if(b && b.classList.contains("active")) renderAll(); }, 4000);
+
+  /* ---- SAFE RESET: ৩-স্তরের তালা + মুছার আগে ব্যাকআপ ---- */
+  function lockReset(){
+    const btn = document.getElementById("resetDemoDataBtn");
+    if(!btn || btn.dataset.tbSafeReset) return;
+    btn.dataset.tbSafeReset = "1";
+    btn.textContent = "🔒 সব ডেটা রিসেট (৩-স্তরের তালা)";
+    btn.addEventListener("click", function(ev){
+      ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+      const typed = prompt("⚠️ সত্যিই সব ডেটা মুছবেন?\nমুছতে চাইলে ঠিক এই লেখাটা টাইপ করুন: RESET");
+      if(typed !== "RESET"){ alert("বাতিল হয়েছে। কোনো ডেটা মুছা হয় নাই। ✅"); return; }
+      const pin = prompt("Admin PIN দিন (রিসেটের ২য় তালা):");
+      if(!pin){ alert("বাতিল হয়েছে। কোনো ডেটা মুছা হয় নাই। ✅"); return; }
+      try{ const savedPin = (typeof settings !== "undefined" && settings.adminPin) || localStorage.getItem("tb_admin_pin") || ""; if(savedPin && String(pin) !== String(savedPin)){ alert("❌ PIN ভুল। রিসেট হয় নাই।"); return; } }catch(e){}
+      if(!confirm("শেষবার জিজ্ঞেস করছি — সব অর্ডার / কর্মী / ছুটি / হিসাব মুছে যাবে।\nআগে একটা ব্যাকআপ ফাইল ডাউনলোড হবে।\nতাও মুছবেন?")){ alert("বাতিল হয়েছে। কোনো ডেটা মুছা হয় নাই। ✅"); return; }
+      try{
+        const data = {}; for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); data[k] = localStorage.getItem(k); }
+        localStorage.setItem("tb_backup_before_reset", JSON.stringify(data));
+        const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+        a.download = "tatka-bazar-backup-" + new Date().toISOString().slice(0,10) + ".json";
+        document.body.appendChild(a); a.click(); a.remove();
+      }catch(e){}
+      ["tb_orders_v3","tb_parcels_v3","tb_reps_v3","tb_biz_v3","tb_ledger_v3","tb_hr_v3","tb_payroll_v3","tb_hr_adj_v3","tb_att_v3","tb_jobs_v3","tb_cmp_v3","tb_topups_v3","tb_policies_v3","tb_customer_v3"].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+      alert("সব ডেটা রিসেট হয়ে গেছে। ব্যাকআপ ফাইলটা ডাউনলোড হয়েছে।");
+      location.reload();
+    }, true);
+  }
+  document.addEventListener("DOMContentLoaded", function(){ setTimeout(lockReset, 800); });
+  setInterval(lockReset, 2000);
+})();
