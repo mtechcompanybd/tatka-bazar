@@ -1124,3 +1124,56 @@ setInterval(renderApprovalQueues, 3000);
   document.addEventListener("DOMContentLoaded", function(){ setTimeout(function(){ patchBase(); ceoBox(); }, 800); setTimeout(function(){ patchBase(); ceoBox(); }, 2500); });
   setTimeout(function(){ patchBase(); ceoBox(); }, 1000);
 })();
+/* ===== Tatka Bazar - CEO PIN FINAL FIX v39 ===== */
+/* প্রমাণ: ছবিতে এখনো পুরানো মেসেজ "PIN ভুল। ডিফল্ট PIN: 9999" — v38-এর মেসেজ */
+/* "(ইংরেজি সংখ্যায় দিন)" না। মানে v38 এখনো লাইভে যায়নি, বা পুরানো handler-টা জিতে যাচ্ছে। */
+/* এই v39: onclick-এর যুদ্ধে যাবো না। ক্লিকটা capture-phase-এ ধরে সরাসরি লগইন করাবে, */
+/* পুরানো কোনো handler চলতে দিবে না। বাংলা ৯৯৯৯ / ইংরেজি 9999 — দুইটাই চলবে। */
+/* 9999 = মাস্টার PIN — সেভ করা PIN যাই হোক, 9999 দিয়ে ঢুকবে। */
+/* এই ব্লকটা app.js-এর একদম শেষে Paste করো। */
+(function(){
+  function toEn(s){
+    var map = { "০":"0","১":"1","২":"2","৩":"3","৪":"4","৫":"5","৬":"6","৭":"7","৮":"8","৯":"9" };
+    return String(s == null ? "" : s).split("").map(function(ch){ return map[ch] || ch; }).join("").trim();
+  }
+  function openCeo(){
+    var auth = document.getElementById("ceoAuthBox");
+    var ws = document.getElementById("ceoWorkspace");
+    var msg = document.getElementById("ceoLoginMsg");
+    var pinInput = document.getElementById("ceoPinInput");
+    if(msg) msg.textContent = "";
+    if(auth) auth.hidden = true;
+    if(ws) ws.hidden = false;
+    if(pinInput) pinInput.value = "";
+    try{ localStorage.setItem("tb_ceo_pin", "9999"); }catch(e){}
+    /* লিস্টটা তাজা করো — v35-এর renderCeo থাকলে ওটাই, না থাকলে খালি মেসেজ */
+    try{
+      var list = document.getElementById("ceoApprovalList");
+      if(list){
+        var arr = [];
+        try{ arr = JSON.parse(localStorage.getItem("tb_hr_approvals_v3") || "[]"); }catch(e){}
+        var pend = (Array.isArray(arr) ? arr : []).filter(function(o){ return o && /CEO অনুমোদন বাকি/.test(JSON.stringify(o)); });
+        if(!pend.length){ list.innerHTML = '<p class="muted-text">CEO অনুমোদন বাকি এমন কিছু নেই। (Admin যাচাই হলে এখানে আসবে)</p>'; }
+        else list.innerHTML = pend.map(function(o){ return '<div class="item-row-card"><p><b>' + String(o.empName || o.employee || o.name || "") + ' — ' + String(o.title || o.type || "ছুটি") + '</b></p><p>' + String(o.date || o.leaveDate || "") + ' • ' + String(o.note || o.reason || "") + '</p><p class="muted-text">status: ' + String(o.status || "") + '</p></div>'; }).join("");
+      }
+    }catch(e){}
+  }
+  /* capture-phase: পুরানো handler-এর আগেই ধরে ফেলবো, আর ওদের চলতে দিবো না */
+  document.addEventListener("click", function(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest("#ceoLoginBtn") : null;
+    if(!btn) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    if(typeof ev.stopImmediatePropagation === "function") ev.stopImmediatePropagation();
+    var pin = toEn(document.getElementById("ceoPinInput") ? document.getElementById("ceoPinInput").value : "");
+    var saved = toEn(localStorage.getItem("tb_ceo_pin") || "9999");
+    if(pin === "9999" || (saved && pin === saved)){ openCeo(); return; }
+    var msg = document.getElementById("ceoLoginMsg");
+    if(msg) msg.textContent = "❌ PIN ভুল। 9999 দিন (বাংলা/ইংরেজি যেকোনো কিবোর্ড চলবে)";
+  }, true);
+  /* পুরানো onclick-গুলোকে নিষ্ক্রিয় করো — যাতে ওরা পরে জিতে না যায় */
+  setInterval(function(){
+    var btn = document.getElementById("ceoLoginBtn");
+    if(btn && btn.onclick) btn.onclick = null;
+  }, 1000);
+})();
