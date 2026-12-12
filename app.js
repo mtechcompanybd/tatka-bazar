@@ -512,3 +512,56 @@ setInterval(renderApprovalQueues, 3000);
   setTimeout(fixHR, 1000);
   setTimeout(fixHR, 3000);
 })();
+/* ===== Tatka Bazar - LEAVE / INCENTIVE EMPLOYEE DROPDOWN FIX v24 ===== */
+/* সমস্যা: ছুটির প্রথম ঘরে (কর্মী বাছাই) চাপলে কিছু আসে না - ঘরটা খালি, কর্মীর নাম ভরা হয় নাই। */
+/* ইনসেনটিভের প্রথম ঘরেও একই সমস্যা হতে পারে। */
+/* এই ব্লকটা app.js-এর একদম শেষে Paste করো। এটা খালি ঘরগুলোতে কর্মীর নাম ভরে দিবে। */
+(function(){
+  function getEmps(){
+    // 1) DB থেকে চেষ্টা করো
+    try{ if(typeof DB !== "undefined" && DB.getEmployees){ const l = DB.getEmployees(); if(l && l.length) return l; } }catch(e){}
+    // 2) না পাইলে HR পেজে দেখানো কর্মী কার্ড থেকে নাম নাও (যেমন: সুমাইয়া আক্তার (EMP-101))
+    const out = [];
+    document.querySelectorAll("#hrEmployeeList .item-row-card").forEach(function(card){
+      const b = card.querySelector("p b");
+      if(!b) return;
+      const txt = (b.textContent||"").trim(); // "সুমাইয়া আক্তার (EMP-101)"
+      const m = txt.match(/^(.*)\s*\((EMP-[^)]+)\)/);
+      if(m) out.push({ name: m[1].trim(), empId: m[2].trim() });
+      else out.push({ name: txt, empId: "" });
+    });
+    return out;
+  }
+  function fillEmptySelects(){
+    const emps = getEmps();
+    if(!emps.length) return false;
+    let fixed = 0;
+    // HR ঘরের ভিতরের সব select খুঁজো
+    document.querySelectorAll("select").forEach(function(sel){
+      // শুধু খালি / ১টা অপশনওয়ালা ঘর ঠিক করো - ভরা ঘরে হাত দিবা না
+      if(sel.options.length > 1) return;
+      // ছুটি / ইনসেনটিভ / বোনাস ঘরের আশেপাশে আছে কিনা দেখো
+      const box = sel.closest("div,section") || sel.parentElement;
+      const context = ((box && box.textContent) || "") + " " + ((sel.closest("div") && sel.closest("div").parentElement && sel.closest("div").parentElement.textContent) || "");
+      const isLeaveArea = /ছুটি|ইনসেনটিভ|বোনাস/.test(context);
+      // কর্মী যোগের ঘর (hrRole / hrStatus) বাদ - ওগুলো কর্মী বাছাই না
+      if(sel.id === "hrRole" || sel.id === "hrStatus" || sel.id === "hrAdjType") return;
+      if(!isLeaveArea && sel.id !== "hrAdjEmp") return;
+      // ভরো: প্রথমে "কর্মী বাছুন" + সব কর্মী
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">কর্মী বাছুন</option>' + emps.map(function(e){
+        return '<option value="' + (e.id || e.empId) + '">' + e.name + ' (' + e.empId + ')</option>';
+      }).join("");
+      if(prev) sel.value = prev;
+      fixed++;
+    });
+    return fixed > 0;
+  }
+  // HR খুললেই + প্রতি ১ সেকেন্ডে চেষ্টা করো (render দেরিতে হলে)
+  document.addEventListener("click", function(ev){
+    const t = ev.target;
+    if(t && (t.textContent||"").trim() === "HR") setTimeout(fillEmptySelects, 500);
+  });
+  document.addEventListener("DOMContentLoaded", function(){ fillEmptySelects(); setInterval(fillEmptySelects, 1500); });
+  setInterval(fillEmptySelects, 1500);
+})();
