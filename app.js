@@ -1057,3 +1057,70 @@ setInterval(renderApprovalQueues, 3000);
   setTimeout(run, 1000); setTimeout(run, 3000);
   setInterval(run, 5000);
 })();
+/* ===== Tatka Bazar - CEO TAB CLICK FIX v37 ===== */
+/* সমস্যা: CEO চাপলে বাটন সবুজ হয়, কিন্তু নিচে বক্স আসে না। */
+/* কারণ: v35-এর CEO বক্সটা hrPortalBox-এর পাশে বসানো ছিল, বেস কোডের showOfficeTab() */
+/* (Rep / Office / HR) ওই বক্সটাকে চিনে না — তাই অন্য ট্যাব লজিক বক্সটাকে আবার লুকিয়ে দেয়। */
+/* এই v37: CEO বক্সটাকে portalView-এর ভিতরে সরাসরি বসাবে + CEO ক্লিককে সবার উপরে রাখবে */
+/* + ১ সেকেন্ড পরপর চেক করবে: CEO বাটন সবুজ থাকলে বক্স লুকানো থাকতে পারবে না। */
+/* এই ব্লকটা app.js-এর একদম শেষে Paste করো। */
+(function(){
+  function ceoBox(){
+    var box = document.getElementById("ceoPortalBox");
+    if(box) return box;
+    /* v35-এর বক্স না থাকলে এখানেই নতুন করে বানাও */
+    var hrBox = document.getElementById("hrPortalBox"); if(!hrBox) return null;
+    box = document.createElement("div"); box.id = "ceoPortalBox"; box.hidden = true;
+    box.innerHTML = '<h3>👑 CEO পোর্টাল — সুমাইয়া</h3><p class="muted-text">HR → Admin যাচাই → <b>CEO অনুমোদন</b> → (ছুটি হলে ছুটি পাস / টাকার কাজ হলে Accounts পেমেন্ট)</p><div id="ceoAuthBox"><input id="ceoPinInput" type="password" placeholder="CEO PIN (ডিফল্ট 9999)"><button class="btn-primary-lg" id="ceoLoginBtn">CEO হিসেবে ঢুকুন</button><p id="ceoLoginMsg" class="form-message"></p></div><div id="ceoWorkspace" hidden><button class="btn-danger-sm" id="ceoLogoutBtn">লগআউট</button><h4>CEO অনুমোদন বাকি</h4><div id="ceoApprovalList" class="stack-list"></div></div>';
+    var pv = document.getElementById("portalView") || hrBox.parentNode;
+    pv.appendChild(box);
+    var loginBtn = document.getElementById("ceoLoginBtn");
+    if(loginBtn) loginBtn.onclick = function(){ var pin = document.getElementById("ceoPinInput").value; var saved = localStorage.getItem("tb_ceo_pin") || "9999"; if(String(pin) !== String(saved)){ document.getElementById("ceoLoginMsg").textContent = "❌ PIN ভুল। ডিফল্ট PIN: 9999"; return; } document.getElementById("ceoAuthBox").hidden = true; document.getElementById("ceoWorkspace").hidden = false; if(typeof renderCeo === "function") renderCeo(); };
+    var outBtn = document.getElementById("ceoLogoutBtn");
+    if(outBtn) outBtn.onclick = function(){ document.getElementById("ceoWorkspace").hidden = true; document.getElementById("ceoAuthBox").hidden = false; document.getElementById("ceoPinInput").value = ""; };
+    return box;
+  }
+  function showCeoBox(){
+    var box = ceoBox(); if(!box) return;
+    /* portalView-এর ভিতরে আছে কিনা নিশ্চিত করো — বাইরে থাকলে সরিয়ে আনো */
+    var pv = document.getElementById("portalView");
+    if(pv && box.parentNode !== pv) pv.appendChild(box);
+    ["repPortalBox","officePortalBox","hrPortalBox"].forEach(function(id){ var el = document.getElementById(id); if(el) el.hidden = true; });
+    box.hidden = false;
+    box.style.display = "";
+    ["portalTabRep","portalTabOffice","portalTabHR"].forEach(function(id){ var el = document.getElementById(id); if(el) el.classList.remove("active"); });
+    var ceoBtn = document.getElementById("portalTabCEO"); if(ceoBtn) ceoBtn.classList.add("active");
+    /* বক্সটা চোখের সামনে আনো */
+    setTimeout(function(){ box.scrollIntoView({ behavior: "smooth", block: "start" }); }, 100);
+  }
+  function hideCeoBox(){
+    var box = document.getElementById("ceoPortalBox"); if(box) box.hidden = true;
+    var ceoBtn = document.getElementById("portalTabCEO"); if(ceoBtn) ceoBtn.classList.remove("active");
+  }
+  /* ১) CEO বাটনে ক্লিক — capture phase-এ, সবার আগে */
+  document.addEventListener("click", function(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest("#portalTabCEO") : null;
+    if(btn){ ev.stopPropagation(); showCeoBox(); return; }
+    var other = ev.target && ev.target.closest ? ev.target.closest("#portalTabRep, #portalTabOffice, #portalTabHR") : null;
+    if(other){ hideCeoBox(); }
+  }, true);
+  /* ২) বেস কোডের showOfficeTab() CEO বক্সকে চিনে না — ওটাকে প্যাচ করো */
+  function patchBase(){
+    try{
+      if(typeof showOfficeTab === "function" && !showOfficeTab.__ceoPatched){
+        var orig = showOfficeTab;
+        showOfficeTab = function(which){ hideCeoBox(); return orig(which); };
+        showOfficeTab.__ceoPatched = true;
+      }
+    }catch(e){}
+  }
+  /* ৩) Watchdog: CEO বাটন সবুজ থাকলে বক্স লুকানো থাকতে দিবো না */
+  setInterval(function(){
+    patchBase();
+    var ceoBtn = document.getElementById("portalTabCEO");
+    var box = document.getElementById("ceoPortalBox");
+    if(ceoBtn && ceoBtn.classList.contains("active") && box && box.hidden){ box.hidden = false; box.style.display = ""; }
+  }, 800);
+  document.addEventListener("DOMContentLoaded", function(){ setTimeout(function(){ patchBase(); ceoBox(); }, 800); setTimeout(function(){ patchBase(); ceoBox(); }, 2500); });
+  setTimeout(function(){ patchBase(); ceoBox(); }, 1000);
+})();
