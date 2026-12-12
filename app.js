@@ -1014,3 +1014,46 @@ setInterval(renderApprovalQueues, 3000);
   setInterval(function(){ renderTeamMgmt(); },4000);
   setInterval(migrate, 8000);
 })();
+/* ===== Tatka Bazar - OFFICE STAFFS EMPTY FIX v36 ===== */
+/* কারণ: tb_hr_v3 খালি [] হয়ে গেছে (রিসেট / Firebase-এ খালি সেভ)। */
+/* DB.get("tb_hr_v3", DEFAULT) খালি [] পেলে ডিফল্ট দেয় না — তাই Office Staffs-এ "কোনো অফিস স্টাফ নেই" দেখায়। */
+/* এই v36: tb_hr_v3 খালি/নাই হলে ডিফল্ট ৩ জন (EMP-103, 104, 105) আবার বসাবে। */
+/* EMP-101/102 Management — ওরা HR-এ ফিরবে না, ওরা নিচে টিম প্যানেলে থাকবে। */
+/* আগে থেকে থাকা কোনো স্টাফ মুছবে না — শুধু খালি হলেই বসাবে। */
+/* এই ব্লকটা app.js-এর একদম শেষে Paste করো। */
+(function(){
+  var DEFAULTS = [
+    { id:303, empId:"EMP-103", name:"শেখ মাহমুদ পারভেজ", role:"GM (Operation)", phone:"01912709914", basic:10000, allowance:2500, joinDate:"2026-01-01", status:"সক্রিয়" },
+    { id:304, empId:"EMP-104", name:"হাসিবুর রহমান", role:"Accounts & Finance Executive", phone:"01309519775", basic:9000, allowance:1500, joinDate:"2026-01-01", status:"সক্রিয়" },
+    { id:305, empId:"EMP-105", name:"Maria Sultana", role:"Digital Marketing & Sales", phone:"01910896121", basic:9000, allowance:1500, joinDate:"2026-01-01", status:"সক্রিয়" }
+  ];
+  function readEmps(){ try{ var v = JSON.parse(localStorage.getItem("tb_hr_v3") || "null"); return Array.isArray(v) ? v : null; }catch(e){ return null; } }
+  function saveEmps(list){ localStorage.setItem("tb_hr_v3", JSON.stringify(list)); try{ if(typeof DB!=="undefined" && DB.set) DB.set("tb_hr_v3", list); }catch(e){} try{ if(typeof DB!=="undefined" && DB.saveEmployees) DB.saveEmployees(list); }catch(e){} }
+  function seedIfEmpty(){
+    var emps = readEmps();
+    if(emps && emps.length) return false; /* আগে থেকে কেউ থাকলে হাত দিবো না */
+    /* খালি / নাই — ডিফল্ট ৩ জন বসাও (Management ছাড়া) */
+    saveEmps(JSON.parse(JSON.stringify(DEFAULTS)));
+    return true;
+  }
+  function refreshOfficeStaffs(){
+    var box = document.getElementById("repPortalBox"); if(!box) return;
+    var dir = document.getElementById("allStaffDir"); if(!dir) return;
+    var emps = readEmps() || [];
+    emps = emps.filter(function(e){ return e.empId!=="EMP-101" && e.empId!=="EMP-102"; });
+    var h = '<h3>👥 Office Staffs</h3><p class="muted-text">কোম্পানির সকল স্টাফ — অফিস স্টাফ + বাজার প্রতিনিধি। Management এখানে না, Management শুধু নিচে (আমাদের সম্পর্কে → টিম) প্যানেলে।</p><h4>🏢 অফিস স্টাফ</h4>';
+    h += emps.length ? emps.map(function(e){ return '<div class="item-row-card"><p><b>'+String(e.name||"")+'</b> ('+String(e.empId||"") +') — '+String(e.role||"")+'</p><p>📞 '+String(e.phone||"")+' • বেস: '+String(e.basic||0)+' + ভাতা: '+String(e.allowance||0)+' • '+String(e.status||"")+'</p></div>'; }).join("") : '<p class="muted-text">কোনো অফিস স্টাফ নেই।</p>';
+    /* প্রতিনিধির অংশটা v34-এরটাই থাকবে — এখানে শুধু অফিস স্টাফ অংশটা তাজা করি */
+    var repHead = dir.querySelector("h4:nth-of-type(2)"); /* ২য় h4 = প্রতিনিধি */
+    /* সহজ পদ্ধতি: পুরো dir আবার বানাই না, শুধু প্রথম অংশ বদলাই */
+    var parts = dir.innerHTML.split('<h4 style="margin-top:12px">');
+    if(parts.length > 1){
+      var tail = '<h4 style="margin-top:12px">' + parts.slice(1).join('<h4 style="margin-top:12px">');
+      dir.innerHTML = h + tail;
+    }
+  }
+  function run(){ var seeded = seedIfEmpty(); if(seeded){ setTimeout(refreshOfficeStaffs, 600); } else { setTimeout(refreshOfficeStaffs, 600); } }
+  document.addEventListener("DOMContentLoaded", function(){ setTimeout(run, 800); setTimeout(run, 2500); });
+  setTimeout(run, 1000); setTimeout(run, 3000);
+  setInterval(run, 5000);
+})();
