@@ -227,3 +227,136 @@ function renderAccountsFinalReport(){ try{ const el=getEl('accFinalReport'); if(
 onClick('accReportBtn',()=>renderAccountsFinalReport());
 onClick('walletLedgerFilterBtn',()=>renderWalletLedger(getVal('walletLedgerDate')));
 onClick('accStatsFilterBtn',()=>renderAccountsWorkspace());
+/* ===== Tatka Bazar HR Approval Chain - APPEND ONLY - v21 ===== */
+/* HR -> Admin Verify -> CEO (Sumaiya, PIN 1234) -> Accounts Pay -> Receipt + Ledger */
+/* Paste this whole block at the VERY END of app.js. Do not delete anything above. */
+let ceoUnlocked = false;
+const getApprovals = () => DB.get("tb_hr_approvals_v3", []);
+const saveApprovals = (l) => DB.set("tb_hr_approvals_v3", l);
+const apprStatusBn = (s) => s === "hr_sent" ? "HR পাঠিয়েছে - Admin যাচাই বাকি" : s === "admin_verified" ? "Admin যাচাই হয়েছে - CEO অনুমোদন বাকি" : s === "ceo_approved" ? "CEO অনুমোদন হয়েছে - Accounts পেমেন্ট বাকি" : s === "paid" ? "পেমেন্ট হয়েছে + রশিদ" : s === "rejected" ? "বাতিল হয়েছে" : s;
+function sendApproval(kind, title, empName, amount, meta){
+  const l = getApprovals();
+  l.unshift({ id: Date.now() + Math.floor(Math.random()*1000), kind, title, empName: empName || "-", amount: Number(amount) || 0, meta: meta || {}, status: "hr_sent", date: todayISO(), createdAt: new Date().toISOString() });
+  saveApprovals(l); renderApprovalQueues();
+  return true;
+}
+function renderApprovalQueues(){
+  const all = getApprovals();
+  const hrBox = getEl("hrApprovalQueue");
+  if(hrBox){
+    const mine = all.filter(a => a.status !== "paid" && a.status !== "rejected");
+    hrBox.innerHTML = mine.length ? mine.map(a => `<div class="stack-item"><b>${esc(a.title)}</b> - ${esc(a.empName)} - ${money(a.amount)}<br><small>${apprStatusBn(a.status)} | ${a.date}</small></div>`).join("") : "<p class='muted-text'>এখনো অনুমোদনে কিছু পাঠানো হয়নি।</p>";
+  }
+  const admBox = getEl("adminVerifyQueue");
+  if(admBox){
+    const list = all.filter(a => a.status === "hr_sent");
+    admBox.innerHTML = list.length ? list.map(a => `<div class="stack-item"><b>${esc(a.title)}</b> - ${esc(a.empName)} - ${money(a.amount)}<br><small>${a.date} | ${esc((a.meta && a.meta.note) || "")}</small><div class="btn-row"><button class="btn-primary-sm" onclick="window.__tbAdminVerify(${a.id})">যাচাই করে CEO-এর কাছে পাঠান</button><button class="btn-outline-sm" onclick="window.__tbReject(${a.id},'Admin')">বাতিল</button></div></div>`).join("") : "<p class='muted-text'>Admin যাচাইয়ের জন্য কিছু আসেনি।</p>";
+  }
+  const ceoBox = getEl("ceoApprovalQueue");
+  if(ceoBox){
+    if(!ceoUnlocked){ ceoBox.innerHTML = "<p class='muted-text'>CEO PIN দিয়ে ঘর খুলুন। ডিফল্ট PIN: 1234</p>"; }
+    else {
+      const list = all.filter(a => a.status === "admin_verified");
+      ceoBox.innerHTML = list.length ? list.map(a => `<div class="stack-item"><b>${esc(a.title)}</b> - ${esc(a.empName)} - ${money(a.amount)}<br><small>${a.date}</small><div class="btn-row"><button class="btn-primary-sm" onclick="window.__tbCeoApprove(${a.id})">CEO অনুমোদন দিন</button><button class="btn-outline-sm" onclick="window.__tbReject(${a.id},'CEO')">বাতিল</button></div></div>`).join("") : "<p class='muted-text'>CEO অনুমোদনের জন্য কিছু আসেনি।</p>";
+    }
+  }
+  const payBox = getEl("accountsPayQueue");
+  if(payBox){
+    const list = all.filter(a => a.status === "ceo_approved");
+    payBox.innerHTML = list.length ? list.map(a => `<div class="stack-item"><b>${esc(a.title)}</b> - ${esc(a.empName)} - ${money(a.amount)}<br><small>${a.date} | CEO অনুমোদিত</small><div class="btn-row"><button class="btn-primary-sm" onclick="window.__tbPay(${a.id})">পেমেন্ট দিন + রশিদ</button></div></div>`).join("") : "<p class='muted-text'>CEO অনুমোদিত কিছু আসেনি। পেমেন্ট ছাড়া এখানে কিছু আসবে না।</p>";
+  }
+  const owBox = getEl("ownerWithdrawList");
+  if(owBox){
+    const list = all.filter(a => a.kind === "owner_withdrawal");
+    if(list.length) owBox.innerHTML = list.map(a => `<div class="stack-item"><b>Owner Withdrawal</b> - ${esc(a.empName)} - ${money(a.amount)}<br><small>${apprStatusBn(a.status)} | ${a.date} | ${esc((a.meta && a.meta.note) || "")}</small></div>`).join("");
+  }
+  const incBox = getEl("incList");
+  if(incBox){
+    const list = all.filter(a => a.kind === "incentive");
+    if(list.length) incBox.innerHTML = list.map(a => `<div class="stack-item"><b>ইনসেনটিভ (5%)</b> - ${esc(a.empName)} - ${money(a.amount)}<br><small>${apprStatusBn(a.status)} | ${a.date} | লাভ: ${money((a.meta && a.meta.profit) || 0)} | মাস: ${esc((a.meta && a.meta.month) || "")}</small></div>`).join("");
+  }
+  const lvBox = getEl("leaveList");
+  if(lvBox){
+    const list = all.filter(a => a.kind === "leave");
+    if(list.length) lvBox.innerHTML = list.map(a => `<div class="stack-item"><b>ছুটি</b> - ${esc(a.empName)} - ${esc((a.meta && a.meta.leaveType) || "")}<br><small>${apprStatusBn(a.status)} | ${a.date} | তারিখ: ${esc((a.meta && a.meta.leaveDate) || "")}</small></div>`).join("");
+  }
+  const payBox2 = getEl("hrPayrollHistory");
+  if(payBox2){
+    const list = all.filter(a => a.kind === "salary" && a.status === "paid");
+    if(list.length) payBox2.innerHTML = list.map(a => `<div class="stack-item"><b>বেতন (পেমেন্ট হয়েছে)</b> - ${esc(a.empName)} - ${money(a.amount)}<br><small>${a.date} | মাস: ${esc((a.meta && a.meta.month) || "")}</small></div>`).join("") + payBox2.innerHTML;
+  }
+}
+window.__tbAdminVerify = function(id){ const l = getApprovals(); const a = l.find(x => x.id === id); if(!a) return; a.status = "admin_verified"; saveApprovals(l); renderApprovalQueues(); setText("adminLoginMsg", ""); alert("Admin যাচাই হয়েছে। এখন CEO অনুমোদন দিবে।"); };
+window.__tbReject = function(id, who){ const l = getApprovals(); const a = l.find(x => x.id === id); if(!a) return; if(!confirm("এই আবেদন বাতিল করবেন?")) return; a.status = "rejected"; a.meta = a.meta || {}; a.meta.rejectedBy = who; saveApprovals(l); renderApprovalQueues(); };
+window.__tbCeoApprove = function(id){ if(!ceoUnlocked){ alert("আগে CEO PIN দিয়ে ঘর খুলুন।"); return; } const l = getApprovals(); const a = l.find(x => x.id === id); if(!a) return; a.status = "ceo_approved"; saveApprovals(l); renderApprovalQueues(); alert("CEO অনুমোদন হয়েছে। এখন Accounts পেমেন্ট করতে পারবে।"); };
+window.__tbPay = function(id){
+  const l = getApprovals(); const a = l.find(x => x.id === id); if(!a) return;
+  if(a.status !== "ceo_approved"){ alert("CEO অনুমোদন ছাড়া পেমেন্ট হবে না।"); return; }
+  if(!confirm(money(a.amount) + " পেমেন্ট দিবেন? রশিদ তৈরি হবে + লেজারে যাবে।")) return;
+  a.status = "paid"; a.meta = a.meta || {}; a.meta.paidDate = todayISO(); a.meta.receiptNo = "TB-R-" + String(a.id).slice(-6);
+  saveApprovals(l);
+  if(a.kind === "salary" || a.kind === "incentive" || a.kind === "bonus" || a.kind === "advance"){
+    const led = DB.getLedger(); led.unshift({ id: Date.now(), type: "ব্যয়", source: a.title + " - " + a.empName, amount: a.amount, date: todayISO(), note: "রশিদ: " + a.meta.receiptNo + " | CEO অনুমোদিত" }); DB.saveLedger(led);
+  }
+  if(a.kind === "salary"){
+    const pr = DB.getPayroll(); pr.unshift({ id: Date.now(), empId: (a.meta && a.meta.empId) || "", empName: a.empName, month: (a.meta && a.meta.month) || thisMonthISO(), base: a.amount, bonus: 0, deduction: 0, net: a.amount, method: (a.meta && a.meta.method) || "ক্যাশ", note: "রশিদ: " + a.meta.receiptNo, date: todayISO() }); DB.savePayroll(pr);
+  }
+  if(a.kind === "owner_withdrawal"){
+    const led = DB.getLedger(); led.unshift({ id: Date.now(), type: "ব্যয়", source: "Owner Withdrawal - " + a.empName + " (বেতন না)", amount: a.amount, date: todayISO(), note: "রশিদ: " + a.meta.receiptNo + " | CEO অনুমোদিত | " + ((a.meta && a.meta.note) || "") }); DB.saveLedger(led);
+  }
+  renderApprovalQueues();
+  try { renderAdminAccounts(); renderAdminHR(); } catch(e) {}
+  alert("পেমেন্ট হয়েছে। রশিদ নং: " + a.meta.receiptNo);
+};
+onClick("ceoUnlockBtn", () => {
+  const pin = getVal("ceoPinInput").trim();
+  if(pin === "1234"){ ceoUnlocked = true; setText("ceoMsg", "CEO ঘর খুলেছে। এখন অনুমোদন দিতে পারবেন।"); renderApprovalQueues(); }
+  else { setText("ceoMsg", "ভুল PIN। ডিফল্ট PIN: 1234"); }
+});
+onClick("ownerWithdrawSendBtn", () => {
+  const who = getVal("ownerWithdrawWho"); const amount = Number(getVal("ownerWithdrawAmount")) || 0; const date = getVal("ownerWithdrawDate") || todayISO(); const note = getVal("ownerWithdrawNote").trim();
+  if(!amount){ setText("ownerWithdrawMsg", "টাকা লিখুন।"); return; }
+  sendApproval("owner_withdrawal", "Owner Withdrawal (বেতন না)", who, amount, { note, date, who });
+  setVal("ownerWithdrawAmount", ""); setVal("ownerWithdrawNote", "");
+  setText("ownerWithdrawMsg", "অনুমোদনের জন্য পাঠানো হয়েছে। HR -> Admin -> CEO -> Accounts");
+});
+onClick("leaveSaveBtn", () => {
+  const empId = Number(getVal("leaveEmp")); const emp = DB.getEmployees().find(e => e.id === empId);
+  const date = getVal("leaveDate") || todayISO(); const type = getVal("leaveType");
+  if(!emp){ setText("leaveMsg", "কর্মী সিলেক্ট করুন।"); return; }
+  sendApproval("leave", "ছুটি - " + type, emp.name + " (" + (emp.empId || "") + ")", 0, { empId: emp.id, leaveDate: date, leaveType: type });
+  setText("leaveMsg", "ছুটি অনুমোদনে পাঠানো হয়েছে। মাসে ১ দিন, সর্বোচ্চ ১২ দিন জমা।");
+});
+onClick("incCalcBtn", () => {
+  const empId = Number(getVal("incEmp")); const emp = DB.getEmployees().find(e => e.id === empId);
+  const month = getVal("incMonth") || thisMonthISO(); const profit = Number(getVal("incProfit")) || 0;
+  if(!emp || !profit){ setText("incMsg", "কর্মী + লাভের টাকা দিন।"); return; }
+  const amount = Math.round(profit * 0.05);
+  sendApproval("incentive", "ইনসেনটিভ (5%)", emp.name + " (" + (emp.empId || "") + ")", amount, { empId: emp.id, month, profit });
+  setVal("incProfit", "");
+  setText("incMsg", "ইনসেনটিভ হিসাব হয়েছে: " + money(amount) + "। অনুমোদনে পাঠানো হয়েছে। বেতন থেকে আলাদাভাবে দেওয়া হবে।");
+});
+onClick("hrPayConfirmBtn", () => {
+  const emp = DB.getEmployees().find(e => e.id === payingEmpId); if(!emp) return;
+  const month = getVal("hrPayMonth") || thisMonthISO(), base = Number(getVal("hrPayBaseTotal")) || 0, bonus = Number(getVal("hrPayBonus")) || 0, ded = Number(getVal("hrPayDeduction")) || 0, method = getVal("hrPayMethod"), note = getVal("hrPayNote").trim(), net = Math.max(0, base + bonus - ded);
+  sendApproval("salary", "বেতন (" + month + ")", emp.name + " (" + (emp.empId || "") + ")", net, { empId: emp.id, month, base, bonus, deduction: ded, method, note });
+  setHidden("hrPayBox", true); payingEmpId = null;
+  alert("বেতন অনুমোদনে পাঠানো হয়েছে। সরাসরি লেজারে যায়নি। HR -> Admin -> CEO -> Accounts");
+});
+onClick("hrAdjSaveBtn", () => {
+  const empId = Number(getVal("hrAdjEmp")), type = getVal("hrAdjType"), amount = Number(getVal("hrAdjAmount")) || 0, date = getVal("hrAdjDate") || todayISO(), reason = getVal("hrAdjReason").trim();
+  const emp = DB.getEmployees().find(e => e.id === empId);
+  if(!emp || !amount || !reason){ setText("hrAdjMsg", "কর্মী, টাকা ও কারণ দিন।"); return; }
+  if(type === "জরিমানা"){
+    const l = DB.getAdjustments(); l.unshift({ id: Date.now(), empId: emp.id, empName: emp.name, type, amount, date, reason }); DB.saveAdjustments(l);
+    setText("hrAdjMsg", "জরিমানা সংরক্ষিত!");
+  } else {
+    sendApproval(type === "বোনাস" ? "bonus" : "advance", type + " (" + reason + ")", emp.name + " (" + (emp.empId || "") + ")", amount, { empId: emp.id, reason, date });
+    setText("hrAdjMsg", type + " অনুমোদনে পাঠানো হয়েছে।");
+  }
+  setVal("hrAdjAmount", ""); setVal("hrAdjReason", "");
+  try { renderAdminHR(); } catch(e) {}
+  renderApprovalQueues();
+});
+renderApprovalQueues();
+setInterval(renderApprovalQueues, 3000);
