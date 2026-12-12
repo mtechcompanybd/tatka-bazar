@@ -864,3 +864,58 @@ setInterval(renderApprovalQueues, 3000);
   setInterval(patchApprovalCards, 1500);
   document.addEventListener("DOMContentLoaded", function(){ setTimeout(patchApprovalCards, 1000); });
 })();
+/* ===== Tatka Bazar - OFFICE STAFFS TAB FINAL v34 ===== */
+/* ফাইনাল নিয়ম: ট্যাবের নাম "👥 Office Staffs", ভিতরে শুধু ২টা ভাগ — অফিস স্টাফ + বাজার প্রতিনিধি। */
+/* Management এখানে থাকবে না — Management শুধু ড্যাশবোর্ডের নিচে (আমাদের সম্পর্কে → টিম) প্যানেলে। */
+/* প্রতিনিধি লগইনটা একই ট্যাবের নিচে থাকবে, হারাবে না। */
+/* এই ব্লকটা app.js-এর একদম শেষে Paste করো। */
+(function(){
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function staffDirHtml(){
+    let emps=[]; try{ emps=JSON.parse(localStorage.getItem("tb_hr_v3")||"[]"); }catch(e){}
+    let reps=[]; try{ reps=JSON.parse(localStorage.getItem("tb_reps_v3")||"[]"); }catch(e){}
+    // Management (EMP-101/102) HR থেকে বাদ গেছে কিনা দেখো, থাকলেও Staffs-এ দেখিও না
+    emps=(Array.isArray(emps)?emps:[]).filter(function(e){ return e.empId!=="EMP-101" && e.empId!=="EMP-102"; });
+    let h='<div id="allStaffDir" style="margin-bottom:14px"><h3>👥 Office Staffs</h3><p class="muted-text">কোম্পানির সকল স্টাফ — অফিস স্টাফ + বাজার প্রতিনিধি। Management এখানে না, Management শুধু নিচে (আমাদের সম্পর্কে → টিম) প্যানেলে।</p>';
+    h+='<h4>🏢 অফিস স্টাফ</h4>';
+    h+=(emps.length)? emps.map(function(e){ return '<div class="item-row-card"><p><b>'+esc(e.name)+'</b> ('+esc(e.empId)+') — '+esc(e.role)+'</p><p>📞 '+esc(e.phone||"")+' • বেস: '+esc(e.basic||0)+' + ভাতা: '+esc(e.allowance||0)+' • '+esc(e.status||"")+'</p></div>'; }).join("") : '<p class="muted-text">কোনো অফিস স্টাফ নেই।</p>';
+    h+='<h4 style="margin-top:12px">🛒 বাজার প্রতিনিধি (মাঠ)</h4>';
+    h+=(Array.isArray(reps)&&reps.length)? reps.map(function(r){ return '<div class="item-row-card"><p><b>'+esc(r.name)+'</b> — '+esc(r.market||"")+'</p><p>📞 '+esc(r.phone||"")+' • '+esc(r.upazila||"")+', '+esc(r.district||"")+' • স্ট্যাটাস: '+esc(r.status||"")+'</p></div>'; }).join("") : '<p class="muted-text">কোনো প্রতিনিধি নেই।</p>';
+    h+='<p class="muted-text" style="margin-top:10px">নিচে প্রতিনিধি লগইন দিয়ে মাঠের স্টাফরা ঢুকবে। অফিস স্টাফরা HR / অফিস ট্যাব দিয়ে ঢুকবে।</p></div>';
+    return h;
+  }
+  function apply(){
+    // ১) ট্যাবের নাম বদলাও
+    const repTab = document.getElementById("portalTabRep");
+    if(repTab && repTab.textContent.indexOf("Office Staffs")===-1){
+      repTab.textContent="👥 Office Staffs";
+    }
+    const admReps = document.getElementById("admTabReps");
+    if(admReps && admReps.textContent.indexOf("Office Staffs")===-1){
+      admReps.textContent="Office Staffs";
+    }
+    // v31-এর আলাদা Staffs ট্যাব থাকলে লুকাও - এখন একটাই Office Staffs ট্যাব
+    const extra = document.getElementById("portalTabStaff");
+    if(extra) extra.style.display="none";
+    const extraBox = document.getElementById("staffPortalBox");
+    if(extraBox) extraBox.hidden=true;
+    // ২) Office Staffs ট্যাবের ভিতরে লিস্ট বসাও / তাজা করো - Management ছাড়া
+    const repBox = document.getElementById("repPortalBox");
+    if(!repBox) return;
+    const old = document.getElementById("allStaffDir");
+    const tmp = document.createElement("div"); tmp.innerHTML = staffDirHtml();
+    const fresh = tmp.firstChild;
+    if(old) old.replaceWith(fresh);
+    else repBox.insertBefore(fresh, repBox.firstChild);
+    // ৩) ভুল করে Management কার্ড ঢুকে থাকলে সরাও
+    repBox.querySelectorAll(".item-row-card").forEach(function(card){
+      if(/EMP-101|EMP-102|Founder & CEO|Co-Founder/.test(card.textContent||"")){
+        // লগইন ফর্মের ভিতরে না হলে সরাও
+        if(!card.closest("#repAuthBox")) card.remove();
+      }
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function(){ setTimeout(apply, 800); setTimeout(apply, 2500); });
+  setTimeout(apply, 1000); setTimeout(apply, 3000);
+  setInterval(apply, 4000);
+})();
