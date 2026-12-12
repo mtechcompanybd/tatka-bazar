@@ -919,3 +919,98 @@ setInterval(renderApprovalQueues, 3000);
   setTimeout(apply, 1000); setTimeout(apply, 3000);
   setInterval(apply, 4000);
 })();
+/* ===== Tatka Bazar - MISSING PIECES v35 (v34 লাইভের উপরে) ===== */
+/* লাইভে এখন v27 + v34 আছে। v28-v33 মাঝখানে বাদ গেছে, তাই এই v35-এ শুধু বাদ যাওয়া ২টা জিনিস আছে: */
+/* ১) 👑 CEO ট্যাব (আলাদা লগইন, PIN 9999) — ছুটি হলে "ছুটি অনুমোদিত", টাকা হলে "Accounts পেমেন্ট বাকি" */
+/* ২) Management শুধু নিচে (আমাদের সম্পর্কে → টিম) — ওখানেই নাম যোগ + এডিট + ডিলিট, HR/Staffs-এ থাকবে না */
+/* ৩) EMP-103 = GM (Operation) + এডিট চাপলে ফর্মের কাছে স্ক্রল */
+/* Office Staffs ট্যাবটা v34-এই ঠিক আছে — এখানে ওটাতে হাত দিই নাই। */
+/* এই ব্লকটা app.js-এর একদম শেষে Paste করো। */
+(function(){
+  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function isLeaveItem(o){ const t = JSON.stringify(o||{}); return /ছুটি|Leave|leave/.test(t); }
+  function getMgmt(){
+    try{ const m = JSON.parse(localStorage.getItem("tb_mgmt_v3") || "null"); if(Array.isArray(m) && m.length) return m; }catch(e){}
+    return [
+      { id:901, empId:"EMP-101", name:"সুমাইয়া আক্তার", role:"Founder & CEO", phone:"01912751495", canViewAll:true, canApprove:true },
+      { id:902, empId:"EMP-102", name:"মোঃ জিনারুল ইসলাম", role:"Co-Founder & COO", phone:"01911786336", canViewAll:true, canApprove:true }
+    ];
+  }
+  function saveMgmt(list){ localStorage.setItem("tb_mgmt_v3", JSON.stringify(list)); try{ if(typeof DB!=="undefined" && DB.set) DB.set("tb_mgmt_v3", list); }catch(e){} }
+  function migrate(){
+    try{
+      const emps = JSON.parse(localStorage.getItem("tb_hr_v3") || "null");
+      if(Array.isArray(emps)){
+        const mgmt = getMgmt(); let changed = false;
+        const keep = emps.filter(function(e){
+          if(e.empId==="EMP-101" || e.empId==="EMP-102"){
+            if(!mgmt.some(function(m){ return m.empId===e.empId; })) mgmt.push({ id: e.empId==="EMP-101"?901:902, empId:e.empId, name:e.name, role: e.empId==="EMP-101"?"Founder & CEO":"Co-Founder & COO", phone:e.phone, canViewAll:true, canApprove:true });
+            changed = true; return false;
+          }
+          if(e.empId==="EMP-103" && e.role!=="GM (Operation)"){ e.role="GM (Operation)"; changed=true; }
+          return true;
+        });
+        if(changed){ localStorage.setItem("tb_hr_v3", JSON.stringify(keep)); try{ if(typeof DB!=="undefined" && DB.set) DB.set("tb_hr_v3", keep); }catch(e){} saveMgmt(mgmt); }
+        else if(!localStorage.getItem("tb_mgmt_v3")) saveMgmt(mgmt);
+      }
+    }catch(e){}
+  }
+  function isAdminLogged(){ try{ if(typeof adminLoggedIn!=="undefined" && adminLoggedIn) return true; }catch(e){} const ws=document.getElementById("adminWorkspace"); return ws && !ws.hidden; }
+  function renderTeamMgmt(){
+    const panel = document.getElementById("infoPanelTeam"); if(!panel) return;
+    const grid = panel.querySelector(".info-cards-grid"); if(!grid) return;
+    const mgmt = getMgmt();
+    let html = '<div style="grid-column:1/-1"><h3>👑 Management</h3><p class="muted-text">এরা Employee না — Management। EMP ID দিয়েই লগইন + সেলস / রিপোর্ট / লাভ-লস / ওয়ালেট সব দেখা যাবে + অনুমোদন / যাচাই।</p></div>';
+    html += mgmt.map(function(m,i){
+      return '<div class="info-card-modern team-card-ui"><div class="team-avatar">'+esc((m.name||"").slice(0,1))+'</div><h3>'+esc(m.name)+'</h3><p class="team-role">'+esc(m.role)+'</p><p class="muted-text">EMP ID: <b>'+esc(m.empId)+'</b></p><a class="team-call" href="tel:+88'+esc(m.phone||"")+'">📞 '+esc(m.phone||"")+'</a><p class="muted-text">✅ সব রিপোর্ট দেখা + অনুমোদন</p>'
+        + (isAdminLogged() ? '<div class="btn-row"><button class="btn-outline-sm" data-team-mgmt-edit="'+i+'">এডিট</button><button class="btn-danger-sm" data-team-mgmt-del="'+i+'">ডিলিট</button></div>' : '') + '</div>';
+    }).join("");
+    if(isAdminLogged()){
+      html += '<div id="teamMgmtAdminBox" style="grid-column:1/-1"><h4>⚙️ Management পরিচালনা (Admin)</h4><div class="form-grid-2"><input id="teamMgmtName" placeholder="নাম"><input id="teamMgmtEmpId" placeholder="EMP ID (যেমন EMP-103)"><input id="teamMgmtRole" placeholder="পদবি (যেমন Co-Founder)"><input id="teamMgmtPhone" placeholder="মোবাইল"><input id="teamMgmtEditIdx" type="hidden" value=""></div><button class="btn-primary-sm" id="teamMgmtSaveBtn">Management সেভ</button> <button class="btn-outline-sm" id="teamMgmtCancelBtn">বাতিল</button><p id="teamMgmtMsg" class="form-message"></p></div>';
+    } else {
+      html += '<div style="grid-column:1/-1"><p class="muted-text">📌 Management এডিট / নতুন নাম যোগ করতে Admin লগইন করুন (🏢 অফিস → অফিস ও হিসাব → Admin PIN)।</p></div>';
+    }
+    const editing = document.getElementById("teamMgmtEditIdx") && document.getElementById("teamMgmtEditIdx").value !== "";
+    if(!editing && grid.dataset.mgmtRendered !== html){ grid.innerHTML = html; grid.dataset.mgmtRendered = html; }
+    grid.querySelectorAll("[data-team-mgmt-edit]").forEach(function(b){ b.onclick=function(){ const m=mgmt[Number(b.dataset.teamMgmtEdit)]; document.getElementById("teamMgmtName").value=m.name; document.getElementById("teamMgmtEmpId").value=m.empId; document.getElementById("teamMgmtRole").value=m.role; document.getElementById("teamMgmtPhone").value=m.phone||""; document.getElementById("teamMgmtEditIdx").value=b.dataset.teamMgmtEdit; document.getElementById("teamMgmtName").scrollIntoView({behavior:"smooth",block:"center"}); }; });
+    grid.querySelectorAll("[data-team-mgmt-del]").forEach(function(b){ b.onclick=function(){ if(!confirm("এই Management সদস্যকে মুছবেন? EMP ID-টাও চলে যাবে।")) return; mgmt.splice(Number(b.dataset.teamMgmtDel),1); saveMgmt(mgmt); grid.dataset.mgmtRendered=""; renderTeamMgmt(); }; });
+    const saveBtn=document.getElementById("teamMgmtSaveBtn");
+    if(saveBtn && !saveBtn.dataset.bound){ saveBtn.dataset.bound="1"; saveBtn.onclick=function(){ const name=document.getElementById("teamMgmtName").value.trim(); const empId=document.getElementById("teamMgmtEmpId").value.trim(); const role=document.getElementById("teamMgmtRole").value.trim(); const phone=document.getElementById("teamMgmtPhone").value.trim(); const idx=document.getElementById("teamMgmtEditIdx").value; if(!name||!empId){ document.getElementById("teamMgmtMsg").textContent="নাম ও EMP ID দিন।"; return; } const list=getMgmt(); const obj={id:Date.now(),empId:empId,name:name,role:role||"Management",phone:phone,canViewAll:true,canApprove:true}; if(idx!==""){ list[Number(idx)]=Object.assign(list[Number(idx)],obj); document.getElementById("teamMgmtMsg").textContent="✅ আপডেট হয়েছে!"; } else { list.push(obj); document.getElementById("teamMgmtMsg").textContent="✅ নতুন নাম যোগ হয়েছে!"; } saveMgmt(list); document.getElementById("teamMgmtEditIdx").value=""; grid.dataset.mgmtRendered=""; renderTeamMgmt(); }; }
+    const cancelBtn=document.getElementById("teamMgmtCancelBtn");
+    if(cancelBtn && !cancelBtn.dataset.bound){ cancelBtn.dataset.bound="1"; cancelBtn.onclick=function(){ ["teamMgmtName","teamMgmtEmpId","teamMgmtRole","teamMgmtPhone"].forEach(function(id){ document.getElementById(id).value=""; }); document.getElementById("teamMgmtEditIdx").value=""; document.getElementById("teamMgmtMsg").textContent=""; }; }
+  }
+  function getCeoPending(){
+    const out=[]; try{ const arr=JSON.parse(localStorage.getItem("tb_hr_approvals_v3")||"[]"); if(Array.isArray(arr)) arr.forEach(function(o,idx){ if(o && /CEO অনুমোদন বাকি/.test(JSON.stringify(o))) out.push({idx:idx, obj:o}); }); }catch(e){} return out;
+  }
+  function renderCeo(){
+    const list=document.getElementById("ceoApprovalList"); if(!list) return;
+    const items=getCeoPending();
+    if(!items.length){ list.innerHTML='<p class="muted-text">CEO অনুমোদন বাকি এমন কিছু নেই। (Admin যাচাই হলে এখানে আসবে)</p>'; return; }
+    list.innerHTML=items.map(function(it,i){ const o=it.obj; return '<div class="item-row-card"><p><b>'+esc(o.empName||o.employee||o.name||"")+' — '+esc(o.title||o.type||"ছুটি")+'</b></p><p>'+esc(o.date||o.leaveDate||"")+' • '+esc(o.note||o.reason||"")+'</p><p class="muted-text">status: '+esc(o.status||"")+'</p><div class="btn-row"><button class="btn-primary-sm" data-ceo-ok="'+i+'">👑 CEO অনুমোদন</button><button class="btn-danger-sm" data-ceo-no="'+i+'">❌ বাতিল</button></div></div>'; }).join("");
+    list.querySelectorAll("[data-ceo-ok]").forEach(function(btn){ btn.onclick=function(){ const it=items[Number(btn.dataset.ceoOk)]; try{ const arr=JSON.parse(localStorage.getItem("tb_hr_approvals_v3")||"[]"); const o=arr[it.idx]; if(isLeaveItem(o)){ o.status="ছুটি অনুমোদিত ✅"; o.stage="ছুটি অনুমোদিত ✅"; } else { o.status="CEO অনুমোদন করেছে - Accounts পেমেন্ট বাকি"; o.stage="CEO অনুমোদন করেছে - Accounts পেমেন্ট বাকি"; } o.ceoApproved=true; o.ceoApprovedAt=new Date().toISOString().slice(0,10); arr[it.idx]=o; localStorage.setItem("tb_hr_approvals_v3", JSON.stringify(arr)); try{ if(typeof DB!=="undefined" && DB.set) DB.set("tb_hr_approvals_v3", arr); }catch(e){} }catch(e){} alert(isLeaveItem(it.obj) ? "✅ ছুটি অনুমোদিত হয়ে গেছে। পেমেন্ট না — ছুটি পাস।" : "👑 CEO অনুমোদন হয়ে গেছে। এখন Accounts পেমেন্ট বাকি।"); renderCeo(); }; });
+    list.querySelectorAll("[data-ceo-no]").forEach(function(btn){ btn.onclick=function(){ if(!confirm("CEO হিসেবে বাতিল করবেন?")) return; const it=items[Number(btn.dataset.ceoNo)]; try{ const arr=JSON.parse(localStorage.getItem("tb_hr_approvals_v3")||"[]"); const o=arr[it.idx]; o.status="CEO বাতিল করেছে"; o.stage="CEO বাতিল করেছে"; arr[it.idx]=o; localStorage.setItem("tb_hr_approvals_v3", JSON.stringify(arr)); }catch(e){} renderCeo(); }; });
+  }
+  function buildCeoTab(){
+    const hrTab=document.getElementById("portalTabHR"); if(!hrTab) return false;
+    if(document.getElementById("portalTabCEO")) return true;
+    const btn=document.createElement("button"); btn.className="ptab"; btn.id="portalTabCEO"; btn.textContent="👑 CEO";
+    hrTab.parentNode.insertBefore(btn, hrTab.nextSibling);
+    const hrBox=document.getElementById("hrPortalBox"); const box=document.createElement("div"); box.id="ceoPortalBox"; box.hidden=true;
+    box.innerHTML='<h3>👑 CEO পোর্টাল — সুমাইয়া</h3><p class="muted-text">HR → Admin যাচাই → <b>CEO অনুমোদন</b> → (ছুটি হলে ছুটি পাস / টাকার কাজ হলে Accounts পেমেন্ট)</p><div id="ceoAuthBox"><input id="ceoPinInput" type="password" placeholder="CEO PIN (ডিফল্ট 9999)"><button class="btn-primary-lg" id="ceoLoginBtn">CEO হিসেবে ঢুকুন</button><p id="ceoLoginMsg" class="form-message"></p></div><div id="ceoWorkspace" hidden><button class="btn-danger-sm" id="ceoLogoutBtn">লগআউট</button><h4>CEO অনুমোদন বাকি</h4><div id="ceoApprovalList" class="stack-list"></div></div>';
+    if(hrBox && hrBox.parentNode) hrBox.parentNode.insertBefore(box, hrBox.nextSibling); else document.body.appendChild(box);
+    function showCeo(){ ["repPortalBox","officePortalBox","hrPortalBox"].forEach(function(id){ const el=document.getElementById(id); if(el) el.hidden=true; }); box.hidden=false; ["portalTabRep","portalTabOffice","portalTabHR"].forEach(function(id){ const el=document.getElementById(id); if(el) el.classList.remove("active"); }); btn.classList.add("active"); }
+    btn.addEventListener("click", showCeo);
+    ["portalTabRep","portalTabOffice","portalTabHR"].forEach(function(id){ const el=document.getElementById(id); if(el) el.addEventListener("click", function(){ box.hidden=true; btn.classList.remove("active"); }); });
+    document.getElementById("ceoLoginBtn").onclick=function(){ const pin=document.getElementById("ceoPinInput").value; const saved=localStorage.getItem("tb_ceo_pin")||"9999"; if(String(pin)!==String(saved)){ document.getElementById("ceoLoginMsg").textContent="❌ PIN ভুল। ডিফল্ট PIN: 9999"; return; } document.getElementById("ceoAuthBox").hidden=true; document.getElementById("ceoWorkspace").hidden=false; renderCeo(); };
+    document.getElementById("ceoLogoutBtn").onclick=function(){ document.getElementById("ceoWorkspace").hidden=true; document.getElementById("ceoAuthBox").hidden=false; document.getElementById("ceoPinInput").value=""; };
+    return true;
+  }
+  document.addEventListener("click", function(ev){
+    const btn = ev.target && ev.target.closest ? ev.target.closest("[data-eemp]") : null; if(!btn) return;
+    setTimeout(function(){ const formEl=document.getElementById("hrEmpId")||document.getElementById("hrName"); if(formEl){ formEl.scrollIntoView({behavior:"smooth",block:"center"}); } try{ const sel=document.getElementById("hrRole"); if(sel && sel.tagName==="SELECT"){ const hasGM=Array.from(sel.options).some(function(o){ return /GM/.test(o.text||o.value); }); if(!hasGM){ const o=document.createElement("option"); o.value="GM (Operation)"; o.text="GM (Operation)"; sel.appendChild(o); } } }catch(e){} },150);
+  }, true);
+  document.addEventListener("DOMContentLoaded", function(){ migrate(); setTimeout(function(){ migrate(); buildCeoTab(); renderTeamMgmt(); },800); setTimeout(function(){ buildCeoTab(); renderTeamMgmt(); },2500); });
+  setTimeout(function(){ migrate(); buildCeoTab(); renderTeamMgmt(); },1000);
+  setInterval(function(){ renderTeamMgmt(); },4000);
+  setInterval(migrate, 8000);
+})();
