@@ -1148,3 +1148,22 @@ setInterval(renderApprovalQueues, 3000);
     try{ lastPin.focus({ preventScroll: true }); }catch(err){}
   }).observe(document.body, { childList: true, subtree: true });
 })();
+// ===== v48 RE-RENDER SHIELD — PIN likhar somoy box abar akte dibo na =====
+(function(){
+  try{
+    var desc = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+    if(desc && desc.set){
+      Object.defineProperty(Element.prototype, 'innerHTML', {
+        set: function(html){
+          var active = document.activeElement;
+          // PIN input e focus thakle ei box ta abar akte dibo na
+          if(active && active.tagName === 'INPUT' && this.contains && this.contains(active)) return;
+          return desc.set.call(this, html);
+        },
+        get: desc.get,
+        configurable: true,
+        enumerable: desc.enumerable
+      });
+    }
+  }catch(err){}
+})();
