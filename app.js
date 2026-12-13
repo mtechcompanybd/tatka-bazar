@@ -919,3 +919,206 @@ setInterval(renderApprovalQueues, 3000);
   setTimeout(apply, 1000); setTimeout(apply, 3000);
   setInterval(apply, 4000);
 })();
+/* ===== Tatka Bazar - CO-FOUNDER CHAIN + STATUS HEALER v46 ===== */
+/* নতুন চেইন: HR -> Admin -> Co-founder -> CEO (সুমাইয়া) -> Accounts -> রশিদ */
+/* পুরানো v25/v26/v27 প্যাচের লেখা-স্ট্যাটাসকে কোড-স্ট্যাটাসে ঠিক করে দেয় (heal), */
+/* তাই পুরানো প্যাচ মুছতে হবে না — আর নতুন প্যাচও লাগবে না। */
+/* app.js-এর একদম শেষে Paste করো। উপরের কিছু মুছবা না। */
+(function(){
+  function esc46(s){ try{ if(typeof esc==="function") return esc(s); }catch(e){} return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+  function money46(n){ try{ if(typeof money==="function") return money(n); }catch(e){} return "৳"+(Number(n)||0).toLocaleString("bn-BD"); }
+  function el46(id){ return document.getElementById(id); }
+  var cofounderUnlocked46 = false;
+
+  /* ---------- ১. স্ট্যাটাস: লেখা -> কোড ---------- */
+  function normStatus46(s){
+    if(s==null) return s;
+    var t = String(s);
+    if(t==="hr_sent"||t==="admin_verified"||t==="cofounder_verified"||t==="ceo_approved"||t==="paid"||t==="rejected") return t;
+    if(/বাতিল/.test(t)) return "rejected";
+    if(/পেমেন্ট হয়েছে/.test(t)) return "paid";
+    if(/CEO অনুমোদন করেছে|CEO অনুমোদন হয়েছে/.test(t)) return "ceo_approved";
+    if(/Co-founder যাচাই/.test(t)) return "cofounder_verified";
+    if(/Admin যাচাই করেছে|Admin যাচাই হয়েছে/.test(t)) return "admin_verified";
+    if(/HR পাঠিয়েছে/.test(t)) return "hr_sent";
+    return t;
+  }
+  function statusBn46(s){
+    if(s==="hr_sent") return "HR পাঠিয়েছে - Admin যাচাই বাকি";
+    if(s==="admin_verified") return "Admin যাচাই হয়েছে - Co-founder যাচাই বাকি";
+    if(s==="cofounder_verified") return "Co-founder যাচাই হয়েছে - CEO অনুমোদন বাকি";
+    if(s==="ceo_approved") return "CEO অনুমোদন হয়েছে - Accounts পেমেন্ট বাকি";
+    if(s==="paid") return "পেমেন্ট হয়েছে + রশিদ";
+    if(s==="rejected") return "বাতিল হয়েছে";
+    return String(s);
+  }
+
+  /* ---------- ২. একটা আইটেম heal করো ---------- */
+  function healItem46(a){
+    if(!a || typeof a!=="object") return false;
+    var changed = false;
+    var origStatus = a.status;
+    ["status","stage","state"].forEach(function(f){
+      if(a[f]!=null){
+        var n = normStatus46(a[f]);
+        if(n!==a[f]){ a[f]=n; changed=true; }
+      }
+    });
+    if(a.status==="paid" || a.status==="rejected") return changed;
+    if(a.status==="admin_verified"){
+      if(a.cofounderApproved===undefined){ a.cofounderApproved=false; changed=true; }
+      if(a.ceoApproved){ a.ceoApproved=false; changed=true; }
+      if(a._ceoNote){ delete a._ceoNote; changed=true; }
+      return changed;
+    }
+    if(a.status==="ceo_approved"){
+      if(a.cofounderApproved===true || a.grandfathered46===true) return changed;
+      if(origStatus==="ceo_approved"){
+        a.grandfathered46 = true; a.cofounderApproved = true; changed = true;
+      } else {
+        a.status="admin_verified"; a.stage="admin_verified"; a.state="admin_verified";
+        a.cofounderApproved=false; a.ceoApproved=false; delete a._ceoNote;
+        changed = true;
+      }
+      return changed;
+    }
+    return changed;
+  }
+
+  /* ---------- ৩. DB লিস্ট + localStorage heal ---------- */
+  function healAll46(){
+    try{
+      var list = getApprovals();
+      if(Array.isArray(list)){
+        var c = false;
+        list.forEach(function(a){ if(healItem46(a)) c=true; });
+        if(c) saveApprovals(list);
+      }
+    }catch(e){}
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var key = localStorage.key(i); if(!key) continue;
+        var raw = localStorage.getItem(key); if(!raw) continue;
+        var val; try{ val = JSON.parse(raw); }catch(e){ continue; }
+        if(!Array.isArray(val)) continue;
+        var cc = false;
+        val.forEach(function(o){
+          if(!o || typeof o!=="object") return;
+          var isAppr = (o.status!=null||o.stage!=null||o.state!=null) && (o.kind!=null||o.title!=null||o.empName!=null);
+          if(isAppr && healItem46(o)) cc=true;
+        });
+        if(cc){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+      }
+    }catch(e){}
+  }
+
+  /* ---------- ৪. Action: Admin / Co-founder / CEO ---------- */
+  window.__tbAdminVerify = function(id){
+    var l = getApprovals(); var a = l.find(function(x){ return x.id===id; }); if(!a) return;
+    a.status="admin_verified"; a.stage="admin_verified"; a.state="admin_verified";
+    a.cofounderApproved=false; a.ceoApproved=false; delete a._ceoNote;
+    saveApprovals(l);
+    try{ renderApprovalQueues(); }catch(e){}
+    render46();
+    try{ setText("adminLoginMsg",""); }catch(e){}
+    alert("Admin যাচাই হয়েছে। এখন Co-founder যাচাই দিবে।");
+  };
+  window.__tbCofounderApprove = function(id){
+    if(!cofounderUnlocked46){ alert("আগে Co-founder PIN দিয়ে ঘর খুলুন।"); return; }
+    var l = getApprovals(); var a = l.find(function(x){ return x.id===id; }); if(!a) return;
+    if(a.status!=="admin_verified"){ alert("এই আইটেমটা এখন Co-founder যাচাইয়ের ধাপে নাই।"); return; }
+    a.cofounderApproved = true;
+    saveApprovals(l);
+    try{ renderApprovalQueues(); }catch(e){}
+    render46();
+    alert("Co-founder যাচাই হয়েছে। এখন CEO অনুমোদন দিবে।");
+  };
+  window.__tbCeoApprove = function(id){
+    if(!ceoUnlocked){ alert("আগে CEO PIN দিয়ে ঘর খুলুন।"); return; }
+    var l = getApprovals(); var a = l.find(function(x){ return x.id===id; }); if(!a) return;
+    if(a.status!=="admin_verified" && a.status!=="cofounder_verified"){ alert("এই আইটেমটা এখন CEO অনুমোদনের ধাপে নাই।"); return; }
+    if(a.cofounderApproved!==true && a.grandfathered46!==true){ alert("আগে Co-founder যাচাই করতে হবে। Co-founder ঘরে গিয়ে যাচাই দিন।"); return; }
+    a.status="ceo_approved"; a.stage="ceo_approved"; a.state="ceo_approved";
+    saveApprovals(l);
+    try{ renderApprovalQueues(); }catch(e){}
+    render46();
+    alert("CEO অনুমোদন হয়েছে। এখন Accounts পেমেন্ট করতে পারবে।");
+  };
+
+  /* ---------- ৫. Co-founder ঘর (PIN + লিস্ট) ---------- */
+  function ensureCofounderBox46(){
+    var box = el46("cofounderApprovalQueue46");
+    if(box) return box;
+    var hrBox = el46("hrApprovalQueue");
+    var wrap = document.createElement("div");
+    wrap.id = "cofounderApprovalQueue46";
+    wrap.innerHTML = '<h3>🤝 Co-founder যাচাই</h3>' +
+      '<p class="muted-text">Admin যাচাই → Co-founder যাচাই → CEO অনুমোদন → Accounts পেমেন্ট</p>' +
+      '<div id="cofounderPinBox46"></div>' +
+      '<div id="cofounderList46"></div>';
+    if(hrBox && hrBox.parentNode) hrBox.parentNode.insertBefore(wrap, hrBox.nextSibling);
+    else document.body.appendChild(wrap);
+    return wrap;
+  }
+  function renderCofounder46(){
+    var box = ensureCofounderBox46();
+    if(!box) return;
+    var pinBox = el46("cofounderPinBox46");
+    var listEl = el46("cofounderList46");
+    if(!pinBox || !listEl) return;
+    if(!cofounderUnlocked46){
+      pinBox.innerHTML = '<p class="muted-text">Co-founder PIN দিয়ে ঘর খুলুন। ডিফল্ট PIN: 1234</p>' +
+        '<div class="btn-row"><input id="cofounderPinInput46" type="password" inputmode="numeric" placeholder="Co-founder PIN" style="max-width:160px" />' +
+        '<button class="btn-primary-sm" id="cofounderUnlockBtn46">ঘর খুলুন</button></div>' +
+        '<p class="muted-text" id="cofounderMsg46"></p>';
+      var btn = el46("cofounderUnlockBtn46");
+      if(btn) btn.onclick = function(){
+        var pin = (el46("cofounderPinInput46").value||"").trim();
+        if(pin==="1234"){ cofounderUnlocked46=true; renderCofounder46(); }
+        else { var m=el46("cofounderMsg46"); if(m) m.textContent="ভুল PIN। ডিফল্ট PIN: 1234"; }
+      };
+      listEl.innerHTML = "<p class='muted-text'>ঘর খুললে Co-founder যাচাইয়ের লিস্ট দেখাবে।</p>";
+      return;
+    }
+    pinBox.innerHTML = "<p class='muted-text'>✅ Co-founder ঘর খোলা আছে।</p>";
+    var all = []; try{ all = getApprovals(); }catch(e){ all=[]; }
+    var list = all.filter(function(a){ return a && a.status==="admin_verified" && a.cofounderApproved!==true; });
+    if(!list.length) listEl.innerHTML = "<p class='muted-text'>Co-founder যাচাইয়ের জন্য কিছু আসেনি।</p>";
+    else listEl.innerHTML = list.map(function(a){
+      return '<div class="stack-item"><b>'+esc46(a.title)+'</b> - '+esc46(a.empName)+' - '+money46(a.amount)+'<br><small>'+esc46(a.date)+' | '+statusBn46(a.status)+'</small><div class="btn-row"><button class="btn-primary-sm" onclick="window.__tbCofounderApprove('+a.id+')">Co-founder যাচাই দিন</button><button class="btn-outline-sm" onclick="window.__tbReject('+a.id+',\'Co-founder\')">বাতিল</button></div></div>';
+    }).join("");
+  }
+
+  /* ---------- ৬. নিয়মের লেখা ঠিক করো ---------- */
+  function fixRuleText46(){
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = []; var n;
+    while(n = walker.nextNode()) nodes.push(n);
+    nodes.forEach(function(tn){
+      var p = tn.parentNode;
+      if(p && (p.tagName==="SCRIPT" || p.tagName==="STYLE" || p.tagName==="TEXTAREA")) return;
+      var v = tn.nodeValue; if(!v) return;
+      var nv = v;
+      nv = nv.split("HR -> Admin -> CEO -> Accounts").join("HR -> Admin -> Co-founder -> CEO -> Accounts");
+      nv = nv.split("HR → Admin → CEO → Accounts").join("HR → Admin → Co-founder → CEO → Accounts");
+      nv = nv.split("Admin যাচাই → CEO (সুমাইয়া)").join("Admin যাচাই → Co-founder যাচাই → CEO (সুমাইয়া)");
+      nv = nv.split("Admin যাচাই → CEO অনুমোদন").join("Admin যাচাই → Co-founder যাচাই → CEO অনুমোদন");
+      nv = nv.split("Admin যাচাই → CEO").join("Admin যাচাই → Co-founder যাচাই → CEO");
+      nv = nv.split("HR -> Admin -> CEO").join("HR -> Admin -> Co-founder -> CEO");
+      nv = nv.split("HR → Admin → CEO").join("HR → Admin → Co-founder → CEO");
+      if(nv!==v) tn.nodeValue = nv;
+    });
+  }
+
+  /* ---------- ৭. মূল render ---------- */
+  function render46(){
+    healAll46();
+    renderCofounder46();
+    fixRuleText46();
+  }
+  document.addEventListener("DOMContentLoaded", function(){ render46(); setTimeout(render46, 1000); setTimeout(render46, 3000); });
+  document.addEventListener("click", function(){ setTimeout(render46, 400); });
+  setTimeout(render46, 800);
+  setTimeout(render46, 2500);
+  setInterval(render46, 3000);
+})();
