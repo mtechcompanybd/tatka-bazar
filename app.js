@@ -1167,3 +1167,202 @@ setInterval(renderApprovalQueues, 3000);
     }
   }catch(err){}
 })();
+/* ===== v49 MGMT TABS — Office Portal-এ [Co-founder] [CEO] ট্যাব + পুরানো Co-founder বক্স বন্ধ ===== */
+(function(){
+  function getAppr49(){ try{ if(typeof getApprovals==="function"){ var a=getApprovals(); if(Array.isArray(a)) return a; } }catch(e){} try{ var b=JSON.parse(localStorage.getItem("tb_hr_approvals_v3")||"[]"); if(Array.isArray(b)) return b; }catch(e){} return []; }
+  function saveAppr49(l){ try{ if(typeof saveApprovals==="function"){ saveApprovals(l); return; } }catch(e){} try{ localStorage.setItem("tb_hr_approvals_v3", JSON.stringify(l)); }catch(e){} }
+  function esc49(s){ s=String(s==null?"":s); return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function txt49(o){ return String((o&&o.status)||"")+" | "+String((o&&o.stage)||"")+" | "+String((o&&o.state)||"")+" | "+String((o&&o._adminNote)||"")+" | "+String((o&&o._cofounderNote)||"")+" | "+String((o&&o._ceoNote)||""); }
+  function toEn49(s){ return String(s||"").replace(/[০-৯]/g,function(d){ return "০১২৩৪৫৬৭৮৯".indexOf(d); }); }
+  function isCofounderPending49(o){
+    if(!o) return false;
+    var t=txt49(o);
+    if(/Co-founder যাচাই হয়েছে|Co-founder যাচাই করেছে/.test(t)) return false;
+    if(/CEO অনুমোদন করেছে|CEO অনুমোদিত/.test(t)) return false;
+    if(/Co-founder যাচাই বাকি/.test(t)) return true;
+    if(o.status==="admin_verified"||o.stage==="admin_verified") return true;
+    return false;
+  }
+  function isCeoPending49(o){
+    if(!o) return false;
+    if(o.ceoApproved===true) return false;
+    var t=txt49(o);
+    if(/CEO অনুমোদন করেছে|CEO অনুমোদিত/.test(t)) return false;
+    if(/CEO অনুমোদন বাকি/.test(t)) return true;
+    return false;
+  }
+  function find49(id){ var l=getAppr49(); for(var i=0;i<l.length;i++){ if(String(l[i].id)===String(id)) return {list:l, item:l[i]}; } return {list:l, item:null}; }
+  function refresh49(){ renderCofounderList49(); renderCeoList49(); try{ if(typeof render46==="function") render46(); }catch(e){} }
+  function cofounderApprove49(id){
+    var f=find49(id); if(!f.item) return;
+    var ns="Co-founder যাচাই হয়েছে - CEO অনুমোদন বাকি";
+    if("status" in f.item) f.item.status=ns;
+    if("stage" in f.item) f.item.stage=ns;
+    if("state" in f.item) f.item.state=ns;
+    f.item.cofounderVerified=true; f.item._cofounderNote=ns;
+    try{ f.item.cofounderVerifiedAt=new Date().toISOString().slice(0,10); }catch(e){}
+    saveAppr49(f.list); refresh49();
+    alert("🤝 Co-founder যাচাই হয়ে গেছে। এখন CEO অনুমোদন বাকি।");
+  }
+  function ceoApprove49(id){
+    var f=find49(id); if(!f.item) return;
+    var ns="CEO অনুমোদন করেছে - Accounts পেমেন্ট বাকি";
+    if("status" in f.item) f.item.status=ns;
+    if("stage" in f.item) f.item.stage=ns;
+    if("state" in f.item) f.item.state=ns;
+    f.item.ceoApproved=true; f.item._ceoNote=ns;
+    try{ f.item.ceoApprovedAt=new Date().toISOString().slice(0,10); }catch(e){}
+    saveAppr49(f.list); refresh49();
+    alert("👑 CEO অনুমোদন হয়ে গেছে। এখন Accounts পেমেন্ট বাকি।");
+  }
+  function reject49(id, who){
+    if(!confirm(who+" হিসেবে বাতিল করবেন?")) return;
+    var f=find49(id);
+    for(var i=0;i<f.list.length;i++){ if(String(f.list[i].id)===String(id)){ f.list.splice(i,1); break; } }
+    saveAppr49(f.list); refresh49();
+    alert("বাতিল হয়ে গেছে।");
+  }
+  window.__tbCofounderApprove49=cofounderApprove49;
+  window.__tbCeoApprove49=ceoApprove49;
+  window.__tbMgmtReject49=reject49;
+  function row49(a, btnText, fnName, who){
+    return '<div class="stack-item"><b>'+esc49(a.title||"")+'</b> - '+esc49(a.empName||a.employee||a.name||"")+' - ৳'+esc49(a.amount||0)+'<br><small>'+esc49(a.date||"")+' | '+esc49(String(a.status||""))+'</small><div class="btn-row"><button class="btn-primary-sm" onclick="window.'+fnName+'(\''+esc49(a.id)+'\')">'+btnText+'</button> <button class="btn-primary-sm" onclick="window.__tbMgmtReject49(\''+esc49(a.id)+'\',\''+who+'\')">বাতিল</button></div></div>';
+  }
+  function renderCofounderList49(){
+    var list=document.getElementById("cofounderApprovalList49"); if(!list) return;
+    var items=getAppr49().filter(isCofounderPending49);
+    list.innerHTML = items.length ? items.map(function(a){ return row49(a,"🤝 Co-founder যাচাই দিন","__tbCofounderApprove49","Co-founder"); }).join("") : '<p class="muted-text">Co-founder যাচাই বাকি এমন কিছু নেই। (Admin যাচাই হলে এখানে আসবে)</p>';
+  }
+  function renderCeoList49(){
+    var list=document.getElementById("ceoApprovalList49"); if(!list) return;
+    var items=getAppr49().filter(isCeoPending49);
+    list.innerHTML = items.length ? items.map(function(a){ return row49(a,"👑 CEO অনুমোদন","__tbCeoApprove49","CEO"); }).join("") : '<p class="muted-text">CEO অনুমোদন বাকি এমন কিছু নেই। (Co-founder যাচাই হলে এখানে আসবে)</p>';
+  }
+  window.__tbRenderCofounder49=renderCofounderList49;
+  window.__tbRenderCeo49=renderCeoList49;
+  /* --- পুরানো Co-founder বক্স বন্ধ (v46) — ট্যাবই একমাত্র জায়গা --- */
+  function hideOldCofounderBox49(){
+    try{ var pb=document.getElementById("cofounderPinBox46"); if(pb) pb.style.display="none"; }catch(e){}
+    try{ var le=document.getElementById("cofounderApprovalQueue46"); if(le) le.style.display="none"; }catch(e){}
+  }
+  try{ renderCofounder46 = function(){ hideOldCofounderBox49(); }; }catch(e){}
+  try{ window.renderCofounder46 = function(){ hideOldCofounderBox49(); }; }catch(e){}
+  hideOldCofounderBox49();
+  /* --- ট্যাব + বক্স বানানো --- */
+  function findHrTab49(){
+    var btns=document.querySelectorAll("button");
+    for(var i=0;i<btns.length;i++){ var t=(btns[i].textContent||"").trim(); if(t==="HR"||t==="👥 HR"||t==="👥HR") return btns[i]; }
+    var els=document.querySelectorAll("[class*='tab'],[class*='Tab']");
+    for(var j=0;j<els.length;j++){ var t2=(els[j].textContent||"").trim(); if(t2==="HR"||t2==="👥 HR") return els[j]; }
+    return null;
+  }
+  function boxContainer49(hrTab){
+    var pv=document.getElementById("portalView"); if(pv) return pv;
+    if(hrTab&&hrTab.parentNode&&hrTab.parentNode.parentNode) return hrTab.parentNode.parentNode;
+    if(hrTab&&hrTab.parentNode) return hrTab.parentNode;
+    return document.body;
+  }
+  function buildMgmtTabs49(){
+    var hrTab=findHrTab49(); if(!hrTab||!hrTab.parentNode) return false;
+    var tabClass = hrTab.className || "ptab";
+    if(!document.getElementById("portalTabCofounder49")){
+      var b1=document.createElement("button");
+      b1.className=tabClass; b1.id="portalTabCofounder49"; b1.textContent="🤝 Co-founder";
+      hrTab.parentNode.insertBefore(b1, hrTab.nextSibling);
+    }
+    if(!document.getElementById("portalTabCEO49")){
+      var cf=document.getElementById("portalTabCofounder49");
+      var b2=document.createElement("button");
+      b2.className=tabClass; b2.id="portalTabCEO49"; b2.textContent="👑 CEO";
+      if(cf&&cf.parentNode) cf.parentNode.insertBefore(b2, cf.nextSibling);
+      else hrTab.parentNode.insertBefore(b2, hrTab.nextSibling);
+    }
+    if(!document.getElementById("cofounderPortalBox49")){
+      var box1=document.createElement("div");
+      box1.id="cofounderPortalBox49"; box1.hidden=true;
+      box1.innerHTML='<h3>🤝 Co-founder পোর্টাল</h3><p class="muted-text">HR → Admin যাচাই → <b>Co-founder যাচাই</b> → CEO অনুমোদন → Accounts পেমেন্ট</p>'
+        +'<div id="cofounderAuthBox49"><input id="cofounderPinInput49" type="password" inputmode="numeric" placeholder="Co-founder PIN (1234)"> <button class="btn-primary-sm" id="cofounderLoginBtn49">Co-founder ঘর খুলুন</button><p id="cofounderLoginMsg49" class="form-message"></p></div>'
+        +'<div id="cofounderWorkspace49" hidden><div id="cofounderApprovalList49"></div><button class="btn-primary-sm" id="cofounderLogoutBtn49">Co-founder ঘর বন্ধ করুন</button></div>';
+      boxContainer49(hrTab).appendChild(box1);
+      var lb1=document.getElementById("cofounderLoginBtn49");
+      if(lb1) lb1.onclick=function(){
+        var pin=toEn49(document.getElementById("cofounderPinInput49").value||"").trim();
+        var msg=document.getElementById("cofounderLoginMsg49");
+        if(pin==="1234"){
+          document.getElementById("cofounderAuthBox49").hidden=true;
+          document.getElementById("cofounderWorkspace49").hidden=false;
+          if(msg) msg.textContent="✅ Co-founder ঘর খুলেছে। এখন যাচাই দিতে পারবেন।";
+          renderCofounderList49();
+        }else{ if(msg) msg.textContent="❌ PIN ভুল। Co-founder PIN: 1234"; }
+      };
+      var ob1=document.getElementById("cofounderLogoutBtn49");
+      if(ob1) ob1.onclick=function(){
+        document.getElementById("cofounderWorkspace49").hidden=true;
+        document.getElementById("cofounderAuthBox49").hidden=false;
+        var inp=document.getElementById("cofounderPinInput49"); if(inp) inp.value="";
+      };
+    }
+    if(!document.getElementById("ceoPortalBox49")){
+      var box2=document.createElement("div");
+      box2.id="ceoPortalBox49"; box2.hidden=true;
+      box2.innerHTML='<h3>👑 CEO পোর্টাল — সুমাইয়া</h3><p class="muted-text">HR → Admin যাচাই → Co-founder যাচাই → <b>CEO অনুমোদন</b> → Accounts পেমেন্ট</p>'
+        +'<div id="ceoAuthBox49"><input id="ceoPinInput49" type="password" inputmode="numeric" placeholder="CEO PIN (1234)"> <button class="btn-primary-sm" id="ceoLoginBtn49">CEO ঘর খুলুন</button><p id="ceoLoginMsg49" class="form-message"></p></div>'
+        +'<div id="ceoWorkspace49" hidden><div id="ceoApprovalList49"></div><button class="btn-primary-sm" id="ceoLogoutBtn49">CEO ঘর বন্ধ করুন</button></div>';
+      boxContainer49(hrTab).appendChild(box2);
+      var lb2=document.getElementById("ceoLoginBtn49");
+      if(lb2) lb2.onclick=function(){
+        var pin=toEn49(document.getElementById("ceoPinInput49").value||"").trim();
+        var msg=document.getElementById("ceoLoginMsg49");
+        if(pin==="1234"){
+          document.getElementById("ceoAuthBox49").hidden=true;
+          document.getElementById("ceoWorkspace49").hidden=false;
+          if(msg) msg.textContent="✅ CEO ঘর খুলেছে। এখন অনুমোদন দিতে পারবেন।";
+          renderCeoList49();
+        }else{ if(msg) msg.textContent="❌ PIN ভুল। CEO PIN: 1234"; }
+      };
+      var ob2=document.getElementById("ceoLogoutBtn49");
+      if(ob2) ob2.onclick=function(){
+        document.getElementById("ceoWorkspace49").hidden=true;
+        document.getElementById("ceoAuthBox49").hidden=false;
+        var inp=document.getElementById("ceoPinInput49"); if(inp) inp.value="";
+      };
+    }
+    hideOldCofounderBox49();
+    return true;
+  }
+  /* --- ট্যাব ক্লিক --- */
+  function setActiveTab49(id){
+    var hrTab=findHrTab49();
+    if(hrTab&&hrTab.parentNode){
+      var btns=hrTab.parentNode.querySelectorAll("button");
+      for(var i=0;i<btns.length;i++) btns[i].classList.remove("active");
+    }
+    var me=document.getElementById(id); if(me) me.classList.add("active");
+  }
+  function showBox49(which){
+    buildMgmtTabs49();
+    var cBox=document.getElementById("cofounderPortalBox49");
+    var eBox=document.getElementById("ceoPortalBox49");
+    if(which==="cofounder"){ if(cBox){ cBox.hidden=false; cBox.style.display=""; } if(eBox) eBox.hidden=true; setActiveTab49("portalTabCofounder49"); renderCofounderList49(); }
+    if(which==="ceo"){ if(eBox){ eBox.hidden=false; eBox.style.display=""; } if(cBox) cBox.hidden=true; setActiveTab49("portalTabCEO49"); renderCeoList49(); }
+  }
+  function hideMgmtBoxes49(){
+    var cBox=document.getElementById("cofounderPortalBox49"); if(cBox) cBox.hidden=true;
+    var eBox=document.getElementById("ceoPortalBox49"); if(eBox) eBox.hidden=true;
+    var b1=document.getElementById("portalTabCofounder49"); if(b1) b1.classList.remove("active");
+    var b2=document.getElementById("portalTabCEO49"); if(b2) b2.classList.remove("active");
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target&&e.target.closest?e.target.closest("button"):null;
+    if(!t && e.target && e.target.className && /tab/i.test(String(e.target.className))) t=e.target;
+    if(!t) return;
+    if(t.id==="portalTabCofounder49"){ e.stopPropagation(); showBox49("cofounder"); return; }
+    if(t.id==="portalTabCEO49"){ e.stopPropagation(); showBox49("ceo"); return; }
+    var hrTab=findHrTab49();
+    if(hrTab&&hrTab.parentNode&&hrTab.parentNode.contains(t)){ hideMgmtBoxes49(); }
+  },true);
+  function boot49(){ buildMgmtTabs49(); }
+  document.addEventListener("DOMContentLoaded",function(){ setTimeout(boot49,800); setTimeout(boot49,2500); });
+  setTimeout(boot49,1000); setTimeout(boot49,3000);
+  setInterval(function(){ buildMgmtTabs49(); hideOldCofounderBox49(); },5000);
+})();
