@@ -1122,3 +1122,29 @@ setInterval(renderApprovalQueues, 3000);
   setTimeout(render46, 2500);
   setInterval(render46, 3000);
 })();
+// ===== v47 KEYBOARD FIX — Co-founder PIN focus loss =====
+(function(){
+  // PIN input e chap dile chap-ta parent div e uthte dibo na
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || t.tagName !== 'INPUT') return;
+    var p = t, depth = 0, isCofounder = false;
+    while(p && depth < 6){ // upor er 6 level porjonto khujo
+      var txt = (p.innerText || p.textContent || '');
+      if(txt.indexOf('Co-founder') !== -1){ isCofounder = true; break; }
+      p = p.parentElement; depth++;
+    }
+    if(isCofounder) e.stopPropagation(); // parent toggle/render thambe
+  }, true); // capture phase — parent er AGE dhora
+  // Focus harale abar dhore rakha
+  var lastPin = null;
+  document.addEventListener('focusin', function(e){
+    if(e.target && e.target.tagName === 'INPUT') lastPin = e.target;
+  });
+  new MutationObserver(function(){
+    if(!lastPin || !document.contains(lastPin)) return;
+    if(document.activeElement === lastPin) return;
+    // input ta abar banano hole focus fire dao
+    try{ lastPin.focus({ preventScroll: true }); }catch(err){}
+  }).observe(document.body, { childList: true, subtree: true });
+})();
