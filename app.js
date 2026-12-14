@@ -1,5 +1,44 @@
 ensureCompanyBankSeeded();
+// ===== PATCH 1: STABLE SHIELD - কখনো টাইপ / এডিট চলাকালিন রি-রেন্ডার হবে না =====
+let __isTyping = false;
+let __isDropdownOpen = false;
+let __isEditing = false;
 
+document.addEventListener('focusin', (e) => {
+  if (e.target.matches('input, textarea, select, [contenteditable]')) {
+    __isTyping = true;
+    __isEditing = true;
+  }
+  if (e.target.tagName === 'SELECT') {
+    __isDropdownOpen = true;
+  }
+});
+
+document.addEventListener('focusout', (e) => {
+  // 200ms পরে ছাড়বো, যাতে ড্রপডাউন থেকে ড্রপডাউনে গেলেও না কাটে
+  setTimeout(() => {
+    const active = document.activeElement;
+    if (!active || !active.matches('input, textarea, select, [contenteditable]')) {
+      __isTyping = false;
+      __isEditing = false;
+      __isDropdownOpen = false;
+    }
+  }, 200);
+});
+
+document.addEventListener('click', (e) => {
+  // ড্রপডাউন / মেনু খোলা থাকলে এডিটিং ধরে রাখো
+  if (e.target.closest('select, .dropdown, .menu, [data-dropdown]')) {
+    __isDropdownOpen = true;
+    __isEditing = true;
+  }
+});
+
+// যেকোনো রি-রেন্ডার এই ফাংশন দিয়ে আটকাবে
+function __canRender() {
+  if (__isTyping || __isDropdownOpen || __isEditing) return false;
+  return true;
+}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyArsxDdXJHuxvs7ggIXsGkoSYFW0y1L4V8",authDomain:"tatka-bazar-b5ed0.firebaseapp.com",projectId:"tatka-bazar-b5ed0",storageBucket:"tatka-bazar-b5ed0.firebasestorage.app",messagingSenderId:"1057084578664",appId:"1:1057084578664:web:544ea9e914afcbbd7694dd",measurementId:"G-9L922KXN03"};
@@ -42,7 +81,7 @@ function refreshWardVillageDropdown(ddId,areaName,upazilaName,preset=""){const s
 function wireLocation({divId,distId,upaId,typeId,areaId,manualId,wardDdId,wardInputId,preset,onTypeChange}){const divEl=divId?getEl(divId):null,distEl=distId?getEl(distId):null,upaEl=upaId?getEl(upaId):null,typeEl=typeId?getEl(typeId):null,areaEl=areaId?getEl(areaId):null,manEl=manualId?getEl(manualId):null; const dists=typeof locationData!=="undefined"?Object.keys(locationData):[]; if(distEl) fillSelect(distEl,dists,"জেলা নির্বাচন করুন"); function syncWard(cur=""){if(!wardDdId) return; const a=(areaEl&&areaEl.value)||(manEl&&manEl.value)||""; const u=(upaEl&&upaEl.value)||""; refreshWardVillageDropdown(wardDdId,a,u,cur);} function refUpa(u=""){if(!distEl||!upaEl) return; const l=(typeof locationData!=="undefined"&&locationData[distEl.value])||[]; fillSelect(upaEl,l,l.length?"উপজেলা নির্বাচন করুন":"আগে জেলা নির্বাচন করুন"); if(u&&l.includes(u)) upaEl.value=u; syncWard(wardInputId?getVal(wardInputId):"");} function refArea(a="",wp=""){if(!upaEl||!typeEl||!areaEl) return; const l=getAreasFor(upaEl.value,typeEl.value); fillSelect(areaEl,l,l.length?"এলাকা নির্বাচন করুন":"তালিকায় নেই - নিচে লিখুন"); if(manEl){manEl.hidden=l.length>0; if(l.length>0) manEl.value="";} if(a&&l.includes(a)) areaEl.value=a; else if(a&&l.length===0&&manEl){manEl.hidden=false; manEl.value=a;} syncWard(wp);} if(divEl) divEl.addEventListener("change",()=>{fillSelect(distEl,divEl.value==="খুলনা"?dists:[],"জেলা নির্বাচন করুন"); refUpa(); refArea();}); if(distEl) distEl.addEventListener("change",()=>{refUpa(); refArea();}); if(upaEl) upaEl.addEventListener("change",()=>refArea()); if(typeEl) typeEl.addEventListener("change",()=>{refArea(); if(onTypeChange) onTypeChange(typeEl.value);}); if(areaEl) areaEl.addEventListener("change",()=>{if(wardInputId) setVal(wardInputId,""); syncWard("");}); if(manEl) manEl.addEventListener("input",()=>syncWard(wardInputId?getVal(wardInputId):"")); function setPreset(p){if(!p) return; if(divEl&&p.division) divEl.value=p.division; if(distEl&&p.district){distEl.value=p.district; refUpa(p.upazila);} if(typeEl&&p.areaType) typeEl.value=p.areaType; refArea(p.areaName,p.ward||"");} if(preset) setPreset(preset); return {setPreset,syncWardList:syncWard};}
 function bindWardAndGpsControls(ddId,inputId,btnId,txtId,onDist){const dd=ddId?getEl(ddId):null,inp=inputId?getEl(inputId):null,btn=btnId?getEl(btnId):null,txt=txtId?getEl(txtId):null; if(dd&&inp){dd.addEventListener("change",()=>{if(dd.value){inp.value=dd.value; const d=WARD_VILLAGE_DISTANCES[dd.value]??2.5; if(txt) txt.textContent=`দূরত্ব (${dd.value}): ${distBn(d)}`; if(onDist) onDist(d);}});} if(btn){btn.addEventListener("click",()=>{if(!navigator.geolocation){if(txt) txt.textContent="GPS সমর্থিত নয়।"; return;} if(txt) txt.textContent="GPS নির্ণয় হচ্ছে..."; navigator.geolocation.getCurrentPosition(pos=>{const km=haversineKm(DISPATCH_ZERO_POINT.lat,DISPATCH_ZERO_POINT.lng,pos.coords.latitude,pos.coords.longitude); if(txt) txt.textContent=`GPS দূরত্ব: ${distBn(km)}`; if(onDist) onDist(km);},()=>{if(txt) txt.textContent="GPS অনুমতি পাওয়া যায়নি।";},{timeout:6000});});}}
 const views=["shopView","customOrderView","parcelView","ordersView","accountView","portalView"]; const modeBtns=["modeShopBtn","modeCustomBtn","modeParcelBtn","modeOrdersBtn","modeAccountBtn"];
-function switchView(id,btn){views.forEach(v=>getEl(v)?.classList.toggle("show",v===id)); modeBtns.forEach(b=>getEl(b)?.classList.toggle("active",b===btn)); setHidden("mainHero",id==="portalView"); setHidden("aboutSection",id==="portalView"); if(id==="shopView"){renderCategoryChipsAndSelects(); drawProducts();} if(id==="ordersView"){renderMyOrders(); renderMyComplaints();} if(id==="accountView") renderCustomerAccount(); if(id==="customOrderView"){const c=DB.getCustomer(); setHidden("useSavedAddrCustomBtn",!c);} renderCustomPolicies(); updateCartUI(); window.scrollTo({top:0,behavior:"smooth"});}
+function switchView(id,btn){if (!__canRender()) return; views.forEach(v=>getEl(v)?.classList.toggle("show",v===id)); modeBtns.forEach(b=>getEl(b)?.classList.toggle("active",b===btn)); setHidden("mainHero",id==="portalView"); setHidden("aboutSection",id==="portalView"); if(id==="shopView"){renderCategoryChipsAndSelects(); drawProducts();} if(id==="ordersView"){renderMyOrders(); renderMyComplaints();} if(id==="accountView") renderCustomerAccount(); if(id==="customOrderView"){const c=DB.getCustomer(); setHidden("useSavedAddrCustomBtn",!c);} renderCustomPolicies(); updateCartUI(); window.scrollTo({top:0,behavior:"smooth"});}
 function renderJobTicker(){const bar=getEl("jobTickerBar"),txt=getEl("jobTickerText"); if(!bar||!txt) return; bar.hidden=!settings.tickerActive; txt.textContent=settings.tickerText;}
 onClick("jobTickerBar",()=>{setText("jobModalBannerText",settings.tickerText); setText("jobAppMsg",""); setHidden("jobApplyModal",false);});
 onClick("closeJobModalBtn",()=>setHidden("jobApplyModal",true));
