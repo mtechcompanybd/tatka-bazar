@@ -6,5 +6,3 @@ function getWardAndVillagesForArea(area,upazila){ const list=wardVillageData[are
 const divisionList=['খুলনা'];
 /* ===== v55 FIX — app.js-এর জন্য যা যা লাগে, এখানেই ডিফাইন করা থাকলো ===== */
 const RAW = { locationData, areaData, wardVillageData, divisionList };
-const DEFAULT_CATEGORIES = ["কাঁচাবাজার ও সবজি","মাছ ও মাংস","মুদি","অন্যান্য"];
-const DEFAULT_PRODUCTS = [];
