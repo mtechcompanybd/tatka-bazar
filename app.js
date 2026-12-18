@@ -491,7 +491,7 @@ function syncCloud(){
 // ===== TATKA BAZAR - FULL FIXED app.js - PART 2 START =====
 
 const views = ["portalView","shopView","customOrderView","ordersView","accountView","adminView","repView","bizView"];
-const modeBtns = ["modePortal","modeShop","modeCustom","modeOrders","modeAccount","modeAdmin","modeRep","modeBiz"];
+const modeBtns = ["modePortalBtn","modeShopBtn","modeCustomBtn","modeOrdersBtn","modeAccountBtn","modeAdminBtn","modeRepBtn","modeBizBtn"];
 
 function switchView(id, btn){
   views.forEach(v=>getEl(v)?.classList.toggle("show", v===id));
