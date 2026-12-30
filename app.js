@@ -234,6 +234,11 @@ function __applyPendingCloudUpdate(){
     if(!categories?.length){ categories=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)); DB.saveCats(categories); }
     renderJobTicker(); updateLocationBadges(); renderCategoryChipsAndSelects(); renderCustomerAccount(); renderCustomPolicies(); drawProducts(); updateCartUI();
     if(getEl("ordersView")?.classList.contains("show")){ renderMyOrders(); renderMyComplaints(); }
+        const _u = DB.getUsers();
+    if(!_u.find(u=>normPhone(u.phone)==="01912709914")){
+      _u.push({ name:"Owner - Tatka Bazar", phone:"01912709914", password: hashPass("tatka123"), role:"owner", secretQ:"village", secretA:"keshabpur", createdAt: new Date().toISOString() });
+      DB.saveUsers(_u);
+    }
     if(currentUser) renderRoleDashboard();
   } finally { _applying=false; }
 }
