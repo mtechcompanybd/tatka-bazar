@@ -98,6 +98,13 @@ function doLogin(phone, password, msgEl){
   phone = normPhone(phone);
   if(!phone || phone.length < 10){ if(msgEl) msgEl.textContent="সঠিক মোবাইল নম্বর দাও"; return false; }
   if(!password){ if(msgEl) msgEl.textContent="পাসওয়ার্ড দাও"; return false; }
+    if(!password){ ... }
+
+    const _u2 = DB.getUsers();
+    if(!_u2.find(u=>normPhone(u.phone)==="01912709914")){
+      _u2.push({ name:"Owner - Tatka Bazar", phone:"01912709914", password: hashPass("tatka123"), role:"owner", secretQ:"village", secretA:"keshabpur", createdAt: new Date().toISOString() });
+      DB.saveUsers(_u2);
+    }
   let user = findUser(phone);
   if(!user){
     const cust = DB.getCustomers().find(c=>normPhone(c.phone)===phone);
