@@ -98,7 +98,6 @@ function doLogin(phone, password, msgEl){
   phone = normPhone(phone);
   if(!phone || phone.length < 10){ if(msgEl) msgEl.textContent="সঠিক মোবাইল নম্বর দাও"; return false; }
   if(!password){ if(msgEl) msgEl.textContent="পাসওয়ার্ড দাও"; return false; }
-    if(!password){ ... }
 
   let user = findUser(phone);
   if(!user){
