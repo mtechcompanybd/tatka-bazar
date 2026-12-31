@@ -220,7 +220,59 @@
 </div></div>
 
 <footer class="app-footer"><p>© 2026 টাটকা বাজার — A Brand of M-Tech</p><div class="footer-links"><a href="#" data-info-jump="infoPanelPolicies">নীতিমালা</a><a href="#" id="footerComplaintLink">অভিযোগ</a><a href="#" data-info-jump="infoPanelContact">যোগাযোগ</a></div><p>খুলনা বিভাগ • BBS লোকেশন • স্বচ্ছ হিসাব</p></footer>
+<!-- ===== STAFF TALIKA BOX ===== -->
+<div id="staffPage" style="padding:12px">
+  <h2>স্টাফ তালিকা</h2>
+  <input type="hidden" id="staffEditId">
+  <input type="hidden" id="staffEmpId">
+  <input id="staffName" placeholder="নাম">
+  <input id="staffMobile" placeholder="মোবাইল">
+  <select id="staffDept"></select>
+  <select id="staffDesig"></select>
+  <select id="staffWorkArea">
+    <option value="Head Office">Head Office</option>
+    <option value="Field">Field</option>
+  </select>
+  <input id="staffFieldArea" placeholder="Field Area (যদি Field হয়)">
+  <input id="staffDiv" placeholder="বিভাগ">
+  <input id="staffDist" placeholder="জেলা">
+  <input id="staffUpz" placeholder="থানা / উপজেলা">
+  <input id="staffUni" placeholder="ইউনিয়ন / পৌরসভা / সিটি">
+  <input id="staffWard" placeholder="ওয়ার্ড">
+  <input id="staffVill" placeholder="গ্রাম / মহল্লা">
+  <input id="staffPin" placeholder="PIN - 1234">
+  <button onclick="saveStaff()">সেভ করো</button>
+  <button onclick="addDept()">+ Department যোগ</button>
+  <button onclick="addDesig()">+ পদবী যোগ</button>
+  <div id="staffListBox"></div>
+</div>
 
+<!-- ===== HR BOX ===== -->
+<div id="hrPage" style="padding:12px">
+  <h2>HR</h2>
+  <div id="hrAttBox"></div>
+  <hr>
+  <select id="hrStaffSelect"></select>
+  <input id="leaveDays" placeholder="ছুটি কয় দিন">
+  <input id="leaveReason" placeholder="ছুটির কারণ">
+  <button onclick="saveLeave()">ছুটি সেভ</button>
+  <br><br>
+  <input id="salaryMonth" placeholder="মাস - যেমন: জানুয়ারি ২০২৭">
+  <input id="salaryAmount" placeholder="বেতন টাকা">
+  <button onclick="saveSalary()">বেতন সেভ</button>
+</div>
+
+<!-- ===== GRAHOK BOX ===== -->
+<div id="custPage" style="padding:12px">
+  <h2>গ্রাহক নিবন্ধন</h2>
+  <input id="custName" placeholder="গ্রাহকের নাম">
+  <input id="custMobile" placeholder="মোবাইল">
+  <input id="custWard" placeholder="ওয়ার্ড">
+  <input id="custUni" placeholder="ইউনিয়ন / পৌরসভা">
+  <input id="custVill" placeholder="গ্রাম / মহল্লা">
+  <button onclick="registerCustomer()">নিবন্ধন করো</button>
+  <div id="custHome" style="margin-top:15px"></div>
+</div>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
