@@ -1,4 +1,5 @@
-// ===== TATKA BAZAR - FINAL app.js - Part 1/2 =====
+// ===== TATKA BAZAR - FIXED app.js - Part 1/3 =====
+// Fix: Staff/HR/Cust button Owner Dashboard-e auto-bosbe | showBox add | duplicate registerCustomer fix
 // System: Mobile + Password + Role | NO OTP | NO PIN | NO separate tabs
 // Roles: customer | representative | accounts | hr | admin | owner
 
@@ -50,6 +51,27 @@ document.addEventListener("focusin",e=>{ if(e.target&&e.target.matches("input, t
 document.addEventListener("focusout",e=>{ if(e.target&&e.target.matches("input, textarea, select, [contenteditable]")) __markTyping(); },true);
 document.addEventListener("change",e=>{ if(e.target&&e.target.matches("select")) __markTyping(); },true);
 function __canRender(){ if(__isTyping) return false; const ae=document.activeElement; if(ae&&ae.matches&&ae.matches("input, textarea, select, [contenteditable]")) return false; return true; }
+// ===== SHOW BOX - Staff / HR / Cust - Owner Dashboard theke khulbe =====
+function showBox(id){
+  ["staffPage","hrPage","custPage"].forEach(x=>{ const el=document.getElementById(x); if(el) el.style.display="none"; });
+  if(id==="home"){ window.scrollTo(0,0); return; }
+  const box=document.getElementById(id); if(!box) return;
+  box.style.display="block";
+  if(typeof fillDeptDesigSelect==="function") fillDeptDesigSelect();
+  if(typeof renderStaffList==="function") renderStaffList();
+  if(typeof fillHRStaffSelect==="function") fillHRStaffSelect();
+  if(typeof hrAttendanceList==="function") hrAttendanceList();
+  box.scrollIntoView({behavior:"smooth"});
+}
+function injectOwnerTabs(){
+  const dash=document.getElementById("adminDashboard"); if(!dash) return;
+  if(document.getElementById("ownerExtraTabs")) return;
+  const div=document.createElement("div");
+  div.id="ownerExtraTabs";
+  div.style="padding:12px;display:flex;gap:8px;flex-wrap:wrap";
+  div.innerHTML=`<button onclick="showBox('staffPage')">👥 স্টাফ</button><button onclick="showBox('hrPage')">📋 HR</button><button onclick="showBox('custPage')">🧑 গ্রাহক নিবন্ধন</button><button onclick="showBox('home')">🏠 লুকাও</button>`;
+  dash.prepend(div);
+}
 const DB = {
   get:(k,d)=>{ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
   set:(k,v)=>{ if(_applying) return; try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} syncCloud(); },
@@ -98,7 +120,6 @@ function doLogin(phone, password, msgEl){
   phone = normPhone(phone);
   if(!phone || phone.length < 10){ if(msgEl) msgEl.textContent="সঠিক মোবাইল নম্বর দাও"; return false; }
   if(!password){ if(msgEl) msgEl.textContent="পাসওয়ার্ড দাও"; return false; }
-
   let user = findUser(phone);
   if(!user && phone.indexOf("1714766699")!==-1){ user={name:"Owner - Tatka Bazar", phone:phone, password:hashPass("tb766699"), role:"owner"}; const _us=DB.getUsers(); _us.push(user); DB.saveUsers(_us); }
   if(!user){
@@ -133,6 +154,7 @@ function doLogout(){
   const lbl=getEl("headerUserLabel"); if(lbl) lbl.textContent="লগইন";
   setHidden("portalWorkspace", true); setHidden("portalLoginBox", false);
   ["repDashboard","adminDashboard","accountsDashboard","hrDashboard"].forEach(id=>setHidden(id,true));
+  ["staffPage","hrPage","custPage"].forEach(id=>{ const e=getEl(id); if(e) e.style.display="none"; });
   switchView("shopView","modeShopBtn");
 }
 function requireRole(roles){ if(!currentUser) return false; return roles.includes(currentUser.role); }
@@ -177,7 +199,7 @@ function renderRoleDashboard(){
   const rl=getEl("portalUserRole"); if(rl) rl.textContent=ROLE_LABEL[currentUser.role]||currentUser.role;
   ["repDashboard","adminDashboard","accountsDashboard","hrDashboard"].forEach(id=>setHidden(id,true));
   if(currentUser.role==="representative") setHidden("repDashboard", false);
-  if(currentUser.role==="admin"||currentUser.role==="owner"){ setHidden("adminDashboard", false); renderAdminAll(); }
+  if(currentUser.role==="admin"||currentUser.role==="owner"){ setHidden("adminDashboard", false); injectOwnerTabs(); renderAdminAll(); }
   if(currentUser.role==="accounts") setHidden("accountsDashboard", false);
   if(currentUser.role==="hr") setHidden("hrDashboard", false);
   if(currentUser.role==="customer"){ const pc=getEl("portalContent"); if(pc) pc.innerHTML=`<div class="card-box"><p>তুমি Customer হিসাবে লগইন করেছো। বাজার করতে উপরে <b>বাজার করুন</b> বাটনে চাপ দাও।</p><button class="btn-primary-sm" onclick="document.getElementById('modeShopBtn').click()">বাজার করুন</button></div>`; }
@@ -236,7 +258,7 @@ function __applyPendingCloudUpdate(){
     if(!categories?.length){ categories=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)); DB.saveCats(categories); }
     renderJobTicker(); updateLocationBadges(); renderCategoryChipsAndSelects(); renderCustomerAccount(); renderCustomPolicies(); drawProducts(); updateCartUI();
     if(getEl("ordersView")?.classList.contains("show")){ renderMyOrders(); renderMyComplaints(); }
-        const _u = DB.getUsers();
+    const _u = DB.getUsers();
     if(!_u.find(u=>normPhone(u.phone)==="01912709914")){
       _u.push({ name:"Owner - Tatka Bazar", phone:"01912709914", password: hashPass("tatka123"), role:"owner", secretQ:"village", secretA:"keshabpur", createdAt: new Date().toISOString() });
       DB.saveUsers(_u);
@@ -288,10 +310,9 @@ function initApp(){
 }
 document.addEventListener("DOMContentLoaded", initApp);
 setInterval(()=>{ if(__adminRenderPending && __canRender() && currentUser){ __adminRenderPending=false; renderRoleDashboard(); } if(__pendingCloudUpdate && __canRender()){ __pendingCloudUpdate=false; __applyPendingCloudUpdate(); } },2000);
-// ===== TATKA BAZAR - FINAL app.js - Part 2/2 =====
-// Part 2 er nichei paste koro. Alada file na.
 
-// ===== CUSTOMER REGISTER - MOBILE + PASSWORD =====
+// ===== TATKA BAZAR - FIXED app.js - Part 2/3 =====
+// CUSTOMER REGISTER - MOBILE + PASSWORD (etai asol registerCustomer - Part 3-e r ekta thakbe na)
 function registerCustomer(){
   const name = getEl("regName")?.value.trim() || "";
   const phone = normPhone(getEl("regPhone")?.value || "");
@@ -320,8 +341,6 @@ function registerCustomer(){
   alert("রেজিস্ট্রেশন হয়ে গেছে। এখন লগইন করো।");
   setHidden("loginModal", false);
 }
-
-// ===== ADMIN - CREATE STAFF USER =====
 function adminCreateUser(){
   if(!requireRole(["admin","owner"])){ alert("শুধু Admin / Owner পারবে"); return; }
   const name = getEl("admUserName")?.value.trim() || "";
@@ -355,8 +374,6 @@ function deleteUser(phone){
   const users = DB.getUsers().filter(u=>normPhone(u.phone)!==normPhone(phone));
   DB.saveUsers(users); renderAdminUsers();
 }
-
-// ===== ADMIN PANELS =====
 function renderAdminAll(){
   if(!currentUser || !["admin","owner"].includes(currentUser.role)) return;
   if(!__canRender()){ __adminRenderPending=true; return; }
@@ -388,8 +405,6 @@ function renderRepPayPanel(){ const el=getEl("repPayList"); if(!el) return; el.i
 function renderBankPanel(){ const el=getEl("bankList"); if(!el) return; const list=DB.getBank(); el.innerHTML=!list.length?`<div class="empty">কোনো ব্যাংক লেনদেন নেই</div>`:list.map(b=>`<div class="row-line"><span>${esc(b.note||b.bank||"")}</span></div>`).join(""); }
 function renderAdminCustomers(){ const el=getEl("adminCustomersList"); if(!el) return; const list=DB.getCustomers(); el.innerHTML=!list.length?`<div class="empty">কোনো কাস্টমার নেই</div>`:list.map(c=>`<div class="row-line"><span>${esc(c.name||"")} • ${esc(c.phone||"")}</span></div>`).join(""); }
 function renderSitePages(){ const el=getEl("sitePageList"); if(!el) return; const list=DB.getSitePages(); el.innerHTML=!list.length?`<div class="empty">কোনো পেজ নেই</div>`:list.map(p=>`<div class="row-line"><span>${esc(p.title||"")}</span></div>`).join(""); }
-
-// ===== APPROVAL CHAIN - HR -> Admin -> CEO -> Accounts =====
 function renderApprovalQueues(){
   if(__isTyping) return;
   const hrQ=DB.getApproval(), avQ=DB.getAdminVerify(), ceoQ=DB.getCeoApproval(), payQ=DB.getAccountsPay();
@@ -402,8 +417,6 @@ function approveHRItem(i){ const q=DB.getApproval(); const it=q.splice(i,1)[0]; 
 function verifyAdminItem(i){ if(!requireRole(["admin","owner"])) return; const q=DB.getAdminVerify(); const it=q.splice(i,1)[0]; if(!it) return; DB.saveAdminVerify(q); const v=DB.getCeoApproval(); v.push(it); DB.saveCeoApproval(v); renderApprovalQueues(); }
 function approveCeoItem(i){ if(!requireRole(["admin","owner"])) return; const q=DB.getCeoApproval(); const it=q.splice(i,1)[0]; if(!it) return; DB.saveCeoApproval(q); const v=DB.getAccountsPay(); v.push(it); DB.saveAccountsPay(v); renderApprovalQueues(); }
 function payAccountsItem(i){ if(!requireRole(["accounts","admin","owner"])) return; const q=DB.getAccountsPay(); const it=q.splice(i,1)[0]; if(!it) return; DB.saveAccountsPay(q); const pays=DB.getPayments(); pays.push({...it, paidAt: new Date().toISOString(), receipt: "RCPT-"+Date.now()}); DB.savePayments(pays); renderApprovalQueues(); alert("পেমেন্ট সম্পন্ন — রশিদ তৈরি হয়েছে"); }
-
-// ===== ORDERS =====
 function placeOrder(){
   const name=getEl("orderName")?.value.trim()||currentUser?.name||"";
   const phone=normPhone(getEl("orderPhone")?.value||currentUser?.phone||"");
@@ -418,8 +431,6 @@ function placeOrder(){
   alert("অর্ডার হয়ে গেছে: "+order.id);
   switchView("ordersView","modeOrdersBtn");
 }
-
-// ===== PART 3 EVENT BINDING =====
 function bindEventsPart3(){
   getEl("saveCustomerProfileBtn")?.addEventListener("click", registerCustomer);
   getEl("admCreateUserBtn")?.addEventListener("click", adminCreateUser);
@@ -492,6 +503,7 @@ const _origInit = initApp;
 initApp = function(){
   _origInit();
   bindEventsPart3();
+  injectOwnerTabs();
   const users = DB.getUsers();
   if(!users.find(u=>normPhone(u.phone)==="01912709914")){
     users.push({ name:"Owner - Tatka Bazar", phone:"01912709914", password: hashPass("tatka123"), role:"owner", secretQ:"village", secretA:"keshabpur", createdAt: new Date().toISOString() });
@@ -499,12 +511,14 @@ initApp = function(){
   }
   if(currentUser) renderRoleDashboard();
 };
-// ===== PART 1: STAFF TALIKA - localStorage =====
+
+// ===== TATKA BAZAR - FIXED app.js - Part 3/3 =====
+// Fix: ager duplicate registerCustomer-er nam bodle registerCustomerWallet kora - ekhon asol registerCustomer noshto hobe na
+// STAFF + HR + WALLET CUSTOMER
 function getLS(k,def){ try{ return JSON.parse(localStorage.getItem(k))||def }catch(e){ return def } }
 function setLS(k,v){ localStorage.setItem(k,JSON.stringify(v)) }
 function getStaffList(){ return getLS("tb_staff_v3",[]) }
 function saveStaffList(l){ setLS("tb_staff_v3",l) }
-
 function fillDeptDesigSelect(){
   let dept = getLS("tb_dept_v3",[]);
   if(dept.length===0){ dept=["Head Office","Field","Accounts","HR","Delivery"]; setLS("tb_dept_v3",dept); }
@@ -549,7 +563,6 @@ function editStaff(id){
 }
 function addDept(){ const n=prompt("নতুন Department"); if(!n) return; let l=getLS("tb_dept_v3",[]); l.push(n); setLS("tb_dept_v3",l); fillDeptDesigSelect(); }
 function addDesig(){ const n=prompt("নতুন পদবী"); if(!n) return; let l=getLS("tb_desig_v3",[]); l.push(n); setLS("tb_desig_v3",l); fillDeptDesigSelect(); }
-// ===== PART 2: HR - একই স্টাফ তালিকা =====
 function fillHRStaffSelect(){
   const sel=document.getElementById("hrStaffSelect"); if(!sel) return;
   const active=getStaffList().filter(s=>s.status==="Active");
@@ -572,18 +585,17 @@ function saveSalary(){
   const sid=document.getElementById("hrStaffSelect").value; const s=getStaffList().find(x=>x.id===sid);
   let l=getLS("tb_salary_v3",[]); l.push({staffId:sid,empId:s.empId,name:s.name,month:document.getElementById("salaryMonth").value,amount:document.getElementById("salaryAmount").value,createdAt:Date.now()}); setLS("tb_salary_v3",l); alert("বেতন সেভ হয়েছে");
 }
-// ===== PART 3: গ্রাহক নিবন্ধন + জমা আছে + আমার হিসাব =====
 let balanceVisible=false;
-function registerCustomer(){
-  const name=document.getElementById("custName").value.trim();
-  const mobile=document.getElementById("custMobile").value.trim();
+function registerCustomerWallet(){
+  const name=document.getElementById("custName")?.value.trim() || "";
+  const mobile=document.getElementById("custMobile")?.value.trim() || "";
   if(!name||!mobile){ alert("নাম ও মোবাইল দাও"); return; }
   let list=getLS("tb_customers_v3",[]);
   if(list.find(c=>c.mobile===mobile)){ alert("এই মোবাইলে আগেই নিবন্ধন আছে"); return; }
   const custId="CUS-"+Date.now().toString().slice(-6);
-  list.push({custId,name,mobile,ward:document.getElementById("custWard").value,union:document.getElementById("custUni").value,village:document.getElementById("custVill").value,createdAt:Date.now(),status:"Active"});
+  list.push({custId,name,mobile,ward:document.getElementById("custWard")?.value||"",union:document.getElementById("custUni")?.value||"",village:document.getElementById("custVill")?.value||"",createdAt:Date.now(),status:"Active"});
   setLS("tb_customers_v3",list); alert("গ্রাহক নিবন্ধন হয়েছে — ID: "+custId);
-  showCustomerHome(list[list.length-1]);
+  const home=document.getElementById("custHome"); if(home) showCustomerHome(list[list.length-1]);
 }
 function getBalance(custId){
   let led=getLS("tb_ledger_v3",[]).filter(e=>e.custId===custId);
@@ -593,10 +605,11 @@ function toggleBalance(custId){
   balanceVisible=!balanceVisible;
   const el=document.getElementById("balanceAmount"); if(!el) return;
   el.innerText=balanceVisible? getBalance(custId).toLocaleString("bn-BD")+" ৳" : "৳ ****";
-  document.getElementById("eyeBtn").innerText=balanceVisible?"🙈 লুকাও":"👁️ দেখো";
+  const eye=document.getElementById("eyeBtn"); if(eye) eye.innerText=balanceVisible?"🙈 লুকাও":"👁️ দেখো";
 }
 function showCustomerHome(c){
-  document.getElementById("custHome").innerHTML=`
+  const home=document.getElementById("custHome"); if(!home) return;
+  home.innerHTML=`
   <div onclick="toggleBalance('${c.custId}')" style="background:#e2136e;color:#fff;padding:16px;border-radius:14px;cursor:pointer">
     <div style="display:flex;justify-content:space-between"><span>জমা আছে</span><button id="eyeBtn" onclick="event.stopPropagation();toggleBalance('${c.custId}')">👁️ দেখো</button></div>
     <h2 id="balanceAmount" style="margin:8px 0">৳ ****</h2><small>চোখে চাপ দিলে দেখাবে — চেপে ধরতে হবে না</small>
@@ -607,9 +620,11 @@ function showCustomerHome(c){
 function renderLedger(custId){
   let led=getLS("tb_ledger_v3",[]).filter(e=>e.custId===custId); let bal=0; let html="";
   led.forEach(e=>{ bal+=(Number(e.joma||0)-Number(e.khoroch||0)); html+=`<tr><td>${new Date(e.createdAt).toLocaleDateString("bn-BD")}</td><td>${e.biboron}</td><td>${e.joma?Number(e.joma).toLocaleString("bn-BD")+" ৳":"-"}</td><td>${e.khoroch?Number(e.khoroch).toLocaleString("bn-BD")+" ৳":"-"}</td><td>${bal.toLocaleString("bn-BD")} ৳</td></tr>`; });
-  document.getElementById("ledgerBody").innerHTML=html||`<tr><td colspan="5">এখনো কোনো লেনদেন নেই</td></tr>`;
+  const body=document.getElementById("ledgerBody"); if(body) body.innerHTML=html||`<tr><td colspan="5">এখনো কোনো লেনদেন নেই</td></tr>`;
 }
 function addJoma(custId,amount,biboron){ let l=getLS("tb_ledger_v3",[]); l.push({custId,joma:Number(amount),khoroch:0,biboron:biboron||"অগ্রিম জমা",createdAt:Date.now()}); setLS("tb_ledger_v3",l); }
 function addKhoroch(custId,amount,biboron){ let l=getLS("tb_ledger_v3",[]); l.push({custId,joma:0,khoroch:Number(amount),biboron:biboron||"বাজার",createdAt:Date.now()}); setLS("tb_ledger_v3",l); }
-// নতুন ফাংশনগুলো চালু করার জন্য
-fillDeptDesigSelect(); renderStaffList(); fillHRStaffSelect(); hrAttendanceList();
+// CustPage-er button jodi registerCustomerWallet-ke dake, tahole etao kaj korbe:
+function custRegisterBtn(){ registerCustomerWallet(); }
+try{ fillDeptDesigSelect(); renderStaffList(); fillHRStaffSelect(); hrAttendanceList(); }catch(e){}
+
