@@ -499,3 +499,117 @@ initApp = function(){
   }
   if(currentUser) renderRoleDashboard();
 };
+// ===== PART 1: STAFF TALIKA - localStorage =====
+function getLS(k,def){ try{ return JSON.parse(localStorage.getItem(k))||def }catch(e){ return def } }
+function setLS(k,v){ localStorage.setItem(k,JSON.stringify(v)) }
+function getStaffList(){ return getLS("tb_staff_v3",[]) }
+function saveStaffList(l){ setLS("tb_staff_v3",l) }
+
+function fillDeptDesigSelect(){
+  let dept = getLS("tb_dept_v3",[]);
+  if(dept.length===0){ dept=["Head Office","Field","Accounts","HR","Delivery"]; setLS("tb_dept_v3",dept); }
+  let desig = getLS("tb_desig_v3",[]);
+  if(desig.length===0){ desig=["বাজার প্রতিনিধি","ডেলিভারি ম্যান","অফিস স্টাফ","ম্যানেজার","অ্যাকাউন্টস"]; setLS("tb_desig_v3",desig); }
+  const ds=document.getElementById("staffDept"); if(ds) ds.innerHTML=dept.map(d=>`<option>${d}</option>`).join("");
+  const gs=document.getElementById("staffDesig"); if(gs) gs.innerHTML=desig.map(d=>`<option>${d}</option>`).join("");
+}
+function saveStaff(){
+  const name=document.getElementById("staffName").value.trim();
+  const mobile=document.getElementById("staffMobile").value.trim();
+  if(!name||!mobile){ alert("নাম ও মোবাইল দাও"); return; }
+  let list=getStaffList();
+  const editId=document.getElementById("staffEditId").value;
+  let empId=document.getElementById("staffEmpId").value;
+  if(!editId){ empId="TB-"+String(list.length+1).padStart(3,"0"); }
+  const data={empId,name,mobile,dept:document.getElementById("staffDept").value,desig:document.getElementById("staffDesig").value,workArea:document.getElementById("staffWorkArea").value,fieldArea:document.getElementById("staffFieldArea").value,division:document.getElementById("staffDiv").value,district:document.getElementById("staffDist").value,upazila:document.getElementById("staffUpz").value,union:document.getElementById("staffUni").value,ward:document.getElementById("staffWard").value,village:document.getElementById("staffVill").value,pin:document.getElementById("staffPin").value||"1234",status:"Active"};
+  if(editId){ const i=list.findIndex(s=>s.id===editId); list[i]={...list[i],...data}; }
+  else{ data.id="S"+Date.now(); data.createdAt=Date.now(); list.push(data); }
+  saveStaffList(list);
+  document.getElementById("staffEditId").value=""; alert("সেভ হয়েছে"); renderStaffList(); fillHRStaffSelect();
+}
+function renderStaffList(){
+  const box=document.getElementById("staffListBox"); if(!box) return;
+  const list=getStaffList();
+  const active=list.filter(s=>s.status==="Active");
+  const inactive=list.filter(s=>s.status!=="Active");
+  box.innerHTML=`<h3>স্টাফ তালিকা (${active.length})</h3>`+active.map(s=>`<div style="border:1px solid #ddd;padding:8px;margin:5px;border-radius:8px"><b>${s.name}</b> — ${s.empId} — ${s.desig} — ${s.dept}<br>মোবাইল: ${s.mobile} — ${s.village||""}, ${s.ward||""}<br><button onclick="editStaff('${s.id}')">এডিট</button> <button onclick="toggleStaffStatus('${s.id}','Inactive')">Inactive করো</button></div>`).join("")+`<h3>Inactive (${inactive.length})</h3>`+inactive.map(s=>`<div style="padding:8px;opacity:.7"><b>${s.name}</b> — ${s.empId} <button onclick="toggleStaffStatus('${s.id}','Active')">আবার Active করো</button></div>`).join("");
+}
+function toggleStaffStatus(id,st){
+  if(!confirm(st==="Inactive"?"Inactive করলে তার ID কাজ করবে না। নিশ্চিত?":"আবার Active করলে আগের ID আবার কাজ করবে। নিশ্চিত?")) return;
+  let list=getStaffList(); const i=list.findIndex(s=>s.id===id); list[i].status=st; saveStaffList(list); renderStaffList(); fillHRStaffSelect();
+}
+function editStaff(id){
+  const s=getStaffList().find(x=>x.id===id); if(!s) return;
+  document.getElementById("staffEditId").value=s.id; document.getElementById("staffEmpId").value=s.empId;
+  document.getElementById("staffName").value=s.name; document.getElementById("staffMobile").value=s.mobile;
+  document.getElementById("staffDept").value=s.dept; document.getElementById("staffDesig").value=s.desig;
+  document.getElementById("staffWorkArea").value=s.workArea; document.getElementById("staffFieldArea").value=s.fieldArea||"";
+  document.getElementById("staffVill").value=s.village||"";
+  window.scrollTo(0,0);
+}
+function addDept(){ const n=prompt("নতুন Department"); if(!n) return; let l=getLS("tb_dept_v3",[]); l.push(n); setLS("tb_dept_v3",l); fillDeptDesigSelect(); }
+function addDesig(){ const n=prompt("নতুন পদবী"); if(!n) return; let l=getLS("tb_desig_v3",[]); l.push(n); setLS("tb_desig_v3",l); fillDeptDesigSelect(); }
+// ===== PART 2: HR - একই স্টাফ তালিকা =====
+function fillHRStaffSelect(){
+  const sel=document.getElementById("hrStaffSelect"); if(!sel) return;
+  const active=getStaffList().filter(s=>s.status==="Active");
+  sel.innerHTML=active.map(s=>`<option value="${s.id}">${s.name} (${s.empId} - ${s.desig})</option>`).join("");
+}
+function hrAttendanceList(){
+  const box=document.getElementById("hrAttBox"); if(!box) return;
+  const active=getStaffList().filter(s=>s.status==="Active");
+  box.innerHTML=active.map(s=>`<div style="display:flex;justify-content:space-between;padding:6px;border-bottom:1px solid #eee"><b>${s.name} (${s.empId})</b><span><button onclick="markAtt('${s.id}','Present')">হাজির</button> <button onclick="markAtt('${s.id}','Absent')">অনুপস্থিত</button> <button onclick="markAtt('${s.id}','Leave')">ছুটি</button></span></div>`).join("");
+}
+function markAtt(sid,st){
+  const s=getStaffList().find(x=>x.id===sid); if(!s) return;
+  let att=getLS("tb_att_v3",[]); att.push({staffId:sid,empId:s.empId,name:s.name,date:new Date().toISOString().slice(0,10),status:st,createdAt:Date.now()}); setLS("tb_att_v3",att); alert(s.name+" - "+st);
+}
+function saveLeave(){
+  const sid=document.getElementById("hrStaffSelect").value; const s=getStaffList().find(x=>x.id===sid);
+  let l=getLS("tb_leave_v3",[]); l.push({staffId:sid,empId:s.empId,name:s.name,days:document.getElementById("leaveDays").value,reason:document.getElementById("leaveReason").value,createdAt:Date.now()}); setLS("tb_leave_v3",l); alert("ছুটি সেভ হয়েছে");
+}
+function saveSalary(){
+  const sid=document.getElementById("hrStaffSelect").value; const s=getStaffList().find(x=>x.id===sid);
+  let l=getLS("tb_salary_v3",[]); l.push({staffId:sid,empId:s.empId,name:s.name,month:document.getElementById("salaryMonth").value,amount:document.getElementById("salaryAmount").value,createdAt:Date.now()}); setLS("tb_salary_v3",l); alert("বেতন সেভ হয়েছে");
+}
+// ===== PART 3: গ্রাহক নিবন্ধন + জমা আছে + আমার হিসাব =====
+let balanceVisible=false;
+function registerCustomer(){
+  const name=document.getElementById("custName").value.trim();
+  const mobile=document.getElementById("custMobile").value.trim();
+  if(!name||!mobile){ alert("নাম ও মোবাইল দাও"); return; }
+  let list=getLS("tb_customers_v3",[]);
+  if(list.find(c=>c.mobile===mobile)){ alert("এই মোবাইলে আগেই নিবন্ধন আছে"); return; }
+  const custId="CUS-"+Date.now().toString().slice(-6);
+  list.push({custId,name,mobile,ward:document.getElementById("custWard").value,union:document.getElementById("custUni").value,village:document.getElementById("custVill").value,createdAt:Date.now(),status:"Active"});
+  setLS("tb_customers_v3",list); alert("গ্রাহক নিবন্ধন হয়েছে — ID: "+custId);
+  showCustomerHome(list[list.length-1]);
+}
+function getBalance(custId){
+  let led=getLS("tb_ledger_v3",[]).filter(e=>e.custId===custId);
+  let bal=0; led.forEach(e=>{ bal+=(Number(e.joma||0)-Number(e.khoroch||0)); }); return bal;
+}
+function toggleBalance(custId){
+  balanceVisible=!balanceVisible;
+  const el=document.getElementById("balanceAmount"); if(!el) return;
+  el.innerText=balanceVisible? getBalance(custId).toLocaleString("bn-BD")+" ৳" : "৳ ****";
+  document.getElementById("eyeBtn").innerText=balanceVisible?"🙈 লুকাও":"👁️ দেখো";
+}
+function showCustomerHome(c){
+  document.getElementById("custHome").innerHTML=`
+  <div onclick="toggleBalance('${c.custId}')" style="background:#e2136e;color:#fff;padding:16px;border-radius:14px;cursor:pointer">
+    <div style="display:flex;justify-content:space-between"><span>জমা আছে</span><button id="eyeBtn" onclick="event.stopPropagation();toggleBalance('${c.custId}')">👁️ দেখো</button></div>
+    <h2 id="balanceAmount" style="margin:8px 0">৳ ****</h2><small>চোখে চাপ দিলে দেখাবে — চেপে ধরতে হবে না</small>
+  </div>
+  <div onclick="document.getElementById('ledgerBox').style.display='block';renderLedger('${c.custId}')" style="margin-top:12px;padding:16px;border:1px solid #ddd;border-radius:14px;cursor:pointer"><b>📒 আমার হিসাব</b><br><small>পুরো লেজার দেখতে চাপ দাও</small></div>
+  <div id="ledgerBox" style="display:none;margin-top:12px"><table style="width:100%"><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>জমা</th><th>খরচ</th><th>জমা আছে</th></tr></thead><tbody id="ledgerBody"></tbody></table></div>`;
+}
+function renderLedger(custId){
+  let led=getLS("tb_ledger_v3",[]).filter(e=>e.custId===custId); let bal=0; let html="";
+  led.forEach(e=>{ bal+=(Number(e.joma||0)-Number(e.khoroch||0)); html+=`<tr><td>${new Date(e.createdAt).toLocaleDateString("bn-BD")}</td><td>${e.biboron}</td><td>${e.joma?Number(e.joma).toLocaleString("bn-BD")+" ৳":"-"}</td><td>${e.khoroch?Number(e.khoroch).toLocaleString("bn-BD")+" ৳":"-"}</td><td>${bal.toLocaleString("bn-BD")} ৳</td></tr>`; });
+  document.getElementById("ledgerBody").innerHTML=html||`<tr><td colspan="5">এখনো কোনো লেনদেন নেই</td></tr>`;
+}
+function addJoma(custId,amount,biboron){ let l=getLS("tb_ledger_v3",[]); l.push({custId,joma:Number(amount),khoroch:0,biboron:biboron||"অগ্রিম জমা",createdAt:Date.now()}); setLS("tb_ledger_v3",l); }
+function addKhoroch(custId,amount,biboron){ let l=getLS("tb_ledger_v3",[]); l.push({custId,joma:0,khoroch:Number(amount),biboron:biboron||"বাজার",createdAt:Date.now()}); setLS("tb_ledger_v3",l); }
+// নতুন ফাংশনগুলো চালু করার জন্য
+fillDeptDesigSelect(); renderStaffList(); fillHRStaffSelect(); hrAttendanceList();
