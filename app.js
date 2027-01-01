@@ -1,8 +1,4 @@
 // ===== TATKA BAZAR - FIXED app.js - Part 1/3 =====
-// Fix: Staff/HR/Cust button Owner Dashboard-e auto-bosbe | showBox add | duplicate registerCustomer fix
-// System: Mobile + Password + Role | NO OTP | NO PIN | NO separate tabs
-// Roles: customer | representative | accounts | hr | admin | owner
-
 const FALLBACK = JSON.parse(JSON.stringify(RAW || {}));
 const STARTER_PRODUCTS = [
   { id: "p-alu", name: "আলু (নতুন)", cat: "কাঁচাবাজার ও সবজি", price: 45, unit: "কেজি", emoji: "🥔" },
@@ -51,7 +47,6 @@ document.addEventListener("focusin",e=>{ if(e.target&&e.target.matches("input, t
 document.addEventListener("focusout",e=>{ if(e.target&&e.target.matches("input, textarea, select, [contenteditable]")) __markTyping(); },true);
 document.addEventListener("change",e=>{ if(e.target&&e.target.matches("select")) __markTyping(); },true);
 function __canRender(){ if(__isTyping) return false; const ae=document.activeElement; if(ae&&ae.matches&&ae.matches("input, textarea, select, [contenteditable]")) return false; return true; }
-// ===== SHOW BOX - Staff / HR / Cust - Owner Dashboard theke khulbe =====
 function showBox(id){
   ["staffPage","hrPage","custPage"].forEach(x=>{ const el=document.getElementById(x); if(el) el.style.display="none"; });
   if(id==="home"){ window.scrollTo(0,0); return; }
@@ -211,6 +206,7 @@ function switchAdminSubTab(tabKey){
   Object.entries(tabMap).forEach(([k,[btnId,panelId]])=>{ getEl(btnId)?.classList.toggle("active",k===tabKey); getEl(panelId)?.classList.toggle("show",k===tabKey); });
 }
 function fillSelect(sel, list, ph){ if(!sel) return; if(document.activeElement===sel || __isTyping) return; const cur=sel.value; sel.innerHTML=""; const o=document.createElement("option"); o.value=""; o.textContent=ph; sel.appendChild(o); list.forEach(x=>{ const op=document.createElement("option"); op.value=x; op.textContent=x; sel.appendChild(op); }); sel.disabled=list.length===0; if(cur && list.includes(cur)) sel.value=cur; }
+function fillSelectForce(sel, list, ph){ if(!sel) return; const cur=sel.value; sel.innerHTML=""; const o=document.createElement("option"); o.value=""; o.textContent=ph; sel.appendChild(o); (list||[]).forEach(x=>{ if(x==null||x==="") return; const op=document.createElement("option"); op.value=x; op.textContent=x; sel.appendChild(op); }); sel.disabled=(list||[]).length===0; if(cur && (list||[]).includes(cur)) sel.value=cur; }
 function renderCategoryChipsAndSelects(){
   const chips=getEl("catChips"); if(!chips) return; const cats=DB.getCats(); chips.innerHTML="";
   const allBtn=document.createElement("button"); allBtn.type="button"; allBtn.className="chip"+(__selectedCategory==="all"?" active":""); allBtn.textContent="সব"; allBtn.addEventListener("click",()=>{ __selectedCategory="all"; renderCategoryChipsAndSelects(); drawProducts(); }); chips.appendChild(allBtn);
@@ -267,8 +263,47 @@ function __applyPendingCloudUpdate(){
   } finally { _applying=false; }
 }
 try{ fsDocRef.onSnapshot(snap=>{ if(!snap||!snap.exists) return; __lastCloudData=snap.data(); if(!__canRender()){ __pendingCloudUpdate=true; return; } __applyPendingCloudUpdate(); },err=>{ console.warn("Firestore listener error:",err); }); }catch(e){ console.warn("Firestore init error:",e); }
-function loadLocations(){ if(__locationLoaded) return; if(typeof locationData!=="undefined" && locationData){ __locationData=locationData; __locationLoaded=true; } }
-function fillLocationSelects(){ loadLocations(); const dists=__locationData?Object.keys(__locationData):[]; ["locDist","chkDist","custDist","dlPickupDist","dlDestDist","regDist","admRepDist","bizDist","jobAppDist"].forEach(id=>{ const sel=getEl(id); if(sel) fillSelect(sel,dists,"জেলা"); }); }
+function __locRoot(){ try{ if(typeof locationData!=="undefined" && locationData && typeof locationData==="object") return locationData; }catch(e){} try{ if(typeof RAW!=="undefined" && RAW && typeof RAW==="object") return RAW; }catch(e){} if(window.locationData && typeof window.locationData==="object") return window.locationData; if(window.RAW && typeof window.RAW==="object") return window.RAW; return __locationData||null; }
+function __locHasDivision(root){ if(!root) return false; return !!(root["খুলনা"]||root["Khulna"]||root["ঢাকা"]||root["Dhaka"]); }
+function __locDivMap(root, div){ if(!root) return {}; if(__locHasDivision(root)){ return root[div]||{}; } return root; }
+function __locDistMap(root, div, dist){ const dm=__locDivMap(root,div); return dm[dist]||{}; }
+function __locUpaObj(root, div, dist, upa){ const m=__locDistMap(root,div,dist); return m[upa]||{}; }
+function __toNames(arr){ if(!Array.isArray(arr)) return []; return arr.map(x=>{ if(typeof x==="string") return x; if(x&&typeof x==="object") return x.name||x.area||x.union||x.village||""; return ""; }).filter(Boolean); }
+function __locDistricts(div){ const root=__locRoot(); if(!root) return []; if(__locHasDivision(root)){ if(!div) div=Object.keys(root)[0]; return Object.keys(root[div]||{}); } return Object.keys(root); }
+function __locUpazilas(div, dist){ const root=__locRoot(); if(!root||!dist) return []; return Object.keys(__locDistMap(root,div,dist)); }
+function __locAreaTypes(div, dist, upa){ const root=__locRoot(); if(!root||!upa) return []; return Object.keys(__locUpaObj(root,div,dist,upa)); }
+function __locAreaNames(div, dist, upa, type){ const root=__locRoot(); if(!root||!upa) return []; const obj=__locUpaObj(root,div,dist,upa); if(type && obj[type]!==undefined){ const v=obj[type]; if(Array.isArray(v)) return __toNames(v); if(v&&typeof v==="object") return Object.keys(v); return []; } let out=[]; Object.values(obj).forEach(v=>{ if(Array.isArray(v)) out=out.concat(__toNames(v)); else if(v&&typeof v==="object") out=out.concat(Object.keys(v)); }); return out; }
+function __locWards(areaName, upaName, div, dist, upa, type){ try{ if(typeof getWardAndVillagesForArea==="function"){ const r=getWardAndVillagesForArea(areaName, upaName||upa); if(r){ if(Array.isArray(r)) return __toNames(r); if(Array.isArray(r.wards)) return __toNames(r.wards); if(Array.isArray(r.ward)) return __toNames(r.ward); if(r.wards&&typeof r.wards==="object") return Object.keys(r.wards); } } }catch(e){} const root=__locRoot(); if(!root) return []; const obj=__locUpaObj(root,div,dist,upa); let cand=null; if(type && obj[type]){ const v=obj[type]; if(Array.isArray(v)){ const f=v.find(x=>x&&typeof x==="object"&&(x.name===areaName||x.area===areaName)); if(f) cand=f; } else if(v&&typeof v==="object"&&v[areaName]) cand=v[areaName]; } if(cand){ if(Array.isArray(cand.wards)) return __toNames(cand.wards); if(Array.isArray(cand.ward)) return __toNames(cand.ward); if(cand.wards&&typeof cand.wards==="object") return Object.keys(cand.wards); } return []; }
+function loadLocations(){ const root=__locRoot(); if(root){ __locationData=root; __locationLoaded=true; } }
+function fillLocationSelects(){
+  loadLocations();
+  const root=__locRoot(); if(!root) return;
+  const divVal=getEl("regDiv")?.value||getEl("custDiv")?.value||"খুলনা";
+  const dists=__locDistricts(divVal);
+  ["locDist","chkDist","custDist","dlPickupDist","dlDestDist","regDist","admRepDist","bizDist","jobAppDist","staffDist"].forEach(id=>{ const sel=getEl(id); if(sel) fillSelectForce(sel,dists,"জেলা"); });
+  const divs=__locHasDivision(root)?Object.keys(root):["খুলনা"];
+  ["locDiv","custDiv","dlPickupDiv","dlDestDiv","regDiv","admRepDiv","bizDiv","jobAppDiv","staffDiv"].forEach(id=>{ const sel=getEl(id); if(sel && sel.options.length<=1) fillSelectForce(sel,divs,"বিভাগ"); });
+}
+function __bindOneChain(o){
+  const divEl=getEl(o.div), distEl=getEl(o.dist), upaEl=getEl(o.upa), typeEl=getEl(o.type), areaEl=getEl(o.area), wardEl=getEl(o.ward);
+  if(!distEl) return;
+  if(distEl.dataset.chainBound) return; distEl.dataset.chainBound="1";
+  if(divEl && !divEl.dataset.chainBound){ divEl.dataset.chainBound="1"; divEl.addEventListener("change",()=>{ fillSelectForce(distEl, __locDistricts(divEl.value), "জেলা"); if(upaEl) fillSelectForce(upaEl, [], "উপজেলা"); if(typeEl) fillSelectForce(typeEl, [], "ধরণ"); if(areaEl) fillSelectForce(areaEl, [], "ইউনিয়ন / এলাকা"); if(wardEl) fillSelectForce(wardEl, [], "ওয়ার্ড"); }); }
+  distEl.addEventListener("change",()=>{ const dv=divEl?divEl.value:"খুলনা"; fillSelectForce(upaEl, __locUpazilas(dv, distEl.value), "উপজেলা"); if(typeEl) fillSelectForce(typeEl, [], "ধরণ"); if(areaEl) fillSelectForce(areaEl, [], "ইউনিয়ন / এলাকা"); if(wardEl) fillSelectForce(wardEl, [], "ওয়ার্ড"); });
+  if(upaEl && !upaEl.dataset.chainBound){ upaEl.dataset.chainBound="1"; upaEl.addEventListener("change",()=>{ const dv=divEl?divEl.value:"খুলনা"; const types=__locAreaTypes(dv, distEl.value, upaEl.value); if(typeEl){ fillSelectForce(typeEl, types, "ধরণ"); if(types.length){ typeEl.value=types[0]; typeEl.dispatchEvent(new Event("change")); } } else if(areaEl){ fillSelectForce(areaEl, __locAreaNames(dv, distEl.value, upaEl.value, ""), "ইউনিয়ন / এলাকা"); } }); }
+  if(typeEl && !typeEl.dataset.chainBound){ typeEl.dataset.chainBound="1"; typeEl.addEventListener("change",()=>{ const dv=divEl?divEl.value:"খুলনা"; if(areaEl) fillSelectForce(areaEl, __locAreaNames(dv, distEl.value, upaEl?upaEl.value:"", typeEl.value), "ইউনিয়ন / এলাকা"); if(wardEl) fillSelectForce(wardEl, [], "ওয়ার্ড"); }); }
+  if(areaEl && !areaEl.dataset.chainBound){ areaEl.dataset.chainBound="1"; areaEl.addEventListener("change",()=>{ const dv=divEl?divEl.value:"খুলনা"; if(wardEl) fillSelectForce(wardEl, __locWards(areaEl.value, upaEl?upaEl.value:"", dv, distEl.value, upaEl?upaEl.value:"", typeEl?typeEl.value:""), "ওয়ার্ড"); }); }
+}
+function setupLocationChains(){
+  loadLocations();
+  __bindOneChain({div:"regDiv", dist:"regDist", upa:"regUpa", type:"regAreaType", area:"regAreaName", ward:"regWardDropdown"});
+  __bindOneChain({div:"custDiv", dist:"custDist", upa:"custUpa", type:"custAreaType", area:"custAreaName", ward:"custWardDropdown"});
+  __bindOneChain({div:"dlPickupDiv", dist:"dlPickupDist", upa:"dlPickupUpa", type:"dlPickupAreaType", area:"dlPickupArea", ward:"dlPickupWard"});
+  __bindOneChain({div:"dlDestDiv", dist:"dlDestDist", upa:"dlDestUpa", type:"dlDestAreaType", area:"dlDestArea", ward:"dlDestWard"});
+  __bindOneChain({div:"locDiv", dist:"locDist", upa:"locUpa", type:"locAreaType", area:"locAreaName", ward:"locWardDropdown"});
+  __bindOneChain({div:"staffDiv", dist:"staffDist", upa:"staffUpz", type:"staffAreaType", area:"staffUni", ward:"staffWard"});
+  const regDiv=getEl("regDiv"); if(regDiv && regDiv.value){ const dists=__locDistricts(regDiv.value); const regDist=getEl("regDist"); if(regDist && regDist.options.length<=1) fillSelectForce(regDist, dists, "জেলা"); }
+}
 function bindEvents(){
   getEl("modeShopBtn")?.addEventListener("click",()=>switchView("shopView","modeShopBtn"));
   getEl("modeCustomBtn")?.addEventListener("click",()=>switchView("customOrderView","modeCustomBtn"));
@@ -291,7 +326,7 @@ function bindEvents(){
   getEl("q")?.addEventListener("input",e=>{ __selectedSearch=e.target.value||""; drawProducts(); });
   const openCart=()=>{ updateCartUI(); setHidden("cartModal",false); }; const closeCart=()=>setHidden("cartModal",true);
   getEl("headerCartBtn")?.addEventListener("click",openCart); getEl("openCartBtn")?.addEventListener("click",openCart); getEl("closeCartBtn")?.addEventListener("click",closeCart);
-  const openLoc=()=>{ fillLocationSelects(); setHidden("locationModal",false); }; const closeLoc=()=>setHidden("locationModal",true);
+  const openLoc=()=>{ fillLocationSelects(); setupLocationChains(); setHidden("locationModal",false); }; const closeLoc=()=>setHidden("locationModal",true);
   getEl("headerLocationBtn")?.addEventListener("click",openLoc); getEl("changeAreaInlineBtn")?.addEventListener("click",openLoc); getEl("closeLocModalBtn")?.addEventListener("click",closeLoc);
   getEl("saveQuickLocBtn")?.addEventListener("click",()=>{ const loc={district:getEl("locDist")?.value||"যশোর", upazila:getEl("locUpa")?.value||"কেশবপুর"}; DB.saveLocation(loc); activeLocation=loc; updateLocationBadges(); closeLoc(); });
   document.querySelectorAll("#infoTabBar .itb").forEach(btn=>{ btn.addEventListener("click",()=>{ const target=btn.dataset.itab; document.querySelectorAll("#infoTabBar .itb").forEach(b=>b.classList.toggle("active",b===btn)); document.querySelectorAll(".info-panel").forEach(p=>p.classList.toggle("show",p.id===target)); }); });
@@ -306,13 +341,12 @@ function initApp(){
   if(!categories?.length){ categories=JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)); DB.saveCats(categories); }
   cart=DB.getCart();
   const sess=DB.getSession(); if(sess && sess.phone){ currentUser=sess; const lbl=getEl("headerUserLabel"); if(lbl) lbl.textContent=sess.name; }
-  bindEvents(); loadLocations(); fillLocationSelects(); renderJobTicker(); updateLocationBadges(); renderCategoryChipsAndSelects(); renderCustomerAccount(); renderCustomPolicies(); drawProducts(); updateCartUI();
+  bindEvents(); loadLocations(); fillLocationSelects(); setupLocationChains(); renderJobTicker(); updateLocationBadges(); renderCategoryChipsAndSelects(); renderCustomerAccount(); renderCustomPolicies(); drawProducts(); updateCartUI();
 }
 document.addEventListener("DOMContentLoaded", initApp);
 setInterval(()=>{ if(__adminRenderPending && __canRender() && currentUser){ __adminRenderPending=false; renderRoleDashboard(); } if(__pendingCloudUpdate && __canRender()){ __pendingCloudUpdate=false; __applyPendingCloudUpdate(); } },2000);
 
 // ===== TATKA BAZAR - FIXED app.js - Part 2/3 =====
-// CUSTOMER REGISTER - MOBILE + PASSWORD (etai asol registerCustomer - Part 3-e r ekta thakbe na)
 function registerCustomer(){
   const name = getEl("regName")?.value.trim() || "";
   const phone = normPhone(getEl("regPhone")?.value || "");
@@ -326,17 +360,13 @@ function registerCustomer(){
   if(!secretA){ if(msg) msg.textContent="সিক্রেট উত্তর দাও — পাসওয়ার্ড ভুলে গেলে লাগবে"; return; }
   const users = DB.getUsers();
   let u = users.find(x=>normPhone(x.phone)===phone);
-  if(u){
-    u.name=name; u.password=hashPass(pass); u.secretQ=secretQ; u.secretA=secretA; u.role=u.role||"customer";
-    DB.saveUsers(users);
-  } else {
-    u = { name, phone, password: hashPass(pass), role:"customer", secretQ, secretA, createdAt: new Date().toISOString() };
-    users.push(u); DB.saveUsers(users);
-  }
+  if(u){ u.name=name; u.password=hashPass(pass); u.secretQ=secretQ; u.secretA=secretA; u.role=u.role||"customer"; DB.saveUsers(users); }
+  else { u = { name, phone, password: hashPass(pass), role:"customer", secretQ, secretA, createdAt: new Date().toISOString() }; users.push(u); DB.saveUsers(users); }
   const custs = DB.getCustomers();
-  if(!custs.find(c=>normPhone(c.phone)===phone)) custs.push({ name, phone, address: getEl("regDetails")?.value||"", createdAt: new Date().toISOString() });
+  const fullAddr = [getEl("regDiv")?.value||"", getEl("regDist")?.value||"", getEl("regUpa")?.value||"", getEl("regAreaType")?.value||"", getEl("regAreaName")?.value||"", getEl("regWardDropdown")?.value||getEl("regWard")?.value||"", getEl("regDetails")?.value||""].filter(Boolean).join(", ");
+  if(!custs.find(c=>normPhone(c.phone)===phone)) custs.push({ name, phone, division:getEl("regDiv")?.value||"", district:getEl("regDist")?.value||"", upazila:getEl("regUpa")?.value||"", areaType:getEl("regAreaType")?.value||"", areaName:getEl("regAreaName")?.value||"", ward:getEl("regWardDropdown")?.value||getEl("regWard")?.value||"", address: fullAddr, createdAt: new Date().toISOString() });
   DB.saveCustomers(custs);
-  DB.saveCustomer({ name, phone, address: getEl("regDetails")?.value||"" });
+  DB.saveCustomer({ name, phone, division:getEl("regDiv")?.value||"", district:getEl("regDist")?.value||"", upazila:getEl("regUpa")?.value||"", areaType:getEl("regAreaType")?.value||"", areaName:getEl("regAreaName")?.value||"", ward:getEl("regWardDropdown")?.value||getEl("regWard")?.value||"", address: fullAddr });
   if(msg) msg.textContent="রেজিস্ট্রেশন হয়ে গেছে। এখন লগইন করো।";
   alert("রেজিস্ট্রেশন হয়ে গেছে। এখন লগইন করো।");
   setHidden("loginModal", false);
@@ -354,11 +384,7 @@ function adminCreateUser(){
   if(users.find(x=>normPhone(x.phone)===phone)){ if(msg) msg.textContent="এই নম্বরে ইউজার আছে। পাসওয়ার্ড রিসেট করো।"; return; }
   users.push({ name, phone, password: hashPass(pass), role, market, mustChangePass:true, createdAt: new Date().toISOString(), createdBy: currentUser?.phone||"" });
   DB.saveUsers(users);
-  if(role==="representative"){
-    const reps = DB.getReps();
-    reps.push({ name, phone, market, createdAt: new Date().toISOString() });
-    DB.saveReps(reps);
-  }
+  if(role==="representative"){ const reps = DB.getReps(); reps.push({ name, phone, market, createdAt: new Date().toISOString() }); DB.saveReps(reps); }
   if(msg) msg.textContent=`${name} - ${ROLE_LABEL[role]} ইউজার বানানো হয়ে গেছে। তাকে পাসওয়ার্ডটা জানিয়ে দাও।`;
   renderAdminUsers();
 }
@@ -503,6 +529,7 @@ const _origInit = initApp;
 initApp = function(){
   _origInit();
   bindEventsPart3();
+  setupLocationChains();
   injectOwnerTabs();
   const users = DB.getUsers();
   if(!users.find(u=>normPhone(u.phone)==="01912709914")){
@@ -513,8 +540,6 @@ initApp = function(){
 };
 
 // ===== TATKA BAZAR - FIXED app.js - Part 3/3 =====
-// Fix: ager duplicate registerCustomer-er nam bodle registerCustomerWallet kora - ekhon asol registerCustomer noshto hobe na
-// STAFF + HR + WALLET CUSTOMER
 function getLS(k,def){ try{ return JSON.parse(localStorage.getItem(k))||def }catch(e){ return def } }
 function setLS(k,v){ localStorage.setItem(k,JSON.stringify(v)) }
 function getStaffList(){ return getLS("tb_staff_v3",[]) }
@@ -624,7 +649,5 @@ function renderLedger(custId){
 }
 function addJoma(custId,amount,biboron){ let l=getLS("tb_ledger_v3",[]); l.push({custId,joma:Number(amount),khoroch:0,biboron:biboron||"অগ্রিম জমা",createdAt:Date.now()}); setLS("tb_ledger_v3",l); }
 function addKhoroch(custId,amount,biboron){ let l=getLS("tb_ledger_v3",[]); l.push({custId,joma:0,khoroch:Number(amount),biboron:biboron||"বাজার",createdAt:Date.now()}); setLS("tb_ledger_v3",l); }
-// CustPage-er button jodi registerCustomerWallet-ke dake, tahole etao kaj korbe:
 function custRegisterBtn(){ registerCustomerWallet(); }
 try{ fillDeptDesigSelect(); renderStaffList(); fillHRStaffSelect(); hrAttendanceList(); }catch(e){}
-
