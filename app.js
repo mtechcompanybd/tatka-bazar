@@ -611,15 +611,23 @@ function saveSalary(){
   let l=getLS("tb_salary_v3",[]); l.push({staffId:sid,empId:s.empId,name:s.name,month:document.getElementById("salaryMonth").value,amount:document.getElementById("salaryAmount").value,createdAt:Date.now()}); setLS("tb_salary_v3",l); alert("বেতন সেভ হয়েছে");
 }
 let balanceVisible=false;
+function togglePass(id, btn){
+  const el=document.getElementById(id);
+  if(!el) return;
+  if(el.type==="password"){ el.type="text"; btn.innerHTML="🙈"; }
+  else { el.type="password"; btn.innerHTML="👁️"; }
+}
 function registerCustomerWallet(){
   const name=document.getElementById("custName")?.value.trim() || "";
   const mobile=document.getElementById("custMobile")?.value.trim() || "";
+  const pass=document.getElementById("custPass")?.value || document.getElementById("custPassword")?.value || "";
   if(!name||!mobile){ alert("নাম ও মোবাইল দাও"); return; }
+  if(!pass){ alert("পাসওয়ার্ড দাও"); return; }
   let list=getLS("tb_customers_v3",[]);
   if(list.find(c=>c.mobile===mobile)){ alert("এই মোবাইলে আগেই নিবন্ধন আছে"); return; }
   const custId="CUS-"+Date.now().toString().slice(-6);
-  list.push({custId,name,mobile,ward:document.getElementById("custWard")?.value||"",union:document.getElementById("custUni")?.value||"",village:document.getElementById("custVill")?.value||"",createdAt:Date.now(),status:"Active"});
-  setLS("tb_customers_v3",list); alert("গ্রাহক নিবন্ধন হয়েছে — ID: "+custId);
+  list.push({custId,name,mobile,pass:pass,password:pass,ward:document.getElementById("custWard")?.value||"",union:document.getElementById("custUni")?.value||"",village:document.getElementById("custVill")?.value||"",createdAt:Date.now(),status:"Active"});
+  setLS("tb_customers_v3",list); alert("নিবন্ধন সফল হয়েছে ✅");
   const home=document.getElementById("custHome"); if(home) showCustomerHome(list[list.length-1]);
 }
 function getBalance(custId){
