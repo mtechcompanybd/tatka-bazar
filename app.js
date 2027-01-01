@@ -557,9 +557,8 @@ function bindEventsPart3(){
   getEl("hrLogoutBtn")?.addEventListener("click", doLogout);
   getEl("repLogoutBtn")?.addEventListener("click", doLogout);
 }
-const _origInit = initApp;
-initApp = function(){
-  _origInit();
+// FIX: DOMContentLoaded আগের initApp কে ধরে রাখে, তাই override কাজ করে না
+function bindPart3AfterLoad(){
   bindEventsPart3();
   setupLocationChains();
   injectOwnerTabs();
@@ -569,7 +568,12 @@ initApp = function(){
     DB.saveUsers(users);
   }
   if(currentUser) renderRoleDashboard();
-};
+}
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", bindPart3AfterLoad);
+} else {
+  bindPart3AfterLoad();
+}
 function getLS(k,def){ try{ return JSON.parse(localStorage.getItem(k))||def }catch(e){ return def } }
 function setLS(k,v){ localStorage.setItem(k,JSON.stringify(v)) }
 function getStaffList(){ return getLS("tb_staff_v3",[]) }
