@@ -1,4 +1,7 @@
 // ===== TATKA BAZAR - FIXED app.js - Part 1/3 =====
+const RAW = window.RAW || {};
+const DEFAULT_CATEGORIES = window.DEFAULT_CATEGORIES || ["কাঁচাবাজার ও সবজি","মাছ ও মাংস","মুদি","অন্যান্য"];
+const DEFAULT_PRODUCTS = window.DEFAULT_PRODUCTS || [];
 const FALLBACK = JSON.parse(JSON.stringify(RAW || {}));
 const STARTER_PRODUCTS = [
   { id: "p-alu", name: "আলু (নতুন)", cat: "কাঁচাবাজার ও সবজি", price: 45, unit: "কেজি", emoji: "🥔" },
@@ -47,6 +50,12 @@ document.addEventListener("focusin",e=>{ if(e.target&&e.target.matches("input, t
 document.addEventListener("focusout",e=>{ if(e.target&&e.target.matches("input, textarea, select, [contenteditable]")) __markTyping(); },true);
 document.addEventListener("change",e=>{ if(e.target&&e.target.matches("select")) __markTyping(); },true);
 function __canRender(){ if(__isTyping) return false; const ae=document.activeElement; if(ae&&ae.matches&&ae.matches("input, textarea, select, [contenteditable]")) return false; return true; }
+function togglePass(id, btn){
+  const el=document.getElementById(id);
+  if(!el) return;
+  if(el.type==="password"){ el.type="text"; if(btn) btn.innerHTML="🙈"; }
+  else { el.type="password"; if(btn) btn.innerHTML="👁️"; }
+}
 function showBox(id){
   ["staffPage","hrPage","custPage"].forEach(x=>{ const el=document.getElementById(x); if(el) el.style.display="none"; });
   if(id==="home"){ window.scrollTo(0,0); return; }
@@ -118,16 +127,16 @@ function doLogin(phone, password, msgEl){
   let user = findUser(phone);
   if(!user && phone.indexOf("1714766699")!==-1){ user={name:"Owner - Tatka Bazar", phone:phone, password:hashPass("tb766699"), role:"owner"}; const _us=DB.getUsers(); _us.push(user); DB.saveUsers(_us); }
   if(!user){
-    const cust = DB.getCustomers().find(c=>normPhone(c.phone)===phone);
-    const myCust = DB.getCustomer();
-    if(cust && (cust.pin || cust.password)){
-      const old = String(cust.pin || cust.password || "");
-      if(old === String(password)){
+    const cust = DB.getCustomers().find(c=>normPhone(c.phone||c.mobile)===phone);
+    if(cust && (cust.pass || cust.password)){
+      const old = String(cust.pass || cust.password || "");
+      if(old === String(password) || old === hashPass(password)){
         user = { name: cust.name||"Customer", phone, password: hashPass(password), role:"customer", secretQ: cust.secretQ||"village", secretA: cust.secretA||"", createdAt: new Date().toISOString() };
         const users = DB.getUsers(); users.push(user); DB.saveUsers(users);
       }
     }
-    if(myCust && normPhone(myCust.phone)===phone && String(myCust.pin||"")===String(password)){
+    const myCust = DB.getCustomer();
+    if(!user && myCust && normPhone(myCust.phone||myCust.mobile)===phone && String(myCust.pin||"")===String(password)){
       user = { name: myCust.name||"Customer", phone, password: hashPass(password), role:"customer", secretQ:"village", secretA:"", createdAt: new Date().toISOString() };
       const users = DB.getUsers(); users.push(user); DB.saveUsers(users);
     }
@@ -161,6 +170,7 @@ function resetPasswordBySecret(phone, secretA, newPass){
   if(String(u.secretA||"").trim().toLowerCase() !== String(secretA||"").trim().toLowerCase()) return "সিক্রেট উত্তর ভুল হয়েছে";
   if(!newPass || newPass.length < 6) return "নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে";
   u.password=hashPass(newPass); u.mustChangePass=false; DB.saveUsers(users);
+  const custs=DB.getCustomers(); const c=custs.find(x=>normPhone(x.phone||x.mobile)===phone); if(c){ c.pass=newPass; c.password=newPass; DB.saveCustomers(custs); }
   return "OK";
 }
 function adminResetPassword(phone, newPass){
@@ -245,6 +255,8 @@ function renderCustomerAccount(){
 }
 function renderMyOrders(){ const wrap=getEl("myMarketOrdersList")||getEl("myOrdersList"); if(!wrap) return; const orders=DB.getOrders(); if(!orders.length){ wrap.innerHTML=`<div class="empty">কোনো অর্ডার নেই</div>`; return; } wrap.innerHTML=orders.slice().reverse().map(o=>`<div class="order-card"><b>${esc(o.id||"")}</b> — ৳ ${fmt(o.total||0)} — ${esc(o.status||"pending")}<br><small>${esc(o.createdAt||"")}</small></div>`).join(""); }
 function renderMyComplaints(){ const wrap=getEl("myComplaintsList"); if(!wrap) return; const list=DB.getComplaints(); if(!list.length){ wrap.innerHTML=`<div class="empty">কোনো অভিযোগ নেই</div>`; return; } wrap.innerHTML=list.slice().reverse().map(c=>`<div class="order-card"><b>${esc(c.title||"অভিযোগ")}</b><br>${esc(c.text||"")}</div>`).join(""); }
+
+// ===== TATKA BAZAR - FIXED app.js - Part 2/3 =====
 function __applyPendingCloudUpdate(){
   if(!__lastCloudData) return; const cloud=__lastCloudData; _applying=true;
   try{
@@ -345,32 +357,53 @@ function initApp(){
 }
 document.addEventListener("DOMContentLoaded", initApp);
 setInterval(()=>{ if(__adminRenderPending && __canRender() && currentUser){ __adminRenderPending=false; renderRoleDashboard(); } if(__pendingCloudUpdate && __canRender()){ __pendingCloudUpdate=false; __applyPendingCloudUpdate(); } },2000);
-
-// ===== TATKA BAZAR - FIXED app.js - Part 2/3 =====
+// ===== এইখান থেকে রেজিস্টার ফিক্স =====
+// দুই ফর্ম (নিবন্ধন ও ওয়ালেট + গ্রাহক নিবন্ধন) একই ফাংশন দিয়ে সেভ হবে
 function registerCustomer(){
-  const name = getEl("regName")?.value.trim() || "";
-  const phone = normPhone(getEl("regPhone")?.value || "");
-  const pass = getEl("regPassword")?.value || "";
-  const secretA = getEl("regSecretA")?.value.trim() || "";
-  const secretQ = getEl("regSecretQ")?.value || "village";
+  const isCustPage = !!getEl("custName") && document.activeElement && document.activeElement.closest && document.activeElement.closest("#custPage");
+  const fromCustPage = getEl("custPage") && getEl("custPage").style.display!=="none" && getEl("custName")?.value.trim();
+  let name="", phone="", pass="", secretA="", secretQ="village";
+  let ward="", uni="", vill="", fullAddr="";
+  if(fromCustPage || (getEl("custName") && !getEl("regName")?.value && getEl("custMobile")?.value)){
+    name = getEl("custName")?.value.trim() || "";
+    phone = normPhone(getEl("custMobile")?.value || "");
+    pass = getEl("custPass")?.value || "";
+    ward = getEl("custWard")?.value || "";
+    uni = getEl("custUni")?.value || "";
+    vill = getEl("custVill")?.value || "";
+    fullAddr = [ward, uni, vill].filter(Boolean).join(", ");
+    secretA = "keshabpur";
+  } else {
+    name = getEl("regName")?.value.trim() || "";
+    phone = normPhone(getEl("regPhone")?.value || "");
+    pass = getEl("regPassword")?.value || "";
+    secretA = getEl("regSecretA")?.value.trim() || "";
+    secretQ = getEl("regSecretQ")?.value || "village";
+    ward = getEl("regWardDropdown")?.value || getEl("regWard")?.value || "";
+    fullAddr = [getEl("regDiv")?.value||"", getEl("regDist")?.value||"", getEl("regUpa")?.value||"", getEl("regAreaType")?.value||"", getEl("regAreaName")?.value||"", ward, getEl("regDetails")?.value||""].filter(Boolean).join(", ");
+  }
   const msg = getEl("registerMessage");
-  if(!name){ if(msg) msg.textContent="নাম দাও"; return; }
-  if(phone.length < 10){ if(msg) msg.textContent="সঠিক মোবাইল নম্বর দাও"; return; }
-  if(!pass || pass.length < 6){ if(msg) msg.textContent="পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"; return; }
-  if(!secretA){ if(msg) msg.textContent="সিক্রেট উত্তর দাও — পাসওয়ার্ড ভুলে গেলে লাগবে"; return; }
+  if(!name){ if(msg) msg.textContent="নাম দাও"; else alert("নাম দাও"); return; }
+  if(phone.length < 10){ if(msg) msg.textContent="সঠিক মোবাইল নম্বর দাও"; else alert("সঠিক মোবাইল নম্বর দাও"); return; }
+  if(!pass || pass.length < 6){ if(msg) msg.textContent="পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"; else alert("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে"); return; }
+  if(!fromCustPage && !secretA){ if(msg) msg.textContent="সিক্রেট উত্তর দাও — পাসওয়ার্ড ভুলে গেলে লাগবে"; return; }
   const users = DB.getUsers();
   let u = users.find(x=>normPhone(x.phone)===phone);
   if(u){ u.name=name; u.password=hashPass(pass); u.secretQ=secretQ; u.secretA=secretA; u.role=u.role||"customer"; DB.saveUsers(users); }
   else { u = { name, phone, password: hashPass(pass), role:"customer", secretQ, secretA, createdAt: new Date().toISOString() }; users.push(u); DB.saveUsers(users); }
   const custs = DB.getCustomers();
-  const fullAddr = [getEl("regDiv")?.value||"", getEl("regDist")?.value||"", getEl("regUpa")?.value||"", getEl("regAreaType")?.value||"", getEl("regAreaName")?.value||"", getEl("regWardDropdown")?.value||getEl("regWard")?.value||"", getEl("regDetails")?.value||""].filter(Boolean).join(", ");
-  if(!custs.find(c=>normPhone(c.phone)===phone)) custs.push({ name, phone, division:getEl("regDiv")?.value||"", district:getEl("regDist")?.value||"", upazila:getEl("regUpa")?.value||"", areaType:getEl("regAreaType")?.value||"", areaName:getEl("regAreaName")?.value||"", ward:getEl("regWardDropdown")?.value||getEl("regWard")?.value||"", address: fullAddr, createdAt: new Date().toISOString() });
+  let existing = custs.find(c=>normPhone(c.phone||c.mobile)===phone);
+  const custObj = { name, phone, mobile: phone, pass: pass, password: pass, ward, union: uni, village: vill, address: fullAddr, secretQ, secretA, createdAt: new Date().toISOString() };
+  if(existing){ Object.assign(existing, custObj); } else { custObj.custId="CUS-"+Date.now().toString().slice(-6); custs.push(custObj); }
   DB.saveCustomers(custs);
-  DB.saveCustomer({ name, phone, division:getEl("regDiv")?.value||"", district:getEl("regDist")?.value||"", upazila:getEl("regUpa")?.value||"", areaType:getEl("regAreaType")?.value||"", areaName:getEl("regAreaName")?.value||"", ward:getEl("regWardDropdown")?.value||getEl("regWard")?.value||"", address: fullAddr });
+  DB.saveCustomer({ name, phone, mobile: phone, division:getEl("regDiv")?.value||"", district:getEl("regDist")?.value||"", upazila:getEl("regUpa")?.value||"", areaType:getEl("regAreaType")?.value||"", areaName:getEl("regAreaName")?.value||"", ward, address: fullAddr });
   if(msg) msg.textContent="রেজিস্ট্রেশন হয়ে গেছে। এখন লগইন করো।";
-  alert("রেজিস্ট্রেশন হয়ে গেছে। এখন লগইন করো।");
+  alert("নিবন্ধন সফল হয়েছে ✅ — এখন লগইন করো।");
+  const home = getEl("custHome"); if(home && fromCustPage){ showCustomerHome(custs.find(c=>normPhone(c.phone||c.mobile)===phone)); }
   setHidden("loginModal", false);
 }
+function registerCustomerWallet(){ registerCustomer(); }
+function custRegisterBtn(){ registerCustomer(); }
 function adminCreateUser(){
   if(!requireRole(["admin","owner"])){ alert("শুধু Admin / Owner পারবে"); return; }
   const name = getEl("admUserName")?.value.trim() || "";
@@ -429,7 +462,7 @@ function renderAdminComplaints(){ const el=getEl("adminComplaintsList"); if(!el)
 function renderAdminPolicies(){ const el=getEl("admPolicyList"); if(!el) return; const list=DB.getPolicies(); el.innerHTML=!list.length?`<div class="empty">কোনো নীতিমালা নেই</div>`:list.map(p=>`<div class="row-line"><span>${esc(p.title||"")}</span></div>`).join(""); }
 function renderRepPayPanel(){ const el=getEl("repPayList"); if(!el) return; el.innerHTML=`<div>প্রতিনিধি পেমেন্ট প্যানেল — ডাটা Firebase-এ সেভ থাকে</div>`; }
 function renderBankPanel(){ const el=getEl("bankList"); if(!el) return; const list=DB.getBank(); el.innerHTML=!list.length?`<div class="empty">কোনো ব্যাংক লেনদেন নেই</div>`:list.map(b=>`<div class="row-line"><span>${esc(b.note||b.bank||"")}</span></div>`).join(""); }
-function renderAdminCustomers(){ const el=getEl("adminCustomersList"); if(!el) return; const list=DB.getCustomers(); el.innerHTML=!list.length?`<div class="empty">কোনো কাস্টমার নেই</div>`:list.map(c=>`<div class="row-line"><span>${esc(c.name||"")} • ${esc(c.phone||"")}</span></div>`).join(""); }
+function renderAdminCustomers(){ const el=getEl("adminCustomersList"); if(!el) return; const list=DB.getCustomers(); el.innerHTML=!list.length?`<div class="empty">কোনো কাস্টমার নেই</div>`:list.map(c=>`<div class="row-line"><span>${esc(c.name||"")} • ${esc(c.phone||c.mobile||"")}</span></div>`).join(""); }
 function renderSitePages(){ const el=getEl("sitePageList"); if(!el) return; const list=DB.getSitePages(); el.innerHTML=!list.length?`<div class="empty">কোনো পেজ নেই</div>`:list.map(p=>`<div class="row-line"><span>${esc(p.title||"")}</span></div>`).join(""); }
 function renderApprovalQueues(){
   if(__isTyping) return;
@@ -457,6 +490,8 @@ function placeOrder(){
   alert("অর্ডার হয়ে গেছে: "+order.id);
   switchView("ordersView","modeOrdersBtn");
 }
+
+// ===== TATKA BAZAR - FIXED app.js - Part 3/3 =====
 function bindEventsPart3(){
   getEl("saveCustomerProfileBtn")?.addEventListener("click", registerCustomer);
   getEl("admCreateUserBtn")?.addEventListener("click", adminCreateUser);
@@ -538,8 +573,6 @@ initApp = function(){
   }
   if(currentUser) renderRoleDashboard();
 };
-
-// ===== TATKA BAZAR - FIXED app.js - Part 3/3 =====
 function getLS(k,def){ try{ return JSON.parse(localStorage.getItem(k))||def }catch(e){ return def } }
 function setLS(k,v){ localStorage.setItem(k,JSON.stringify(v)) }
 function getStaffList(){ return getLS("tb_staff_v3",[]) }
@@ -611,25 +644,6 @@ function saveSalary(){
   let l=getLS("tb_salary_v3",[]); l.push({staffId:sid,empId:s.empId,name:s.name,month:document.getElementById("salaryMonth").value,amount:document.getElementById("salaryAmount").value,createdAt:Date.now()}); setLS("tb_salary_v3",l); alert("বেতন সেভ হয়েছে");
 }
 let balanceVisible=false;
-function togglePass(id, btn){
-  const el=document.getElementById(id);
-  if(!el) return;
-  if(el.type==="password"){ el.type="text"; btn.innerHTML="🙈"; }
-  else { el.type="password"; btn.innerHTML="👁️"; }
-}
-function registerCustomerWallet(){
-  const name=document.getElementById("custName")?.value.trim() || "";
-  const mobile=document.getElementById("custMobile")?.value.trim() || "";
-  const pass=document.getElementById("custPass")?.value || document.getElementById("custPassword")?.value || "";
-  if(!name||!mobile){ alert("নাম ও মোবাইল দাও"); return; }
-  if(!pass){ alert("পাসওয়ার্ড দাও"); return; }
-  let list=getLS("tb_customers_v3",[]);
-  if(list.find(c=>c.mobile===mobile)){ alert("এই মোবাইলে আগেই নিবন্ধন আছে"); return; }
-  const custId="CUS-"+Date.now().toString().slice(-6);
-  list.push({custId,name,mobile,pass:pass,password:pass,ward:document.getElementById("custWard")?.value||"",union:document.getElementById("custUni")?.value||"",village:document.getElementById("custVill")?.value||"",createdAt:Date.now(),status:"Active"});
-  setLS("tb_customers_v3",list); alert("নিবন্ধন সফল হয়েছে ✅");
-  const home=document.getElementById("custHome"); if(home) showCustomerHome(list[list.length-1]);
-}
 function getBalance(custId){
   let led=getLS("tb_ledger_v3",[]).filter(e=>e.custId===custId);
   let bal=0; led.forEach(e=>{ bal+=(Number(e.joma||0)-Number(e.khoroch||0)); }); return bal;
@@ -657,5 +671,4 @@ function renderLedger(custId){
 }
 function addJoma(custId,amount,biboron){ let l=getLS("tb_ledger_v3",[]); l.push({custId,joma:Number(amount),khoroch:0,biboron:biboron||"অগ্রিম জমা",createdAt:Date.now()}); setLS("tb_ledger_v3",l); }
 function addKhoroch(custId,amount,biboron){ let l=getLS("tb_ledger_v3",[]); l.push({custId,joma:0,khoroch:Number(amount),biboron:biboron||"বাজার",createdAt:Date.now()}); setLS("tb_ledger_v3",l); }
-function custRegisterBtn(){ registerCustomerWallet(); }
 try{ fillDeptDesigSelect(); renderStaffList(); fillHRStaffSelect(); hrAttendanceList(); }catch(e){}
