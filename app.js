@@ -1,7 +1,4 @@
 // ===== TATKA BAZAR - FIXED app.js - Part 1/3 =====
-const RAW = window.RAW || {};
-const DEFAULT_CATEGORIES = window.DEFAULT_CATEGORIES || ["কাঁচাবাজার ও সবজি","মাছ ও মাংস","মুদি","অন্যান্য"];
-const DEFAULT_PRODUCTS = window.DEFAULT_PRODUCTS || [];
 const FALLBACK = JSON.parse(JSON.stringify(RAW || {}));
 const STARTER_PRODUCTS = [
   { id: "p-alu", name: "আলু (নতুন)", cat: "কাঁচাবাজার ও সবজি", price: 45, unit: "কেজি", emoji: "🥔" },
