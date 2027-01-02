@@ -13,7 +13,7 @@ const parseNum=v=>{const n=parseFloat(String(v??"").replace(/[^0-9.-]/g,"")); re
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const normPhone=p=>String(p||"").replace(/[^0-9]/g,"").replace(/^880/,"0").replace(/^\+880/,"0");
 const catName=c=>typeof c==="string"?c:(c&&c.name)||"";
-const DEFAULT_CATEGORIES=["কাঁচাবাজার ও সবজি","মাছ ও মাংস","মুদি","অন্যান্য"];
+// DEFAULT_CATEGORIES locations.js থেকে আসে
 const STARTER_PRODUCTS=[{id:"p-alu",name:"আলু (নতুন)",cat:"কাঁচাবাজার ও সবজি",price:45,unit:"কেজি",emoji:"🥔"},{id:"p-dim",name:"মুরগির ডিম",cat:"মাছ ও মাংস",price:52,unit:"হালি",emoji:"🥚"},{id:"p-chal",name:"মিনিকেট চাল",cat:"মুদি",price:72,unit:"কেজি",emoji:"🌾"},{id:"p-tel",name:"সয়াবিন তেল",cat:"মুদি",price:175,unit:"লিটার",emoji:"🫙"}];
 const BASE_PRODUCTS=(Array.isArray(DEFAULT_PRODUCTS)&&DEFAULT_PRODUCTS.length)?DEFAULT_PRODUCTS:STARTER_PRODUCTS;
 let categories=[...DEFAULT_CATEGORIES], products=JSON.parse(JSON.stringify(BASE_PRODUCTS)), settings={}, cart=[], currentUser=null;
