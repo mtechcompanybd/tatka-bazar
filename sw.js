@@ -1,6 +1,6 @@
 /* Tatka Bazar sw.js | v80 — Firebase + index + app + locations সব এক ভার্সন */
 /* কাজ: পুরানো ক্যাশ মুছে নতুন ফাইল দেখানো। index + app + locations বদলালেই এই ফাইলের v80 বদলাতে হবে। */
-const CACHE_NAME = 'tatka-bazar-v82';
+const CACHE_NAME = 'tatka-bazar-v83';
 const FILES_TO_CACHE = [
   './',
   './index.html',
