@@ -1,4 +1,4 @@
-// ===== TATKA BAZAR app.js v80 | PART 1/3 | locations.js v56 + index.html v80 =====
+// ===== TATKA BAZAR app.js v83 | PART 1/3 | locations.js v56 + index.html v83 =====
 const firebaseConfig={apiKey:"AIzaSyCRYFCKY3jWz7rXc0hBZ6ZQjO5W4Q8s7E",authDomain:"tatka-bazar-2025.firebaseapp.com",projectId:"tatka-bazar-2025",storageBucket:"tatka-bazar-2025.firebasestorage.app",messagingSenderId:"1094294053742",appId:"1:1094294053742:web:c9e1fc2c6cbfbd0b30a9eb5"};
 if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
@@ -89,7 +89,7 @@ function bindChain(o){
  const divEl=getEl(o.div), distEl=getEl(o.dist), upaEl=getEl(o.upa), typeEl=getEl(o.type), areaEl=getEl(o.area), wardEl=getEl(o.ward);
  if(!distEl||distEl.dataset.chainBound) return; distEl.dataset.chainBound="1";
  const getDists=()=>{try{if(typeof getDistrictsForDivision==="function") return getDistrictsForDivision(divEl?divEl.value:"খুলনা");}catch(e){} return typeof districtData!=="undefined"?districtData["খুলনা"]||[]:[];};
- const getUpas=(d)=>{try{if(typeof getUpazilasForDistrict==="function") return getUpazilasForDistrict(d);}catch(e){} return [];}
+ const getUpas=(d)=>{try{if(typeof getUpazilasForDistrict==="function") return getUpazilasForDistrict(d);}catch(e){} return [];};
  const getTypes=(u)=>{try{if(typeof getAreaTypesForUpazila==="function") return getAreaTypesForUpazila(u);}catch(e){} return ["ইউনিয়ন","পৌরসভা","সিটি কর্পোরেশন"];};
  const getAreas=(u,t)=>{try{if(typeof getAreasForUpazilaByType==="function") return getAreasForUpazilaByType(u,t);}catch(e){} try{if(typeof getAreasForUpazila==="function") return getAreasForUpazila(u);}catch(e){} return [];};
  const getWards=(a)=>{try{if(typeof getWardAndVillagesForArea==="function"){const r=getWardAndVillagesForArea(a); if(r&&r.wards&&r.wards.length) return r.wards;}}catch(e){} if(a&&a.includes("সিটি কর্পোরেশন")) return [...Array(31)].map((_,i)=>(i+1)+" নং ওয়ার্ড"); return [...Array(9)].map((_,i)=>(i+1)+" নং ওয়ার্ড");};
@@ -103,14 +103,14 @@ function setupLocationChains(){
  bindChain({div:"regDiv",dist:"regDist",upa:"regUpa",type:"regAreaType",area:"regAreaName",ward:"regWardDropdown"});
  bindChain({div:"custDiv",dist:"custDist",upa:"custUpa",type:"custAreaType",area:"custAreaName",ward:"custWardDropdown"});
  bindChain({div:"locDiv",dist:"locDist",upa:"locUpa",type:"locAreaType",area:"locAreaName",ward:null});
- bindChain({div:"dlPickupDiv",dist:"dlPickupDist",upa:"dlPickupUpa",type:null,area:null,ward:null});
- bindChain({div:"dlDestDiv",dist:"dlDestDist",upa:"dlDestUpa",type:null,area:null,ward:null});
- // cart modal - [STRIPPED 70 bytes]({div:"chkDiv",dist:"chkDist",upa:"chkUpa",type:"chkAreaType",area:"chkAreaName",ward:"chkWardDropdown"});
+ bindChain({div:"dlPickupDiv",dist:"dlPickupDist",upa:"dlPickupUpa",type:"dlPickupAreaType",area:"dlPickupAreaName",ward:"dlPickupWardDropdown"});
+ bindChain({div:"dlDestDiv",dist:"dlDestDist",upa:"dlDestUpa",type:"dlDestAreaType",area:"dlDestAreaName",ward:"dlDestWardDropdown"});
+ bindChain({div:"chkDiv",dist:"chkDist",upa:"chkUpa",type:"chkAreaType",area:"chkAreaName",ward:"chkWardDropdown"});
  // initial fill
  const allDists=(()=>{try{return getDistrictsForDivision("খুলনা");}catch(e){return [];}})();
  ["regDist","custDist","locDist","chkDist","dlPickupDist","dlDestDist","bizDist","jobAppDist"].forEach(id=>{const s=getEl(id); if(s&&s.options.length<=1) fillSelForce(s,allDists,"জেলা");});
 }
-// ===== TATKA BAZAR app.js v80 | PART 2/3 =====
+// ===== TATKA BAZAR app.js v83 | PART 2/3 =====
 const views=["shopView","customOrderView","parcelView","ordersView","accountView","portalView"];
 const modeBtns=["modeShopBtn","modeCustomBtn","modeParcelBtn","modeOrdersBtn","modeAccountBtn"];
 function switchView(viewId,btnId){
@@ -183,14 +183,13 @@ function renderLedgerList(){
  const w=getEl("custWalletHistory"); if(!w) return; const phone=getMyCustId(); if(!phone){w.innerHTML=`<div class="empty">আগে নিবন্ধন করো</div>`; return;}
  const led=DB.getLedger().filter(e=>normPhone(e.custId||e.phone||"")===phone).slice().reverse(); let bal=getBalanceFor(phone);
  if(!led.length){w.innerHTML=`<div class="empty">এখনো কোনো লেনদেন নেই — টপ-আপ করলে এখানে দেখাবে</div>`; return;}
- // running balance from oldest
  let run=0; const rows=DB.getLedger().filter(e=>normPhone(e.custId||e.phone||"")===phone).map(e=>{run+=(Number(e.joma||0)-Number(e.khoroch||0)); return {...e,run};}).reverse();
  w.innerHTML=rows.map(e=>`<div class="row-line"><span>${esc(e.date||new Date(e.createdAt).toLocaleDateString("bn-BD"))} — ${esc(e.biboron||"")}</span><span>${e.joma?`+ ৳ ${fmt(e.joma)}`:""} ${e.khoroch?`- ৳ ${fmt(e.khoroch)}`:""} • জমা: ৳ ${fmt(e.run)}</span></div>`).join("");
 }
 function registerCustomer(){
  const name=getEl("regName")?.value.trim()||""; const phone=normPhone(getEl("regPhone")?.value||""); const pass=getEl("regPassword")?.value||""; const secretA=getEl("regSecretA")?.value.trim()||""; const secretQ=getEl("regSecretQ")?.value||"village";
  const ward=getEl("regWardDropdown")?.value||getEl("regWard")?.value||"";
- const fullAddr=[getEl("regDiv")?.value||"",getEl("regDist")?.value||"",getEl("regUpa")?.value||"",getEl("regAreaType")?.value||"",getEl("regAreaName")?.value||"",ward,getEl("regDetails")?.value||""].filter(Boolean).join(", ");
+ const fullAddr=[getEl("regDiv")?.value||"",getEl("regDist")?.value||"",getEl("regUpa")?.value||"",getEl("regAreaType")?.value||"",getEl("regAreaName")?.value||getEl("regManualArea")?.value||"",ward,getEl("regDetails")?.value||""].filter(Boolean).join(", ");
  const msg=getEl("registerMessage");
  if(!name){if(msg) msg.textContent="নাম দাও"; return;}
  if(phone.length<10){if(msg) msg.textContent="সঠিক মোবাইল নম্বর দাও"; return;}
@@ -203,8 +202,7 @@ function registerCustomer(){
  const custObj={name,phone,mobile:phone,pass, password:pass,ward,address:fullAddr,secretQ,secretA,createdAt:new Date().toISOString()};
  if(ex){Object.assign(ex,custObj);} else {custObj.custId="CUS-"+Date.now().toString().slice(-6); custs.push(custObj);}
  DB.saveCustomers(custs);
- DB.saveCustomer({name,phone,mobile:phone,division:getEl("regDiv")?.value||"",district:getEl("regDist")?.value||"",upazila:getEl("regUpa")?.value||"",areaType:getEl("regAreaType")?.value||"",areaName:getEl("regAreaName")?.value||"",ward,address:fullAddr});
- // welcome bonus - settings থেকে, একবারই
+ DB.saveCustomer({name,phone,mobile:phone,division:getEl("regDiv")?.value||"",district:getEl("regDist")?.value||"",upazila:getEl("regUpa")?.value||"",areaType:getEl("regAreaType")?.value||"",areaName:getEl("regAreaName")?.value||getEl("regManualArea")?.value||"",ward,address:fullAddr});
  const s=DB.getSettings(); const wb=parseNum(s.welcomeBonus||0);
  if(wb>0 && !DB.getLedger().some(e=>normPhone(e.custId||"")===phone && (e.biboron||"").includes("ওয়েলকাম"))){addLedgerEntry(phone,wb,0,"ওয়েলকাম বোনাস");}
  if(msg) msg.textContent="রেজিস্ট্রেশন হয়ে গেছে। এখন লগইন করো।";
@@ -218,7 +216,7 @@ function placeOrder(){
  const total=c.reduce((s,x)=>s+(x.price||0)*(x.qty||0),0);
  const payMethod=getEl("chkPayMethod")?.value||"COD";
  if(payMethod==="Wallet"){const bal=getBalanceFor(phone); if(bal<total){if(msg) msg.textContent=`আমার জমায় টাকা কম আছে (৳ ${fmt(bal)}) — আগে টপ-আপ করো`; return;} addLedgerEntry(phone,0,total,"বাজার — অর্ডার");}
- const order={id:"ORD-"+Date.now(),customerName:name,phone,items:c,total,status:"pending",createdAt:new Date().toISOString(),address:[getEl("chkDiv")?.value||"",getEl("chkDist")?.value||"",getEl("chkUpa")?.value||"",getEl("chkAreaType")?.value||"",getEl("chkAreaName")?.value||"",getEl("chkWardDropdown")?.value||getEl("chkWard")?.value||"",getEl("chkDetails")?.value||""].filter(Boolean).join(", "),payMethod,note:getEl("chkNote")?.value||""};
+ const order={id:"ORD-"+Date.now(),customerName:name,phone,items:c,total,status:"pending",createdAt:new Date().toISOString(),address:[getEl("chkDiv")?.value||"",getEl("chkDist")?.value||"",getEl("chkUpa")?.value||"",getEl("chkAreaType")?.value||"",getEl("chkAreaName")?.value||getEl("chkManualArea")?.value||"",getEl("chkWardDropdown")?.value||"",getEl("chkVillage")?.value||"",getEl("chkDetails")?.value||""].filter(Boolean).join(", "),payMethod,note:getEl("chkNote")?.value||""};
  const orders=DB.getOrders(); orders.push(order); DB.saveOrders(orders);
  clearCart(); setHidden("cartModal",true); if(msg) msg.textContent="অর্ডার হয়ে গেছে: "+order.id; alert("অর্ডার হয়ে গেছে: "+order.id); switchView("ordersView","modeOrdersBtn");
 }
@@ -230,8 +228,7 @@ function __applyPendingCloudUpdate(){
  finally{_applying=false;}
 }
 try{fsDocRef.onSnapshot(snap=>{if(!snap||!snap.exists) return; __lastCloudData=snap.data(); if(!__canRender()){__pendingCloudUpdate=true; return;} __applyPendingCloudUpdate();},err=>{console.warn(err);});}catch(e){}
-
-// ===== TATKA BAZAR app.js v80 | PART 3/3 =====
+// ===== TATKA BAZAR app.js v83 | PART 3/3 =====
 function renderAdminAll(){
  if(!currentUser||!["admin","owner"].includes(currentUser.role)) return;
  if(!__canRender()){__adminRenderPending=true; return;}
@@ -240,7 +237,7 @@ function renderAdminAll(){
 function renderAdminStats(){const el=getEl("adminStatsGrid"); if(!el) return; const o=DB.getOrders(); const t=o.reduce((s,x)=>s+(x.total||0),0); el.innerHTML=`<div>মোট অর্ডার: <b>${o.length}</b></div><div>মোট বিক্রি: <b>৳ ${fmt(t)}</b></div><div>আজ: <b>${todayISO()}</b></div><div>ইউজার: <b>${DB.getUsers().length}</b></div>`;}
 function renderAdminOrders(){const el=getEl("adminOrdersList"); if(!el||__isTyping) return; const o=DB.getOrders(); if(!o.length){el.innerHTML=`<div class="empty">কোনো অর্ডার নেই</div>`; return;} el.innerHTML=o.slice().reverse().map(x=>`<div class="order-card"><b>${esc(x.id||"")}</b> — ৳ ${fmt(x.total||0)} — ${esc(x.status||"pending")}<br><small>${esc(x.customerName||"")} • ${esc(x.phone||"")}</small><div><button type="button" onclick="updateOrderStatus('${esc(x.id)}','delivered')">Delivered</button> <button type="button" onclick="updateOrderStatus('${esc(x.id)}','cancelled')">Cancel</button></div></div>`).join("");}
 function updateOrderStatus(id,st){const o=DB.getOrders(); const f=o.find(x=>x.id===id); if(!f) return; f.status=st; DB.saveOrders(o); renderAdminOrders();}
-function renderAdminParcels(){const el=getEl("adminDeliveryList"); if(!el) return; const l=DB.getParcels(); el.innerHTML=!l.length?`<div class="empty">কোনো পার্সেল নেই</div>`:l.slice().reverse().map(p=>`<div class="order-card"><b>${esc(p.id||"")}</b> — ${esc(p.status||"pending")}</div>`).join("");}
+function renderAdminParcels(){const el=getEl("adminDeliveryList"); if(!el) return; const l=DB.getParcels(); el.innerHTML=!l.length?`<div class="empty">কোনো পার্সেল নেই</div>`:l.slice().reverse().map(p=>`<div class="order-card"><b>${esc(p.id||"")}</b> — ${esc(p.status||"pending")}<br><small>সংগ্রহ: ${esc(p.pickupAddress||"")}</small><br><small>গন্তব্য: ${esc(p.destAddress||"")}</small></div>`).join("");}
 function renderAdminCategories(){const el=getEl("adminCatList"); if(!el) return; el.innerHTML=DB.getCats().map(c=>`<div class="row-line"><span>${esc(catName(c))}</span></div>`).join("");}
 function renderAdminProducts(){const el=getEl("adminProductList"); if(!el) return; el.innerHTML=DB.getProducts().map(p=>`<div class="row-line"><span>${esc(p.name)} — ৳ ${fmt(p.price)}</span> <button type="button" onclick="editProduct('${esc(p.id)}')">এডিট</button> <button type="button" onclick="deleteProduct('${esc(p.id)}')">ডিলিট</button></div>`).join("");}
 function editProduct(id){const p=DB.getProducts().find(x=>x.id===id); if(!p) return; getEl("admProdName").value=p.name||""; getEl("admProdCost").value=p.cost||""; getEl("admProdPrice").value=p.price||""; getEl("admProdUnit").value=p.unit||""; getEl("admProdImg").value=p.img||""; getEl("admProdEmoji").value=p.emoji||""; getEl("admProdMarket").value=p.market||""; if(getEl("admProdCat")) getEl("admProdCat").value=p.cat||""; getEl("admProdSaveBtn").dataset.editId=id; alert("এখন নিচের ফর্মে দাম বদলে সেভ চাপ দাও");}
@@ -314,7 +311,6 @@ function bindAll(){
    const amt=parseNum(getEl("topupAmount")?.value); if(!amt){alert("টাকার পরিমাণ দাও"); return;}
    const tops=DB.getTopups(); tops.push({phone,amount:amt,method:getEl("topupMethod")?.value||"bKash",sender:getEl("topupSender")?.value||"",trxId:getEl("topupTrxId")?.value||"",status:"pending",createdAt:new Date().toISOString()}); DB.saveTopups(tops);
    const m=getEl("topupMsg"); if(m) m.textContent="টপ-আপ আবেদন পাঠানো হয়েছে — Admin অনুমোদন দিলে জমা হবে।";
-   // ডেমো / Admin না থাকলে সরাসরি জমা — Admin অনুমোদন চাইলে নিচের লাইনটা কেটে দিবা, Admin প্যানেল থেকে approve করবা
    addLedgerEntry(phone,amt,0,"টপ-আপ — "+(getEl("topupMethod")?.value||"bKash")); renderCustomerAccount(); alert("টপ-আপ জমা হয়েছে ✅");
  });
  getEl("admCreateUserBtn")?.addEventListener("click",adminCreateUser);
@@ -324,13 +320,15 @@ function bindAll(){
  getEl("submitCustomOrderBtn")?.addEventListener("click",()=>{
    const listTxt=getEl("custOrderListText")?.value.trim()||""; const name=getEl("custOrderName")?.value.trim()||""; const phone=normPhone(getEl("custOrderPhone")?.value||""); const m=getEl("customOrderMsg");
    if(!listTxt||!name||phone.length<10){if(m) m.textContent="তালিকা + নাম + সঠিক মোবাইল দাও"; return;}
-   const o={id:"ORD-"+Date.now(),customerName:name,phone,items:[{name:listTxt,qty:1,price:0}],total:0,status:"pending",createdAt:new Date().toISOString(),address:[getEl("custDiv")?.value||"",getEl("custDist")?.value||"",getEl("custUpa")?.value||"",getEl("custAreaType")?.value||"",getEl("custAreaName")?.value||"",getEl("custWardDropdown")?.value||getEl("custWard")?.value||"",getEl("custDetails")?.value||""].filter(Boolean).join(", "),payMethod:getEl("custPayMethod")?.value||"COD",note:getEl("custNote")?.value||""};
+   const o={id:"ORD-"+Date.now(),customerName:name,phone,items:[{name:listTxt,qty:1,price:0}],total:0,status:"pending",createdAt:new Date().toISOString(),address:[getEl("custDiv")?.value||"",getEl("custDist")?.value||"",getEl("custUpa")?.value||"",getEl("custAreaType")?.value||"",getEl("custAreaName")?.value||getEl("custManualArea")?.value||"",getEl("custWardDropdown")?.value||"",getEl("custWard")?.value||"",getEl("custDetails")?.value||""].filter(Boolean).join(", "),payMethod:getEl("custPayMethod")?.value||"COD",note:getEl("custNote")?.value||""};
    const orders=DB.getOrders(); orders.push(o); DB.saveOrders(orders); if(m) m.textContent="অর্ডার পাঠানো হয়েছে: "+o.id; alert("অর্ডার পাঠানো হয়েছে: "+o.id); switchView("ordersView","modeOrdersBtn");
  });
  // পার্সেল
  getEl("submitDeliveryOnlyBtn")?.addEventListener("click",()=>{
    const prod=getEl("dlProduct")?.value.trim()||""; const m=getEl("deliveryOnlyMessage"); if(!prod){if(m) m.textContent="পণ্যের নাম দাও"; return;}
-   const p={id:"PCL-"+Date.now(),product:prod,weight:getEl("dlWeightKg")?.value||"",sender:getEl("dlSenderName")?.value||"",senderPhone:getEl("dlSenderPhone")?.value||"",receiver:getEl("dlReceiverName")?.value||"",receiverPhone:getEl("dlReceiverPhone")?.value||"",status:"pending",createdAt:new Date().toISOString()}; const l=DB.getParcels(); l.push(p); DB.saveParcels(l); if(m) m.textContent="পার্সেল রিকুয়েস্ট পাঠানো হয়েছে: "+p.id; alert("পার্সেল পাঠানো হয়েছে: "+p.id);
+   const pickupAddress=[getEl("dlPickupDiv")?.value||"",getEl("dlPickupDist")?.value||"",getEl("dlPickupUpa")?.value||"",getEl("dlPickupAreaType")?.value||"",getEl("dlPickupAreaName")?.value||getEl("dlPickupManualArea")?.value||"",getEl("dlPickupWardDropdown")?.value||"",getEl("dlPickupWard")?.value||"",getEl("dlPickupDetails")?.value||""].filter(Boolean).join(", ");
+   const destAddress=[getEl("dlDestDiv")?.value||"",getEl("dlDestDist")?.value||"",getEl("dlDestUpa")?.value||"",getEl("dlDestAreaType")?.value||"",getEl("dlDestAreaName")?.value||getEl("dlDestManualArea")?.value||"",getEl("dlDestWardDropdown")?.value||"",getEl("dlDestWard")?.value||"",getEl("dlDestDetails")?.value||""].filter(Boolean).join(", ");
+   const p={id:"PCL-"+Date.now(),product:prod,weight:getEl("dlWeightKg")?.value||"",sender:getEl("dlSenderName")?.value||"",senderPhone:getEl("dlSenderPhone")?.value||"",receiver:getEl("dlReceiverName")?.value||"",receiverPhone:getEl("dlReceiverPhone")?.value||"",pickupAddress,destAddress,address:destAddress,status:"pending",createdAt:new Date().toISOString()}; const l=DB.getParcels(); l.push(p); DB.saveParcels(l); if(m) m.textContent="পার্সেল রিকুয়েস্ট পাঠানো হয়েছে: "+p.id; alert("পার্সেল পাঠানো হয়েছে: "+p.id);
  });
  // অভিযোগ
  getEl("submitComplaintBtn")?.addEventListener("click",()=>{
